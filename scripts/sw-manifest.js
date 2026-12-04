@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const SW_PATH = path.join(ROOT, 'sw.js');
+const SW_FILENAME = 'sw.js';
 const BEGIN = '// BEGIN AUTO-GENERATED (scripts/sw-manifest.js) - do not edit by hand';
 const END = '// END AUTO-GENERATED';
 
@@ -65,7 +65,7 @@ const splitSw = (source) => {
   return { head: source.slice(0, start), tail: source.slice(end + END.length) };
 };
 
-const computeBuildId = (root = ROOT, swSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8')) => {
+const computeBuildId = (root = ROOT, swSource = fs.readFileSync(path.join(root, SW_FILENAME), 'utf8')) => {
   const { head, tail } = splitSw(swSource);
   const hash = crypto.createHash('sha256');
   hash.update(head);
@@ -88,15 +88,15 @@ const renderBlock = (buildId, urls) => [
 
 /** 期待される sw.js の全文を返す */
 const renderSw = (root = ROOT) => {
-  const current = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const current = fs.readFileSync(path.join(root, SW_FILENAME), 'utf8');
   const { head, tail } = splitSw(current);
   return `${head}${renderBlock(computeBuildId(root, current), buildUrls(root))}${tail}`;
 };
 
-const isUpToDate = (root = ROOT) => fs.readFileSync(path.join(root, 'sw.js'), 'utf8') === renderSw(root);
+const isUpToDate = (root = ROOT) => fs.readFileSync(path.join(root, SW_FILENAME), 'utf8') === renderSw(root);
 
 const update = (root = ROOT) => {
-  fs.writeFileSync(path.join(root, 'sw.js'), renderSw(root));
+  fs.writeFileSync(path.join(root, SW_FILENAME), renderSw(root));
 };
 
 module.exports = { collectFiles, collectGameDirs, buildUrls, computeBuildId, renderSw, isUpToDate, update, BEGIN, END };

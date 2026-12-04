@@ -289,6 +289,32 @@ describe('fetch', () => {
     expect(await (await d.responded()).text()).toBe('<svg/>');
   });
 
+  test('クエリ違いのアセットはクエリを除いた同じキーに保存され、エントリが増えない', async () => {
+    const sw = loadSw();
+    const cache = await sw.caches.open(cacheName());
+    for (const v of ['1', '2']) {
+      const d = await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js?v=${v}`, { destination: 'script' });
+      await d.responded();
+      await d.settle();
+    }
+    const keys = (await cache.keys()).filter((k) => k.includes('/games/drawing/script.js'));
+    expect(keys).toEqual([`${ORIGIN}/games/drawing/script.js`]);
+  });
+
+  test('キャッシュ保存に失敗しても、取得できたネットワーク応答を返す', async () => {
+    const sw = loadSw();
+    const original = sw.caches.open;
+    sw.caches.open = async (n) => {
+      const cache = await original(n);
+      return { ...cache, put: async () => { throw new Error('QuotaExceededError'); } };
+    };
+    const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`, { destination: '' });
+    const res = await d.responded();
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('ok:/assets/lang/ja.json');
+    await expect(d.settle()).resolves.toBeDefined();
+  });
+
   test('オフラインで未キャッシュのアセットは undefined ではなく 503 を返す', async () => {
     const sw = loadSw({ online: false });
     const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`, { destination: '' });

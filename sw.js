@@ -7,7 +7,7 @@
 // 下の自動生成ブロックは `npm run sw:update` で更新する（scripts/sw-manifest.js）。
 
 // BEGIN AUTO-GENERATED (scripts/sw-manifest.js) - do not edit by hand
-const BUILD_ID = '2d82d6b36ede';
+const BUILD_ID = '60e26ad12027';
 const PRECACHE_URLS = [
   './',
   './games/drawing/',
@@ -126,10 +126,22 @@ const offlineResponse = () => new Response('', {
   headers: { 'Content-Type': 'text/plain; charset=utf-8' },
 });
 
+// クエリ文字列を除いたキーで保存する（?v=... 違いのエントリが溜まらないようにする。
+// 取得側も ignoreSearch で照合するので動作は変わらない）
+const cacheKeyFor = (request) => {
+  const url = new URL(request.url);
+  url.search = '';
+  return new Request(url.href);
+};
+
+// 保存に失敗（容量超過など）しても、ネットワークから取得できた応答は呼び出し側に返したいので、
+// ここで例外を握りつぶす（失敗は resolve する）
 const putIfOk = (request, response) => {
   if (!response || !response.ok) return Promise.resolve();
   const copy = response.clone();
-  return caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+  return caches.open(CACHE_NAME)
+    .then((cache) => cache.put(cacheKeyFor(request), copy))
+    .catch(() => undefined);
 };
 
 // HTML: network-first（失敗したらキャッシュ、それも無ければトップページ）

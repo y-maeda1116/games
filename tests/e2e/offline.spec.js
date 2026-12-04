@@ -30,29 +30,47 @@ test.describe('Offline (Service Worker)', () => {
 
     for (const game of GAMES) {
       const errors = [];
+      const scriptResponses = [];
+      const failedRequests = [];
       const onPageError = (e) => errors.push(e.message);
+      const onResponse = (res) => {
+        if (res.url().endsWith(`/games/${game}/script.js`)) scriptResponses.push(res.status());
+      };
+      // Google Fonts など他オリジンはオフラインで失敗して当然なので、同一オリジンだけ見る
+      const onRequestFailed = (req) => {
+        if (new URL(req.url()).origin === new URL(page.url()).origin) failedRequests.push(req.url());
+      };
       page.on('pageerror', onPageError);
+      page.on('response', onResponse);
+      page.on('requestfailed', onRequestFailed);
 
-      await page.goto(`/games/${game}/`);
-      await expect(page.locator('h1'), `${game}: h1`).toBeVisible();
+      try {
+        await page.goto(`/games/${game}/`);
+        await expect(page.locator('h1'), `${game}: h1`).toBeVisible();
 
-      // script.js が読み込まれていること（JS で組み立てる UI があるゲームも含め、
-      // 読み込み失敗なら ReferenceError などの pageerror が出る）
-      const scripts = await page.evaluate(() =>
-        Array.from(document.scripts).map((s) => s.src).filter(Boolean)
-      );
-      expect(scripts.some((src) => src.endsWith('/script.js')), `${game}: script.js`).toBe(true);
+        // script.js のタグがあるだけでなく、実際に 200 で読み込めていること
+        // （オフラインで 503 や取得失敗なら、ゲームの JS が動かないのでここで落ちる）
+        const scripts = await page.evaluate(() =>
+          Array.from(document.scripts).map((s) => s.src).filter(Boolean)
+        );
+        expect(scripts.some((src) => src.endsWith('/script.js')), `${game}: script.js`).toBe(true);
+        expect(scriptResponses, `${game}: script.js response`).toEqual([200]);
+        expect(failedRequests, `${game}: failed same-origin requests`).toEqual([]);
 
-      // 共通 CSS が適用されていること
-      const hasStyles = await page.evaluate(() =>
-        Array.from(document.styleSheets).every((sheet) => {
-          try { return sheet.cssRules.length > 0; } catch { return true; }
-        })
-      );
-      expect(hasStyles, `${game}: stylesheets`).toBe(true);
+        // 共通 CSS が適用されていること
+        const hasStyles = await page.evaluate(() =>
+          Array.from(document.styleSheets).every((sheet) => {
+            try { return sheet.cssRules.length > 0; } catch { return true; }
+          })
+        );
+        expect(hasStyles, `${game}: stylesheets`).toBe(true);
 
-      page.off('pageerror', onPageError);
-      expect(errors, `${game}: page errors`).toEqual([]);
+        expect(errors, `${game}: page errors`).toEqual([]);
+      } finally {
+        page.off('pageerror', onPageError);
+        page.off('response', onResponse);
+        page.off('requestfailed', onRequestFailed);
+      }
     }
   });
 
