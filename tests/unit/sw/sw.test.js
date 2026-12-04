@@ -4,6 +4,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const manifest = require('../../../scripts/sw-manifest.js');
@@ -169,8 +170,18 @@ describe('事前キャッシュ一覧', () => {
     });
   });
 
-  test('sw.js のビルドID・一覧が最新（古い場合は npm run sw:update）', () => {
-    expect(manifest.isUpToDate()).toBe(true);
+  // リポジトリ内の sw.js が最新かどうかは検証しない。
+  // デプロイ時（.github/workflows/deploy.yml）に npm run sw:update で生成し直すため。
+  test('sw:update を実行すると sw.js が最新になる', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-update-'));
+    fs.cpSync(ROOT, tmp, { recursive: true, filter: (src) => !/node_modules|\.git(\/|$)/.test(src) });
+    // ゲームにファイルを足して sw.js を古い状態にする
+    fs.writeFileSync(path.join(tmp, 'games', 'matching', 'extra.js'), '// added\n');
+    expect(manifest.isUpToDate(tmp)).toBe(false);
+    manifest.update(tmp);
+    expect(manifest.isUpToDate(tmp)).toBe(true);
+    expect(manifest.buildUrls(tmp)).toContain('./games/matching/extra.js');
+    fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
 
