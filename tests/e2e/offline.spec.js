@@ -1,0 +1,90 @@
+const { test, expect } = require('@playwright/test');
+
+const GAMES = [
+  'drawing',
+  'puzzle',
+  'matching',
+  'dress_up',
+  'othello',
+  'shogi',
+  'spot_the_difference',
+  'rhythm',
+  'whack_a_mole',
+  'learning_quiz',
+];
+
+test.describe('Offline (Service Worker)', () => {
+  // Service Worker は Playwright のコンテキスト単位で独立させる
+  test('全 10 ゲームが機内モード（オフライン）で起動できる', async ({ page, context }) => {
+    await page.goto('/');
+
+    // Service Worker の事前キャッシュ完了（install 完了）と制御開始を待つ
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+    await context.setOffline(true);
+
+    // トップページもオフラインで開ける
+    await page.goto('/');
+    await expect(page.locator('h1')).toBeVisible();
+
+    for (const game of GAMES) {
+      const errors = [];
+      const scriptResponses = [];
+      const failedRequests = [];
+      const onPageError = (e) => errors.push(e.message);
+      const onResponse = (res) => {
+        if (res.url().endsWith(`/games/${game}/script.js`)) scriptResponses.push(res.status());
+      };
+      // Google Fonts など他オリジンはオフラインで失敗して当然なので、同一オリジンだけ見る
+      const onRequestFailed = (req) => {
+        if (new URL(req.url()).origin === new URL(page.url()).origin) failedRequests.push(req.url());
+      };
+      page.on('pageerror', onPageError);
+      page.on('response', onResponse);
+      page.on('requestfailed', onRequestFailed);
+
+      try {
+        await page.goto(`/games/${game}/`);
+        await expect(page.locator('h1'), `${game}: h1`).toBeVisible();
+
+        // script.js のタグがあるだけでなく、実際に 200 で読み込めていること
+        // （オフラインで 503 や取得失敗なら、ゲームの JS が動かないのでここで落ちる）
+        const scripts = await page.evaluate(() =>
+          Array.from(document.scripts).map((s) => s.src).filter(Boolean)
+        );
+        expect(scripts.some((src) => src.endsWith('/script.js')), `${game}: script.js`).toBe(true);
+        expect(scriptResponses, `${game}: script.js response`).toEqual([200]);
+        expect(failedRequests, `${game}: failed same-origin requests`).toEqual([]);
+
+        // 共通 CSS が適用されていること
+        const hasStyles = await page.evaluate(() =>
+          Array.from(document.styleSheets).every((sheet) => {
+            try { return sheet.cssRules.length > 0; } catch { return true; }
+          })
+        );
+        expect(hasStyles, `${game}: stylesheets`).toBe(true);
+
+        expect(errors, `${game}: page errors`).toEqual([]);
+      } finally {
+        page.off('pageerror', onPageError);
+        page.off('response', onResponse);
+        page.off('requestfailed', onRequestFailed);
+      }
+    }
+  });
+
+  test('i18n を使うゲームは翻訳 JSON もオフラインで読み込める', async ({ page, context }) => {
+    await page.goto('/');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await context.setOffline(true);
+
+    await page.goto('/games/puzzle/');
+    const loaded = await page.evaluate(async () => {
+      const res = await fetch('../../assets/lang/ja.json');
+      return res.ok;
+    });
+    expect(loaded).toBe(true);
+  });
+});
