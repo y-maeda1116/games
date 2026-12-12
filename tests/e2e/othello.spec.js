@@ -69,4 +69,33 @@ test.describe('Othello', () => {
     await page.locator('#homeButton').click();
     await expect(page).toHaveURL(/\//);
   });
+
+  test('終局のあと、新しいゲームの盤をクリックできる', async ({ page }) => {
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#player-vs-player').click();
+    // 9 手で終局する手順（黒・白が交互、パスなし）
+    const moves = [[2, 3], [2, 2], [2, 1], [1, 3], [0, 4], [5, 3], [6, 3], [2, 4], [3, 5]];
+    for (const [r, c] of moves) {
+      await page.locator(`.cell[data-row="${r}"][data-col="${c}"]`).click();
+    }
+    await expect(page.locator('#game-info')).toContainText('Game Over');
+
+    await page.locator('#player-vs-player').click();
+    await page.locator('.cell[data-row="2"][data-col="3"]').click();
+    await expect(page.locator('.disc')).toHaveCount(5);
+  });
+
+  test('AI の番（考えている間）は、人が白を打てない', async ({ page }) => {
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#player-vs-ai').click();
+    // 黒を打った直後（AI が打つ 0.5 秒前）に、白が打てるマスをクリックする
+    const result = await page.evaluate(() => {
+      document.querySelector('.cell[data-row="2"][data-col="3"]').click();
+      document.querySelector('.cell[data-row="2"][data-col="2"]').click();
+      return document.querySelectorAll('.disc').length;
+    });
+    expect(result).toBe(5);
+    // そのあと AI が打つ
+    await expect(page.locator('.disc')).toHaveCount(6);
+  });
 });

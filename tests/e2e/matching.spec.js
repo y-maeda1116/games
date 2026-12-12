@@ -81,4 +81,29 @@ test.describe('Matching Game', () => {
     await page.locator('#homeButton').click();
     await expect(page).toHaveURL(/\//);
   });
+
+  test('そろわなかった直後にリセットしても、新しい盤のカードは裏に戻る', async ({ page }) => {
+    const clickDifferentPair = () => page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      const a = cards[0];
+      const b = cards.find((c) => c.dataset.item !== a.dataset.item);
+      a.click();
+      b.click();
+      return [a.dataset.id, b.dataset.id];
+    });
+
+    // 1. そろわない 2 枚をめくり、1 秒たつ前にリセットする
+    await clickDifferentPair();
+    await page.locator('#reset-button').click();
+    // 2. 新しい盤で 1 枚めくり、前の盤のタイマーが切れるのを待つ
+    const first = page.locator('.card').first();
+    await first.click();
+    await page.waitForTimeout(1200);
+    // 3. 違う絵のカードをもう 1 枚めくると、そろわないので 2 枚とも裏に戻る
+    await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      cards.find((c) => c.dataset.item !== cards[0].dataset.item).click();
+    });
+    await expect(first).not.toHaveClass(/flipped/, { timeout: 3000 });
+  });
 });

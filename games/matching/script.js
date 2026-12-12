@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let gameItems = [...items, ...items]; // Duplicate items to make pairs
 
     let flippedCards = [];
+    let flipBackTimer = null; // そろわなかった 2 枚を裏に戻すタイマー
     let matchedPairs = 0;
     let totalPairs = items.length;
 
@@ -47,6 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
         gameBoard.innerHTML = ''; // Clear previous board
         messageArea.textContent = '';
         matchedPairs = 0;
+        // 前の盤のタイマーを止める（残っていると、新しい盤でめくったカードが flippedCards から消え、
+        // 表のまま二度とめくれなくなる）
+        clearTimeout(flipBackTimer);
+        flipBackTimer = null;
         flippedCards = [];
         gameItems = shuffle([...items, ...items]);
 
@@ -107,10 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else {
             // No match, flip back after a delay
-            setTimeout(() => {
+            flipBackTimer = setTimeout(() => {
                 card1.classList.remove('flipped');
                 card2.classList.remove('flipped');
                 flippedCards = [];
+                flipBackTimer = null;
             }, 1000); // 1 second delay
         }
     }

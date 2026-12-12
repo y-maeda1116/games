@@ -10,7 +10,9 @@ const vm = require('node:vm');
 const manifest = require('../../../scripts/sw-manifest.js');
 
 const ROOT = path.resolve(__dirname, '../../..');
-const SW_SOURCE = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+// デプロイ時（npm run sw:update）と同じ sw.js で試す。コミット済みの sw.js は古くてよい（AGENTS.md）ので、
+// ゲームのファイルを変えた PR でも、BUILD_ID の食い違いで落ちないようにする
+const SW_SOURCE = manifest.renderSw();
 const ORIGIN = 'https://example.test';
 
 /* ---------- 最小のフェイク CacheStorage ---------- */
