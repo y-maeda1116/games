@@ -196,6 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleTouchStart(event) {
         event.preventDefault();
+        // はめたピースは動かさない（マウスのドラッグは draggable=false で止まるが、タッチは止まらない。
+        // 動かせると、同じピースを何度もはめ直して正解数だけが増え、途中で「You Win!」になる）
+        if (event.target.getAttribute('draggable') === 'false') return;
         touchPiece = event.target;
         draggedPiece = touchPiece;
         

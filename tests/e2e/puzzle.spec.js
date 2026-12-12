@@ -52,4 +52,43 @@ test.describe('Jigsaw Puzzle', () => {
     await page.locator('#homeButton').click();
     await expect(page).toHaveURL(/\//);
   });
+
+  test('はめたピースはタッチで動かせず、はめ直しで正解数が増えない', async ({ page }) => {
+    await expect(page.locator('.puzzle-piece')).toHaveCount(9);
+
+    const result = await page.evaluate(() => {
+      const touch = (type, el, x, y) => {
+        const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+        el.dispatchEvent(new TouchEvent(type, {
+          bubbles: true, cancelable: true,
+          touches: type === 'touchend' ? [] : [t],
+          changedTouches: [t],
+        }));
+      };
+      const center = (el) => {
+        const r = el.getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      };
+      const piece = document.querySelector('.puzzle-piece[data-piece-id="0"]');
+      const slot = document.querySelector('.puzzle-slot[data-slot-id="slot-0"]');
+      const area = document.getElementById('pieces-area');
+
+      // 9 回: ピース 0 を自分のスロットにはめ、つかみ直してスロットの外で離す
+      for (let i = 0; i < 9; i++) {
+        const [sx, sy] = center(slot);
+        touch('touchstart', piece, ...center(piece));
+        touch('touchend', piece, sx, sy);
+        const [ax, ay] = center(area);
+        touch('touchstart', piece, ...center(piece));
+        touch('touchend', piece, ax, ay);
+      }
+      return {
+        message: document.getElementById('message-area').textContent,
+        placed: document.querySelectorAll('.puzzle-slot .puzzle-piece').length,
+      };
+    });
+
+    expect(result.message).not.toContain('You Win');
+    expect(result.placed).toBe(1);
+  });
 });
