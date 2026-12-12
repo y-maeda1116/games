@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function startGame(mode) {
         gameMode = mode;
         currentPlayer = PLAYER_BLACK; // Black always starts
+        boardElement.style.pointerEvents = ''; // 前のゲームの終局で止めたクリックを戻す
         initializeBoard(); // Initializes board data and HTML structure
         renderBoard();     // Renders the initial state
         updateGameInfo();  // Updates player info
@@ -117,6 +118,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         console.log(`Cell clicked: (${row}, ${col}), Player: ${currentPlayer}`);
+
+        // AI（白）の番は、人のクリックを受け付けない（AI が考えている 0.5 秒の間に、人が白を打てていた）
+        if (gameMode === 'pva' && currentPlayer === PLAYER_WHITE) {
+            return;
+        }
 
         // Placeholder for actual move validation and execution
         if (board[row][col] === EMPTY) {
