@@ -180,10 +180,8 @@ const ShogiLogic = (() => {
       for (const cp of captured) {
         for (let dr = 0; dr < 9; dr++) {
           for (let dc = 0; dc < 9; dc++) {
-            if (isValidDrop(cp.type, dr, dc, player, currentBoard)) {
-              const tB = deepCopyBoard(currentBoard);
-              tB[dr][dc] = { type: cp.type, player: player, promoted: false };
-              if (!isInCheck(player, tB)) return false;
+            if (isLegalDrop(cp.type, dr, dc, player, currentBoard, senteCaptured, goteCaptured)) {
+              return false;
             }
           }
         }
@@ -228,11 +226,80 @@ const ShogiLogic = (() => {
     return true;
   }
 
+  function opponentOf(player) {
+    return player === PLAYER_SENTE ? PLAYER_GOTE : PLAYER_SENTE;
+  }
+
+  /**
+   * 打ち歩詰め: 歩を打って相手玉を詰ませる手。将棋の禁じ手。
+   * (突き歩詰め = 盤上の歩を動かして詰ませる手は反則ではない)
+   */
+  function isUchifuzume(key, toR, toC, player, cB, senteCaptured, goteCaptured) {
+    if (key !== 'PAWN') return false;
+    const tB = deepCopyBoard(cB);
+    tB[toR][toC] = { type: 'PAWN', player, promoted: false };
+    const opp = opponentOf(player);
+    if (!isInCheck(opp, tB)) return false;
+    return isCheckmate(opp, tB, senteCaptured, goteCaptured);
+  }
+
+  /**
+   * 打てる手かどうか。isValidDrop (空きマス・行き所のない駒・二歩) に加えて、
+   * 自玉を王手にさらす手と打ち歩詰めを禁じる。
+   * 打った駒は持ち駒から 1 枚減るが、打ち歩詰めの判定は相手の持ち駒しか使わないので
+   * 持ち駒の配列はそのまま渡してよい。
+   */
+  function isLegalDrop(key, toR, toC, player, cB, senteCaptured, goteCaptured) {
+    if (!isValidDrop(key, toR, toC, player, cB)) return false;
+    const tB = deepCopyBoard(cB);
+    tB[toR][toC] = { type: key, player, promoted: false };
+    if (isInCheck(player, tB)) return false;
+    return !isUchifuzume(key, toR, toC, player, cB, senteCaptured, goteCaptured);
+  }
+
+  /** 千日手の判定に使う局面のキー (盤面・両者の持ち駒・手番)。 */
+  function positionKey(cB, senteCaptured, goteCaptured, toMove) {
+    const cells = [];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const p = cB[r][c];
+        cells.push(p ? `${p.player[0]}${p.type}${p.promoted ? '+' : ''}` : '.');
+      }
+    }
+    const hand = (list) => (list || []).map((p) => p.type).sort().join(',');
+    return `${cells.join(' ')}|${hand(senteCaptured)}|${hand(goteCaptured)}|${toMove}`;
+  }
+
+  /**
+   * 千日手の判定。history は対局開始からの局面の列で、各要素は
+   * { key, mover, check } (mover: その局面を作った手の指し手、開始局面は null。
+   * check: その手で相手に王手をかけたか)。
+   * 最後の局面が 4 回目の出現なら千日手。1 回目から 4 回目までの間で、
+   * 片方の手がすべて王手なら、その側の負け (連続王手の千日手)。それ以外は引き分け。
+   * 千日手でなければ null。
+   */
+  function judgeRepetition(history) {
+    if (!history || history.length === 0) return null;
+    const last = history[history.length - 1];
+    const idx = [];
+    history.forEach((h, i) => { if (h.key === last.key) idx.push(i); });
+    if (idx.length < 4) return null;
+    const span = history.slice(idx[idx.length - 4] + 1);
+    for (const side of [PLAYER_SENTE, PLAYER_GOTE]) {
+      const mine = span.filter((h) => h.mover === side);
+      if (mine.length > 0 && mine.every((h) => h.check)) {
+        return { result: 'loss', loser: side };
+      }
+    }
+    return { result: 'draw' };
+  }
+
   return {
     PIECES, PROMOTION_MAP, UNPROMOTED_MAP, PROMOTABLE_PIECE_KEYS, PIECE_VALUES,
     PLAYER_SENTE, PLAYER_GOTE, SENTE_PROMOTION_ZONE, GOTE_PROMOTION_ZONE,
     deepCopyBoard, getKingPosition, getValidMoves, isInCheck, isCheckmate,
     isPromotionZone, canPromote, mustPromote, isValidDrop,
+    isUchifuzume, isLegalDrop, positionKey, judgeRepetition,
   };
 })();
 
