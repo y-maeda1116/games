@@ -35,6 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
     canPromote,
     mustPromote,
     isValidDrop,
+    isUchifuzume,
+    isLegalDrop,
+    positionKey,
+    judgeRepetition,
   } = window.ShogiLogic;
   let board = [];
   let currentPlayer = PLAYER_SENTE;
@@ -47,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isSinglePlayerMode = false;
   let isAiThinking = false;
   let isHighlightModeEnabled = true; // Initialized below from checkbox
+  let positionHistory = []; // 千日手の判定用 ({key, mover, check})
 
   // --- DOM Utility ---
   function getSquareElement(row, col) {
@@ -117,6 +122,13 @@ document.addEventListener('DOMContentLoaded', () => {
     selectedPiece = null;
     selectedPieceForDrop = null;
     currentPlayer = PLAYER_SENTE;
+    positionHistory = [
+      {
+        key: positionKey(board, senteCapturedPieces, goteCapturedPieces, currentPlayer),
+        mover: null,
+        check: false,
+      },
+    ];
     clearAllValidMoveHighlights();
     updatePlayerTurnDisplay();
     renderBoard();
@@ -258,24 +270,32 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const capPiece of goteCapturedPieces) {
         for (let dr = 0; dr < 9; dr++) {
           for (let dc = 0; dc < 9; dc++) {
-            if (isValidDrop(capPiece.type, dr, dc, PLAYER_GOTE, board)) {
+            if (
+              isLegalDrop(
+                capPiece.type,
+                dr,
+                dc,
+                PLAYER_GOTE,
+                board,
+                senteCapturedPieces,
+                goteCapturedPieces,
+              )
+            ) {
               const tempBoard = deepCopyBoard(board);
               tempBoard[dr][dc] = {
                 type: capPiece.type,
                 player: PLAYER_GOTE,
                 promoted: false,
               };
-              if (!isInCheck(PLAYER_GOTE, tempBoard)) {
-                let score = 1;
-                if (isInCheck(PLAYER_SENTE, tempBoard)) score += 50;
-                allLegalActions.push({
-                  action: 'drop',
-                  pieceTypeKey: capPiece.type,
-                  toR: dr,
-                  toC: dc,
-                  score,
-                });
-              }
+              let score = 1;
+              if (isInCheck(PLAYER_SENTE, tempBoard)) score += 50;
+              allLegalActions.push({
+                action: 'drop',
+                pieceTypeKey: capPiece.type,
+                toR: dr,
+                toC: dc,
+                score,
+              });
             }
           }
         }
@@ -382,6 +402,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isInCheck(currentPlayer, tempBoard)) {
           console.log('Illegal drop: cannot put own king in check.');
           gameStatusMessage = 'Illegal: Puts King in Check';
+          updatePlayerTurnDisplay();
+          setTimeout(() => {
+            gameStatusMessage = '';
+            updatePlayerTurnDisplay();
+          }, 2000);
+          return;
+        }
+        if (
+          isUchifuzume(
+            pieceToDropKey,
+            toR,
+            toC,
+            currentPlayer,
+            board,
+            senteCapturedPieces,
+            goteCapturedPieces,
+          )
+        ) {
+          console.log('Illegal drop: pawn-drop checkmate (uchifuzume).');
+          gameStatusMessage = 'Illegal: Pawn-drop checkmate (打ち歩詰め)';
           updatePlayerTurnDisplay();
           setTimeout(() => {
             gameStatusMessage = '';
@@ -519,9 +559,27 @@ document.addEventListener('DOMContentLoaded', () => {
       gameStatusMessage = `Checkmate! ${prevPlayer} wins!`;
       isGameOver = true;
       console.log(gameStatusMessage);
-    } else if (isInCheck(currentPlayer, board)) {
-      gameStatusMessage = 'Check!';
-      console.log('Player is in Check!');
+    } else {
+      const givesCheck = isInCheck(currentPlayer, board);
+      positionHistory.push({
+        key: positionKey(board, senteCapturedPieces, goteCapturedPieces, currentPlayer),
+        mover: prevPlayer,
+        check: givesCheck,
+      });
+      const repetition = judgeRepetition(positionHistory);
+      if (repetition && repetition.result === 'loss') {
+        const winner = repetition.loser === PLAYER_SENTE ? PLAYER_GOTE : PLAYER_SENTE;
+        gameStatusMessage = `Perpetual check (連続王手の千日手)! ${winner} wins!`;
+        isGameOver = true;
+        console.log(gameStatusMessage);
+      } else if (repetition) {
+        gameStatusMessage = 'Draw by repetition (千日手)';
+        isGameOver = true;
+        console.log(gameStatusMessage);
+      } else if (givesCheck) {
+        gameStatusMessage = 'Check!';
+        console.log('Player is in Check!');
+      }
     }
     clearAllValidMoveHighlights();
     renderBoard();
