@@ -196,9 +196,9 @@ class I18n {
                 }
                 
                 .lang-btn.active {
-                    background: var(--primary, #6366f1);
+                    background: var(--primary-dark, #4f46e5);
                     color: white;
-                    border-color: var(--primary, #6366f1);
+                    border-color: var(--primary-dark, #4f46e5);
                 }
                 
                 @media (max-width: 768px) {
