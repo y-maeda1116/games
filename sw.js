@@ -7,7 +7,7 @@
 // 下の自動生成ブロックは `npm run sw:update` で更新する（scripts/sw-manifest.js）。
 
 // BEGIN AUTO-GENERATED (scripts/sw-manifest.js) - do not edit by hand
-const BUILD_ID = '60e26ad12027';
+const BUILD_ID = 'fe2a18eaf164';
 const PRECACHE_URLS = [
   './',
   './games/drawing/',

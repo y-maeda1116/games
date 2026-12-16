@@ -122,7 +122,8 @@ class I18n {
                 element.value = translatedText;
             } else if (element.tagName === 'INPUT' && element.placeholder !== undefined) {
                 element.placeholder = translatedText;
-            } else {
+            } else if (element.textContent !== translatedText) {
+                // 同じ文言なら書き換えない（再描画で LCP が後ろ倒しになるのを避ける）
                 element.textContent = translatedText;
             }
         });

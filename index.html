@@ -37,11 +37,15 @@
     <!-- Web App Manifest -->
     <link rel="manifest" href="manifest.json">
     
-    <!-- i18n Script -->
-    <script src="assets/js/i18n.js"></script>
+    <!-- Google Fonts: @import は描画をブロックし読み込みが直列になるため、preconnect + 非同期 link にする -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"></noscript>
+
+    <!-- i18n Script（描画をブロックしないよう defer。DOMContentLoaded の前に実行される） -->
+    <script src="assets/js/i18n.js" defer></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        
         :root {
             --primary: #6366f1;
             --primary-dark: #4f46e5;
@@ -236,8 +240,8 @@
 <body>
     <main class="container">
         <header>
-            <h1 data-i18n="homepage.title">🎮 Fun Games for Kids! 🌟</h1>
-            <p class="subtitle" data-i18n="homepage.subtitle">Choose your favorite game and have fun! 🎉</p>
+            <h1 data-i18n="homepage.title">Fun Games for Kids!</h1>
+            <p class="subtitle" data-i18n="homepage.subtitle">Choose your favorite game and have fun!</p>
         </header>
 
         <div class="games-grid">
