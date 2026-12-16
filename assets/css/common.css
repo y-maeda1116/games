@@ -288,9 +288,9 @@ body {
 }
 
 .lang-btn.active {
-    background: var(--primary);
+    background: var(--primary-dark);
     color: white;
-    border-color: var(--primary);
+    border-color: var(--primary-dark);
 }
 
 /* レスポンシブ */
