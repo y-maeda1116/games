@@ -20,18 +20,13 @@ document.addEventListener('DOMContentLoaded', () => {
     PIECES,
     PROMOTION_MAP,
     UNPROMOTED_MAP,
-    PROMOTABLE_PIECE_KEYS,
     PIECE_VALUES,
     PLAYER_SENTE,
     PLAYER_GOTE,
-    SENTE_PROMOTION_ZONE,
-    GOTE_PROMOTION_ZONE,
     deepCopyBoard,
-    getKingPosition,
     getValidMoves,
     isInCheck,
     isCheckmate,
-    isPromotionZone,
     canPromote,
     mustPromote,
     isValidDrop,
@@ -470,11 +465,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (validMoves.some(([r, c]) => r === toR && c === toC)) {
         const tempBoard = deepCopyBoard(board);
         let pieceToMoveCopy = {...piece};
-        if (targetPiece && targetPiece.player !== currentPlayer) {
-        }
         tempBoard[toR][toC] = pieceToMoveCopy;
         tempBoard[fromRow][fromCol] = null;
-        let potentialPromotion = false;
         if (canPromote(pieceToMoveCopy, toR, fromRow, currentPlayer)) {
           if (
             mustPromote(pieceToMoveCopy, toR, currentPlayer) ||
@@ -482,7 +474,6 @@ document.addEventListener('DOMContentLoaded', () => {
               `Promote ${PIECES[pieceToMoveCopy.type]} to ${PIECES[PROMOTION_MAP[pieceToMoveCopy.type]] || PIECES[pieceToMoveCopy.type]}?`,
             )
           ) {
-            potentialPromotion = true;
             pieceToMoveCopy.promoted = true;
           }
         }

@@ -191,7 +191,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Touch Event Handlers (iOS対応) ---
-    let touchStartPos = null;
     let touchPiece = null;
 
     function handleTouchStart(event) {
@@ -201,9 +200,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target.getAttribute('draggable') === 'false') return;
         touchPiece = event.target;
         draggedPiece = touchPiece;
-        
-        const touch = event.touches[0];
-        touchStartPos = { x: touch.clientX, y: touch.clientY };
         
         touchPiece.style.opacity = '0.5';
         touchPiece.style.zIndex = '1000';

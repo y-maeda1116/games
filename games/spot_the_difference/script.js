@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctxA = canvasA.getContext('2d');
     const ctxB = canvasB.getContext('2d');
     const messageArea = document.getElementById('message-area');
-    const differencesCountSpan = document.getElementById('differences-count');
     const resetButton = document.getElementById('resetButton');
     const hintButton = document.getElementById('hintButton');
     const debugButton = document.getElementById('debugButton');
@@ -97,7 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (differencesFound === totalDifferences) return; // Game already completed
 
         const canvas = event.target;
-        const rect = canvas.getBoundingClientRect(); // Gets actual position on screen
         // offsetX and offsetY give click relative to the canvas element
         const clickX = event.offsetX;
         const clickY = event.offsetY;
