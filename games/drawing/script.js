@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('drawingCanvas');
     const ctx = canvas.getContext('2d');
-    const toolbar = document.getElementById('toolbar');
     const colorPicker = document.getElementById('colorPicker');
     const brushSizeSlider = document.getElementById('brushSize');
     const brushSizeValue = document.getElementById('brushSizeValue');
@@ -15,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // New elements
     const presetColors = document.querySelectorAll('.color-btn');
-    const stampsPanel = document.getElementById('stampsPanel');
     const stampButtons = document.querySelectorAll('.stamp-btn');
 
     // Set canvas dimensions (can be adjusted or made dynamic)
@@ -29,7 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentLineWidth = 5; // Default line width
     let isErasing = false;
     let selectedStamp = '';
-    let currentTool = 'brush';
 
     // Undo/Redo functionality
     let undoStack = [];
@@ -85,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         draw(pos.x, pos.y);
     }
     
-    function handleEnd(e) {
+    function handleEnd() {
         if (isDrawing) {
             isDrawing = false;
             // Clear redo stack when new action is performed
@@ -188,7 +185,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setTool(tool) {
-        currentTool = tool;
         isErasing = false;
         
         // Reset all tool buttons
@@ -233,10 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
         link.download = filename;
         link.href = canvas.toDataURL();
         link.click();
-    }
-
-    function selectEraser() {
-        setTool('eraser');
     }
 
     function clearCanvas() {

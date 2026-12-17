@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function updateGameInfo() {
         const scores = calculateScores(board);
-        let playerText = '';
+        let playerText;
         if (currentPlayer === PLAYER_BLACK) {
             playerText = 'Black';
         } else if (currentPlayer === PLAYER_WHITE) {

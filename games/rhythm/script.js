@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const noteHeight = 20; // Matches CSS .note height
 
     let score = 0;
-    let gameInterval;
     let notes = []; // Array to store active note elements and their data
     let gameTime = 0; // Simple timer for scheduling notes
     let noteSchedule = [ // { time: (in frames/ticks), lane: (0-3) }

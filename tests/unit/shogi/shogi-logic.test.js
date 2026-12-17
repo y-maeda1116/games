@@ -1,6 +1,5 @@
 const {
-  PIECES, PROMOTION_MAP, PLAYER_SENTE, PLAYER_GOTE,
-  SENTE_PROMOTION_ZONE, GOTE_PROMOTION_ZONE,
+  PLAYER_SENTE, PLAYER_GOTE,
   deepCopyBoard, getValidMoves, isInCheck, isCheckmate,
   isPromotionZone, canPromote, mustPromote, isValidDrop,
 } = require('../../../games/shogi/logic');

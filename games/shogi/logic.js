@@ -53,7 +53,7 @@ const ShogiLogic = (() => {
   }
 
   const pieceMoveLogic = {
-    PAWN: (r, c, player, p, b) => {
+    PAWN: (r, c, player) => {
       const dir = player === PLAYER_SENTE ? -1 : 1;
       return [[r + dir, c]];
     },
@@ -69,15 +69,15 @@ const ShogiLogic = (() => {
       }
       return m;
     },
-    KNIGHT: (r, c, player, p, b) => {
+    KNIGHT: (r, c, player) => {
       const dir = player === PLAYER_SENTE ? -1 : 1;
       return [[r + dir * 2, c - 1], [r + dir * 2, c + 1]];
     },
-    SILVER: (r, c, player, p, b) => {
+    SILVER: (r, c, player) => {
       const dir = player === PLAYER_SENTE ? -1 : 1;
       return [[r + dir, c], [r + dir, c - 1], [r + dir, c + 1], [r - dir, c - 1], [r - dir, c + 1]];
     },
-    GOLD: (r, c, player, p, b) => {
+    GOLD: (r, c, player) => {
       const dir = player === PLAYER_SENTE ? -1 : 1;
       return [[r + dir, c], [r - dir, c], [r, c - 1], [r, c + 1], [r + dir, c - 1], [r + dir, c + 1]]
         .filter(([nr, nc]) => !(nr === r - dir && (nc === c - 1 || nc === c + 1)));
@@ -110,7 +110,7 @@ const ShogiLogic = (() => {
       }
       return m;
     },
-    KING: (r, c, player, p, b) => {
+    KING: (r, c) => {
       return [[r - 1, c - 1], [r - 1, c], [r - 1, c + 1], [r, c - 1], [r, c + 1], [r + 1, c - 1], [r + 1, c], [r + 1, c + 1]];
     },
     PROMOTED_ROOK: (r, c, player, p, b) => {

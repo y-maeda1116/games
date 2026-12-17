@@ -22,6 +22,7 @@ function loadGame(gameDir, scripts) {
   };
   try {
     jest.isolateModules(() => {
+      // eslint-disable-next-line security/detect-non-literal-require -- テストが渡す固定のゲームスクリプトだけを読み込む（外部入力は使わない）
       for (const s of scripts) require(path.join(ROOT, 'games', gameDir, s));
     });
   } finally {
