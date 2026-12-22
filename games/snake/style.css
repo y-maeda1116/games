@@ -1,0 +1,21 @@
+body { background: #1e3a5f; }
+
+#boost-button {
+    position: fixed;
+    right: calc(20px + env(safe-area-inset-right));
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: none;
+    width: 84px;
+    height: 84px;
+    font-size: 2.4rem;
+    background: rgba(255, 255, 255, 0.85);
+    border: 4px solid #f59e0b;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-touch-callout: none;
+}
+
+body.playing #boost-button { display: block; }
+#boost-button.on { background: #fde047; }

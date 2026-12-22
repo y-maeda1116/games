@@ -6,9 +6,9 @@ test.describe('Homepage', () => {
     await expect(page.locator('h1')).toBeVisible();
   });
 
-  test('displays all 10 game links', async ({ page }) => {
+  test('displays all 12 game links', async ({ page }) => {
     await page.goto('/');
     const gameLinks = page.locator('a[href*="games/"]');
-    await expect(gameLinks).toHaveCount(10);
+    await expect(gameLinks).toHaveCount(12);
   });
 });

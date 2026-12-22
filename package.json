@@ -2,7 +2,7 @@
   "name": "kids-games",
   "version": "1.0.0",
   "private": true,
-  "description": "10 browser games for kids (ages 5+)",
+  "description": "12 browser games for kids (ages 5+)",
   "scripts": {
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "jest --verbose",

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Hungry Snake</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/arena.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="game-canvas" aria-hidden="true"></canvas>
+
+    <div class="top-left">
+        <button id="homeButton" class="home-button">🏠 <span data-i18n="common.home">Home</span></button>
+        <button id="soundButton" class="home-button" aria-label="Sound">🔊</button>
+    </div>
+
+    <div id="status" class="hud"><span id="lives">❤️❤️❤️</span><span>📏 <span id="score">10</span></span></div>
+    <ol id="ranking" class="hud"></ol>
+    <button id="boost-button" aria-label="Dash">⚡</button>
+
+    <main class="menu">
+        <div class="panel">
+            <h1>🐍 <span data-i18n="games.snake.title">Hungry Snake</span></h1>
+            <div id="result" role="status" hidden>
+                <p id="result-title"></p>
+                <p id="result-text"></p>
+            </div>
+            <p data-i18n="games.snake.goal">Eat fruit and grow long! Watch out for the other snakes.</p>
+            <p class="how-to" data-i18n="games.snake.howTo">Steer with the mouse, a finger drag, or the arrow keys. Dash with the space key or the ⚡ button (you get a little shorter).</p>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn active" data-level="easy" aria-pressed="true">
+                    <span class="emoji">🐣</span><span data-i18n="games.arena.easy">Easy</span>
+                </button>
+                <button class="difficulty-btn" data-level="medium" aria-pressed="false">
+                    <span class="emoji">🐰</span><span data-i18n="games.arena.medium">Medium</span>
+                </button>
+                <button class="difficulty-btn" data-level="hard" aria-pressed="false">
+                    <span class="emoji">🐆</span><span data-i18n="games.arena.hard">Hard</span>
+                </button>
+            </div>
+            <p class="how-to">🏆 <span data-i18n="games.arena.best">Best</span>: <span id="best">0</span></p>
+            <button id="start-button" data-i18n="common.start">Start</button>
+        </div>
+    </main>
+
+    <script src="../../assets/js/i18n.js"></script>
+    <script src="../../assets/js/arena.js"></script>
+    <script src="logic.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
