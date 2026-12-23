@@ -87,6 +87,30 @@
     "shogi": {
       "title": "Shogi (将棋)",
       "description": "Japanese chess game for strategic thinking!"
+    },
+    "arena": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "best": "Best",
+      "win": "You came 1st! 🎉",
+      "rank": "You came in at number {{rank}}!",
+      "over": "Game over!",
+      "record": "New record! 🎊"
+    },
+    "hole": {
+      "title": "Hungry Hole",
+      "description": "Move the hole and swallow the town! The more you eat, the bigger you get!",
+      "goal": "Swallow the whole town! The more you eat, the bigger you get.",
+      "howTo": "Move with the mouse, a finger drag, or the arrow keys. You can only swallow things smaller than you.",
+      "result": "You scored {{score}} points!"
+    },
+    "snake": {
+      "title": "Hungry Snake",
+      "description": "Eat fruit and grow into a long snake! Don't bump into the others!",
+      "goal": "Eat fruit and grow long! Watch out for the other snakes.",
+      "howTo": "Steer with the mouse, a finger drag, or the arrow keys. Dash with the space key or the ⚡ button (you get a little shorter).",
+      "result": "Your longest was {{score}}!"
     }
   }
 }

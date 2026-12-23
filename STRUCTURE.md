@@ -53,6 +53,12 @@ games/
     │   ├── index.html
     │   ├── style.css
     │   └── script.js
+    ├── hole/                    # もぐもぐホール（assets の arena.js / arena.css を使う）
+    │   ├── index.html
+    │   ├── style.css
+    │   ├── logic.js             # ルール（DOM に依存しない）
+    │   └── script.js            # 描画と画面
+    ├── snake/                   # もぐもぐスネーク（構成は hole と同じ）
     └── learning_quiz/          # 学習クイズゲーム
         ├── index.html
         ├── style.css

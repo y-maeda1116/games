@@ -1,0 +1,187 @@
+/* 上から見下ろす形のゲーム（hole / snake）の共通レイアウト */
+
+body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+.top-left {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    display: flex;
+    gap: 8px;
+    z-index: 30;
+}
+
+.top-left .home-button {
+    position: static;
+    margin: 0;
+}
+
+.hud {
+    position: fixed;
+    z-index: 20;
+    display: none;
+    color: white;
+    background: rgba(17, 24, 39, 0.65);
+    border-radius: var(--radius-lg);
+    font-weight: 700;
+    pointer-events: none;
+}
+
+body.playing .hud { display: flex; }
+body.playing .language-switcher { display: none; }
+
+#status {
+    top: calc(12px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 16px;
+    padding: 8px 18px;
+    font-size: 1.25rem;
+    white-space: nowrap;
+}
+
+#ranking {
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    flex-direction: column;
+    margin: 0;
+    padding: 8px 14px;
+    list-style: none;
+    font-size: 0.95rem;
+}
+
+#ranking .me { color: #fde047; }
+
+/* 開始・結果の画面 */
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    overflow-y: auto;
+    padding: 72px 16px 24px;
+    background: rgba(17, 24, 39, 0.45);
+}
+
+body.playing .menu { display: none; }
+
+.panel {
+    width: min(560px, 100%);
+    margin: auto;
+    padding: 28px 24px;
+    text-align: center;
+    background: white;
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+}
+
+.panel h1 {
+    margin: 0 0 8px;
+    font-size: 2rem;
+    line-height: 1.3;
+    color: var(--gray-900);
+}
+
+.panel p { margin: 0 0 12px; }
+
+.how-to {
+    font-size: 0.9rem;
+    color: var(--gray-600);
+}
+
+#result {
+    margin-bottom: 16px;
+    padding: 14px;
+    background: #eef2ff;
+    border-radius: var(--radius-xl);
+}
+
+#result[hidden] { display: none; }
+
+#result-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+#result p:last-child { margin: 0; }
+
+.difficulty-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.difficulty-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 6px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--gray-800);
+    background: white;
+    border: 3px solid var(--gray-200);
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+}
+
+.difficulty-btn .emoji { font-size: 2rem; line-height: 1.3; }
+
+.difficulty-btn.active {
+    border-color: var(--primary-dark);
+    background: #eef2ff;
+}
+
+#start-button {
+    width: 100%;
+    padding: 14px;
+    font: inherit;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+    background: var(--primary-dark);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+#start-button:hover { background: #4338ca; }
+
+.difficulty-btn:focus-visible,
+#start-button:focus-visible,
+.home-button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .top-left .home-button { padding: 8px 10px; }
+    /* 狭い画面では、時計を左上のボタンの下に置く */
+    #status {
+        top: calc(60px + env(safe-area-inset-top));
+        left: calc(12px + env(safe-area-inset-left));
+        transform: none;
+        gap: 12px;
+        padding: 6px 12px;
+        font-size: 1rem;
+    }
+    #ranking { font-size: 0.8rem; padding: 6px 10px; }
+    .panel { padding: 20px 16px; }
+    .panel h1 { font-size: 1.6rem; }
+}

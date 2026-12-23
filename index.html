@@ -6,7 +6,7 @@
     <title>Fun Games for Kids! 🎮 - Educational Browser Games</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Collection of 10 fun, educational browser games for kids aged 5+. Includes drawing, puzzles, memory games, and more. Play instantly - no downloads required!">
+    <meta name="description" content="Collection of 12 fun, educational browser games for kids aged 5+. Includes drawing, puzzles, memory games, and more. Play instantly - no downloads required!">
     <meta name="keywords" content="kids games, educational games, browser games, children games, puzzle games, drawing game, memory games, learning games">
     <meta name="author" content="Fun Games Collection">
     <meta name="robots" content="index, follow">
@@ -15,14 +15,14 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://y-maeda1116.github.io/games/">
     <meta property="og:title" content="Fun Games for Kids! 🎮 - Educational Browser Games">
-    <meta property="og:description" content="Collection of 10 fun, educational browser games for kids aged 5+. Play instantly in your browser!">
+    <meta property="og:description" content="Collection of 12 fun, educational browser games for kids aged 5+. Play instantly in your browser!">
     <meta property="og:image" content="https://y-maeda1116.github.io/games/assets/images/og-image.png">
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://y-maeda1116.github.io/games/">
     <meta property="twitter:title" content="Fun Games for Kids! 🎮 - Educational Browser Games">
-    <meta property="twitter:description" content="Collection of 10 fun, educational browser games for kids aged 5+. Play instantly in your browser!">
+    <meta property="twitter:description" content="Collection of 12 fun, educational browser games for kids aged 5+. Play instantly in your browser!">
     <meta property="twitter:image" content="https://y-maeda1116.github.io/games/assets/images/og-image.png">
     
     <!-- Favicon -->
@@ -218,6 +218,8 @@
         .spot-game::before { background: linear-gradient(90deg, var(--error), #dc2626); }
         .rhythm-game::before { background: linear-gradient(90deg, #ec4899, #be185d); }
         .whack-game::before { background: linear-gradient(90deg, var(--accent), #0891b2); }
+        .hole-game::before { background: linear-gradient(90deg, var(--gray-700), var(--gray-900)); }
+        .snake-game::before { background: linear-gradient(90deg, var(--success), var(--warning)); }
         .quiz-game::before { background: linear-gradient(90deg, var(--primary), var(--accent)); }
 
         footer {
@@ -273,6 +275,18 @@
                 <span class="game-icon">🔨</span>
                 <div class="game-title" data-i18n="games.whackMole.title">Whack-a-Mole</div>
                 <div class="game-description" data-i18n="games.whackMole.description">Quick! Hit the moles as they pop up from their holes!</div>
+            </a>
+
+            <a href="games/hole/" class="game-card hole-game">
+                <span class="game-icon">🕳️</span>
+                <div class="game-title" data-i18n="games.hole.title">Hungry Hole</div>
+                <div class="game-description" data-i18n="games.hole.description">Move the hole and swallow the town! The more you eat, the bigger you get!</div>
+            </a>
+
+            <a href="games/snake/" class="game-card snake-game">
+                <span class="game-icon">🐍</span>
+                <div class="game-title" data-i18n="games.snake.title">Hungry Snake</div>
+                <div class="game-description" data-i18n="games.snake.description">Eat fruit and grow into a long snake! Don't bump into the others!</div>
             </a>
 
             <a href="games/spot_the_difference/" class="game-card spot-game">

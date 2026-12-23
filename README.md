@@ -28,6 +28,8 @@ A modern collection of interactive browser-based games designed specifically for
 ### 🎵 **Action & Rhythm Games**
 - **🎵 Rhythm Game** - Press keys to the beat and create music
 - **🔨 Whack-a-Mole** - Classic arcade game with quick reflexes
+- **🕳️ Hungry Hole** - Move the hole, swallow the town and outgrow the computer players
+- **🐍 Hungry Snake** - Eat fruit, grow long and don't bump into the other snakes
 - **📚 Learning Quiz** - Educational questions to learn while playing
 
 ### 🎲 **Strategy Games**
@@ -67,7 +69,7 @@ games/
     │   └── script.js           # - Game logic
     ├── puzzle/
     ├── matching/
-    └── ... (10 games total)
+    └── ... (12 games total)
 ```
 
 ## 🛠️ Technology Stack
