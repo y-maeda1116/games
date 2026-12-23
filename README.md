@@ -12,7 +12,7 @@ A modern collection of interactive browser-based games designed specifically for
 
 ## 🌐 Live Demo
 
-**Play now:** [https://y-maeda1116.github.io/games/](https://y-maeda1116.github.io/games/)
+**Play now:** [https://game.maeda.coffee/](https://game.maeda.coffee/)
 
 ## 🎯 Games Collection
 
@@ -39,7 +39,7 @@ A modern collection of interactive browser-based games designed specifically for
 ## 🚀 Quick Start
 
 ### For Players
-1. Visit the [live demo](https://y-maeda1116.github.io/games/)
+1. Visit the [live demo](https://game.maeda.coffee/)
 2. Click on any game card to start playing
 3. Use the 🏠 Home button to return to the main menu
 
