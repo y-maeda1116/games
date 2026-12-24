@@ -56,6 +56,10 @@
       "sample": "みほん",
       "nextButton": "つぎの え ▶"
     },
+    "shapePuzzle": {
+      "title": "かたちパズル",
+      "description": "さんかくや しかくで いろんな ものを つくろう！"
+    },
     "japanMap": {
       "title": "にほんちずパズル",
       "description": "けんを はめて にほんを つくろう！"
