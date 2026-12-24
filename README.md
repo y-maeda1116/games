@@ -32,6 +32,7 @@ A modern collection of interactive browser-based games designed specifically for
 - **🐍 Hungry Snake** - Eat fruit, grow long and don't bump into the other snakes
 - **🚂 Word Train (ことばつなぎ)** - Play shiritori with pictures. Every word you link adds a car to your train
 - **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow
+- **🏪 My Little Shop (おみせやさん)** - Read the order, count coins and give change in Japanese. The shop grows as you sell
 
 ### 🎲 **Strategy Games**
 - **⚫ Othello (オセロ)** - The squares where you can play light up
