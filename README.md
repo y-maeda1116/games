@@ -31,6 +31,7 @@ A modern collection of interactive browser-based games designed specifically for
 - **🕳️ Hungry Hole** - Move the hole, swallow the town and outgrow the computer players
 - **🐍 Hungry Snake** - Eat fruit, grow long and don't bump into the other snakes
 - **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow
+- **🏪 My Little Shop (おみせやさん)** - Read the order, count coins and give change in Japanese. The shop grows as you sell
 
 ### 🎲 **Strategy Games**
 - **⚫ Othello (オセロ)** - The squares where you can play light up
@@ -69,7 +70,7 @@ games/
     │   └── script.js           # - Game logic
     ├── puzzle/
     ├── matching/
-    └── ... (12 games total)
+    └── ... (13 games total)
 ```
 
 ## 🛠️ Technology Stack
