@@ -78,6 +78,7 @@ games/
     │   ├── logic.js             # かくれ場所・こえの大きさ・出題・保存（DOM に依存しない）
     │   ├── art.js               # いきもの・あしあと・けしきの絵
     │   └── script.js            # 画面
+    ├── shape_puzzle/            # かたちパズル（pictures.js が えのデータ、logic.js が形の判定と解き方）
     ├── japan_map/               # にほんちずパズル
     │   ├── index.html
     │   ├── style.css

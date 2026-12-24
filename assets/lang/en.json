@@ -60,6 +60,10 @@
       "title": "Animal Explorer",
       "description": "Find the hidden animals!"
     },
+    "shapePuzzle": {
+      "title": "Shape Puzzle",
+      "description": "Turn and join shapes to make a picture!"
+    },
     "japanMap": {
       "title": "Japan Map Puzzle",
       "description": "Put the prefectures in place!"
