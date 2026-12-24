@@ -1,0 +1,330 @@
+/* ことばつなぎ */
+
+main {
+    display: grid;
+    grid-template-rows: auto minmax(180px, 1fr) auto auto;
+    gap: 10px;
+    max-width: 760px;
+    height: calc(100dvh - 66px - env(safe-area-inset-top));
+    min-height: 540px;
+    margin: 0 auto;
+    padding: 0 12px 12px;
+}
+
+#ask {
+    align-content: center;
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    min-height: 74px;
+    margin: 0;
+    padding: 4px 12px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.4;
+    background: white;
+    border: 3px solid #ffd66b;
+    border-radius: 18px;
+}
+
+#ask.hint { background: #fff6d8; }
+
+#ask b {
+    display: inline-block;
+    margin: 0 4px;
+    padding: 0 8px;
+    font-size: 1.35em;
+    line-height: 1.25;
+    color: #b3261e;
+    background: #ffe9a8;
+    border-radius: 10px;
+}
+
+/* けしき。列車は 左へ すすむので、つなぐたびに けしきが 右へ ながれて えきが 近づく */
+#scene {
+    position: relative;
+    min-width: 0;
+    background: linear-gradient(to top, var(--land) 134px, var(--sky) 134px);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+#scenery {
+    position: absolute;
+    bottom: 126px;
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    width: 300%;
+    font-size: 3.2rem;
+    line-height: 1;
+    transform: translateX(calc(var(--left) * -66.6%));
+    transition: transform 0.9s ease-out;
+}
+
+#scenery .station { font-size: 1.25em; }
+
+#left {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 1;
+    margin: 0;
+    padding: 2px 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: white;
+    border-radius: 999px;
+    transform: translateX(-50%);
+}
+
+#rails {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 24px 0 14px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    background: linear-gradient(#7b6a58, #7b6a58) 0 calc(100% - 9px) / 100% 5px no-repeat;
+}
+
+#rails.running { overflow: hidden; }
+
+#train {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    width: max-content;
+    min-width: 100%;
+    padding: 0 16px;
+}
+
+.car,
+.engine {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    width: 104px;
+    height: 100px;
+    padding: 4px 0 0;
+    border: 0;
+    border-radius: 14px 14px 8px 8px;
+}
+
+.car { background: var(--color); }
+
+.car .picture {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 56px;
+    font-size: 2.5rem;
+    line-height: 1;
+    background: #fffdf5;
+    border-radius: 10px;
+}
+
+.car .word {
+    margin-top: 3px;
+    padding: 0 5px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.35;
+    white-space: nowrap;
+    background: #fffdf5;
+    border-radius: 6px;
+}
+
+
+.car .word b { color: #b3261e; }
+
+/* 車輪と れんけつき */
+.car::after,
+.engine::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    bottom: -9px;
+    left: 14px;
+    height: 20px;
+    background:
+        radial-gradient(circle at 10px 10px, #ffd66b 3px, #3b3054 3.5px 9.5px, transparent 10px) left / 20px 20px no-repeat,
+        radial-gradient(circle at 10px 10px, #ffd66b 3px, #3b3054 3.5px 9.5px, transparent 10px) right / 20px 20px no-repeat;
+}
+
+.car::before {
+    content: '';
+    position: absolute;
+    bottom: 12px;
+    left: -11px;
+    width: 12px;
+    height: 7px;
+    background: #3b3054;
+}
+
+.engine {
+    background: linear-gradient(90deg, #2f6fb5 45%, #1f4f8a 45%);
+    border-radius: 34px 14px 8px 8px;
+    cursor: pointer;
+}
+
+.engine .driver {
+    position: absolute;
+    top: 8px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    font-size: 2rem;
+    line-height: 1;
+    background: #e9f6ff;
+    border-radius: 10px;
+}
+
+.engine .smoke {
+    position: absolute;
+    top: -20px;
+    left: 14px;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.car.added { animation: join 0.45s ease-out; }
+
+@keyframes join {
+    0% { transform: translateX(120px); }
+    75% { transform: translateX(-6px); }
+    100% { transform: none; }
+}
+
+#cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    min-height: 236px;
+}
+
+#cards.hard { grid-template-columns: repeat(3, 1fr); }
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 113px;
+    padding: 4px;
+    font: inherit;
+    color: inherit;
+    background: white;
+    border: 4px solid #a3d8f4;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 #a3d8f4;
+    cursor: pointer;
+}
+
+.card .picture { font-size: 3.2rem; line-height: 1.15; }
+.card .word { font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+.card:active { transform: translateY(3px); box-shadow: 0 1px 0 #a3d8f4; }
+
+/* むずかしいコースでは、えらぶまで 名前を かくす */
+.hard .card .word { display: none; }
+.hard .card.rest .word { display: block; font-size: 1rem; }
+.hard .card.rest .picture { font-size: 2.6rem; }
+
+.card.rest {
+    color: #6b6280;
+    background: #f1eef6;
+    border-color: #ded3f5;
+    border-style: dashed;
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+}
+
+.card.rest .picture { opacity: 0.55; }
+
+.picture svg { display: block; width: 1.1em; height: 1.1em; }
+.card .picture,
+.entry .picture { display: grid; place-items: center; height: 1.25em; }
+
+.celebrate { word-break: keep-all; }
+
+#book {
+    width: min(620px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    padding: 16px 12px 0;
+    text-align: center;
+    color: inherit;
+    border: 5px solid #ffd66b;
+    border-radius: 28px;
+}
+
+#book::backdrop { background: rgba(59, 48, 84, 0.45); }
+#book h2 { margin: 0; color: #4c3a8f; }
+#book p { margin: 0 0 10px; font-weight: 700; }
+
+#book-words {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 6px;
+}
+
+.entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 80px;
+    padding: 4px 0;
+    background: #fffbe8;
+    border-radius: 12px;
+}
+
+.entry .picture { font-size: 2.2rem; line-height: 1.25; }
+.entry .word { font-size: 0.85rem; font-weight: 700; }
+.entry.unknown { justify-content: center; color: #8d84a3; background: #ece8f3; }
+
+#closeBook {
+    position: sticky;
+    bottom: 14px;
+    margin: 14px 0;
+}
+
+main button:focus-visible,
+#rails:focus-visible { outline: 4px solid #f59e0b; outline-offset: -2px; }
+
+/* タブレットでは 絵を 大きくする */
+@media (min-width: 700px) and (min-height: 700px) {
+    main { grid-template-rows: auto minmax(200px, 340px) auto auto; gap: 16px; align-content: center; }
+    #ask { font-size: 1.5rem; }
+    #cards { min-height: min(456px, 42dvh); gap: 16px; }
+    .card { height: auto; }
+    .card .picture { font-size: 6rem; }
+    .card .word { font-size: 1.6rem; }
+    .hard .card.rest .picture { font-size: 5rem; }
+    #scenery { font-size: 4.6rem; }
+}
+
+/* よこ長の スマホでは、絵を 1れつに ならべる */
+@media (orientation: landscape) and (max-height: 540px) {
+    main { grid-template-rows: auto minmax(142px, 1fr) auto auto; gap: 5px; max-width: 900px; min-height: 316px; padding-bottom: 4px; }
+    #ask { min-height: 40px; padding: 0 12px; font-size: 1rem; }
+    #left { top: 2px; padding: 0 12px; font-size: 0.85rem; line-height: 1.4; }
+    #cards { grid-template-columns: repeat(4, 1fr); min-height: 80px; }
+    #cards.hard { grid-template-columns: repeat(6, 1fr); }
+    .card { height: 78px; }
+    .card .picture { font-size: 2rem; }
+    .card .word { font-size: 1rem; }
+    .hard .card.rest .picture { font-size: 1.8rem; }
+    .choice-row .choice { min-height: 44px; }
+    #scene { background: linear-gradient(to top, var(--land) 66px, var(--sky) 66px); }
+    #scenery { bottom: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #scenery { transition: none; }
+    .car.added { animation: none; }
+}
