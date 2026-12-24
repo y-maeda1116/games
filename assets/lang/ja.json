@@ -75,6 +75,10 @@
       "topic": "{{thing}}を かいてみよう！",
       "letter": "「{{letter}}」を なぞってみよう！"
     },
+    "shop": {
+      "title": "おみせやさん",
+      "description": "おかねを かぞえて おみせを おおきく しよう！"
+    },
     "dressUp": {
       "title": "きせかえ",
       "description": "おねがいを よんで おしゃれしよう！"

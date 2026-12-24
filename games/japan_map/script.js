@@ -179,6 +179,8 @@ document.addEventListener('DOMContentLoaded', () => {
     svgNode('path', { d: p.path, class: `placed color${p.color}` }, svg);
     card.append(element('span', '', p.name));
     card.addEventListener('pointerdown', (e) => pickUp(e, code));
+    // はらうように はなすと、ブラウザが スクロールの いきおいだと思って つぎの タッチを 1回 のみこむ。それを ふせぐ
+    card.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     return card;
   }
 

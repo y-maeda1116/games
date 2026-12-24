@@ -77,7 +77,7 @@ describe('地図の形', () => {
 
 describe('はめる判定', () => {
   test('まん中に置けば どの県も はまり、小さな県も ゆびの太さの分は ずれてよい', () => {
-    Logic.prefectures.forEach(({ code, center }) => expect(Logic.fits(code, center, 0)).toBe(true));
+    Logic.prefectures.forEach(({ rings, center }) => expect(Logic.inside(rings, center)).toBe(true)); // 絵も 海に出ない
     const [x, y] = Logic.prefecture(37).center; // 香川県
     expect(Logic.fits(37, [x, y - 48], 50)).toBe(true);
     expect(Logic.fits(37, [x, y - 200], 50)).toBe(false);

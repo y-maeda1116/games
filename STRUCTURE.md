@@ -58,6 +58,12 @@ games/
     │   ├── logic.js             # ルール（DOM に依存しない）
     │   └── script.js            # 描画と画面
     ├── snake/                   # もぐもぐスネーク（構成は hole と同じ）
+    ├── shop/                    # おみせやさん（お客さんの絵は dress_up/art.js を使う）
+    │   ├── index.html
+    │   ├── style.css
+    │   ├── logic.js             # 注文・お金・お店の成長（DOM に依存しない）
+    │   ├── art.js               # お金とお店の絵
+    │   └── script.js            # 画面
     ├── japan_map/               # にほんちずパズル
     │   ├── index.html
     │   ├── style.css

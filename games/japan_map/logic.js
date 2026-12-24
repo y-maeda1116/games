@@ -28,10 +28,40 @@ const MapLogic = (() => {
   /** shapes.js の形の文字を SVG の path にする */
   const pathFrom = (text) => pathOf(parse(text));
 
+  /** 点が形の中に入っているか */
+  const inside = (rings, [px, py]) => rings.some((ring) => ring.reduce((odd, [x, y], i) => {
+    const [qx, qy] = ring.at(i - 1);
+    const crosses = (y > py) !== (qy > py) && px < ((qx - x) * (py - y)) / (qy - y) + x;
+    return crosses ? !odd : odd;
+  }, false));
+
+  /** 点から 線分 a-b までの きょり */
+  function distance([px, py], [ax, ay], [bx, by]) {
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  }
+
+  /** 形の まん中。曲がった形の県でも 海に出ないように、ふちから じゅうぶん はなれた所の中から えらぶ */
+  function middleOf(ring) {
+    const { x, y, w, h } = boxOf(ring);
+    const steps = Array.from({ length: 19 }, (_, i) => (i + 1) / 20);
+    const spots = steps.flatMap((i) => steps.map((j) => [x + w * i, y + h * j]))
+      .filter((point) => inside([ring], point))
+      .map((point) => ({
+        point,
+        room: Math.min(...ring.map((corner, i) => distance(point, corner, ring.at(i - 1)))),
+        off: Math.hypot(point[0] - x - w / 2, point[1] - y - h / 2),
+      }));
+    const widest = Math.max(...spots.map((spot) => spot.room));
+    return spots.filter((spot) => spot.room >= widest * 0.6).reduce((a, b) => (b.off < a.off ? b : a)).point;
+  }
+
   const prefectures = LIST.map((entry, i) => {
     const rings = parse(Shapes.SHAPES.at(i));
     // 島が多い県でも、いちばん大きな所の まん中に絵が のるようにする
-    const main = boxOf(rings.reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a)));
+    const largest = rings.reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a));
+    const main = boxOf(largest);
     return {
       ...entry,
       color: Shapes.COLORS.at(i),
@@ -39,7 +69,7 @@ const MapLogic = (() => {
       path: pathOf(rings),
       box: boxOf(rings.flat()),
       main,
-      center: [main.x + main.w / 2, main.y + main.h / 2],
+      center: middleOf(largest),
     };
   });
 
@@ -58,13 +88,6 @@ const MapLogic = (() => {
     const pad = Math.max(w, h) * 0.03;
     return [x - pad, y - pad, w + pad * 2, h + pad * 2];
   }
-
-  /** 点が形の中に入っているか */
-  const inside = (rings, [px, py]) => rings.some((ring) => ring.reduce((odd, [x, y], i) => {
-    const [qx, qy] = ring.at(i - 1);
-    const crosses = (y > py) !== (qy > py) && px < ((qx - x) * (py - y)) / (qy - y) + x;
-    return crosses ? !odd : odd;
-  }, false));
 
   /**
    * ピースを point に置いたとき、はまるか。reach は「ゆびの太さ」を地図の長さに直したもの。
