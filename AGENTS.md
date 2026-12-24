@@ -6,7 +6,7 @@ Welcome, agent! This file provides instructions for working with this repository
 
 This repository contains a collection of simple, browser-based games for young children. The project is built with plain HTML, CSS, and JavaScript.
 
-**URL:** [https://y-maeda1116.github.io/games/](https://y-maeda1116.github.io/games/)
+**URL:** [https://game.maeda.coffee/](https://game.maeda.coffee/)
 
 ## File Structure
 

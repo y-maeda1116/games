@@ -61,16 +61,18 @@ const createCaches = () => {
 };
 
 /* ---------- sw.js を vm 上で読み込む ---------- */
-const loadSw = ({ online = true, responses = {} } = {}) => {
+const loadSw = ({ online = true, responses = {}, statuses = {} } = {}) => {
   const listeners = {};
   const caches = createCaches();
-  const state = { online, fetched: [] };
+  const state = { online, fetched: [], modes: [] };
 
-  const fetchFn = async (req) => {
+  const fetchFn = async (req, init = {}) => {
     const url = typeof req === 'string' ? req : req.url;
     state.fetched.push(url);
+    state.modes.push(init.cache);
     if (!state.online) throw new TypeError('Failed to fetch');
     const key = new URL(url, `${ORIGIN}/`).pathname;
+    if (key in statuses) return new Response('error', { status: statuses[key] });
     if (key in responses) return new Response(responses[key], { status: 200 });
     return new Response('ok:' + key, { status: 200 });
   };
@@ -253,6 +255,34 @@ describe('fetch', () => {
     expect(await res.text()).toBe('NEW HTML');
     await d.settle();
     expect(await (await cache.match(`${ORIGIN}/games/puzzle/`)).text()).toBe('NEW HTML');
+  });
+
+  test('HTML と翻訳 JSON は、HTTP キャッシュの古い応答を使わずに取得する', async () => {
+    const sw = loadSw();
+    await (await sw.fetchEvent(`${ORIGIN}/`, { mode: 'navigate', destination: 'document' })).responded();
+    await (await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`)).responded();
+    expect(sw.state.modes).toEqual(['no-cache', 'no-cache']);
+  });
+
+  test('翻訳 JSON は network-first: 古いキャッシュがあっても最新を返し、キャッシュも更新する', async () => {
+    const sw = loadSw({ responses: { '/assets/lang/ja.json': 'NEW JA' } });
+    const cache = await sw.caches.open(cacheName());
+    await cache.put(new Request(`${ORIGIN}/assets/lang/ja.json`), new Response('OLD JA'));
+    const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`);
+    expect(await (await d.responded()).text()).toBe('NEW JA');
+    await d.settle();
+    expect(await (await cache.match(`${ORIGIN}/assets/lang/ja.json`)).text()).toBe('NEW JA');
+  });
+
+  test('翻訳 JSON は、オフラインやサーバーエラーならキャッシュを返す', async () => {
+    const offline = loadSw({ online: false });
+    const failing = loadSw({ statuses: { '/assets/lang/ja.json': 500 } });
+    for (const sw of [offline, failing]) {
+      const cache = await sw.caches.open(cacheName());
+      await cache.put(new Request(`${ORIGIN}/assets/lang/ja.json`), new Response('CACHED JA'));
+      const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`);
+      expect(await (await d.responded()).text()).toBe('CACHED JA');
+    }
   });
 
   test('HTML はオフラインならキャッシュ、未キャッシュならトップページを返す', async () => {

@@ -1,7 +1,9 @@
 // Service Worker for Fun Games for Kids
 //
 // - HTML（ナビゲーション）: network-first。オンラインなら常に最新、オフラインならキャッシュ
-// - 静的アセット（JS/CSS/画像/翻訳 JSON）: stale-while-revalidate
+//   （ブラウザの HTTP キャッシュも使わず、毎回サーバーに更新の有無を確かめる）
+// - 翻訳 JSON: network-first。HTML だけ新しくて翻訳が古いと、キー名がそのまま表示されるため HTML にそろえる
+// - 静的アセット（JS/CSS/画像）: stale-while-revalidate
 // - キャッシュ名は BUILD_ID を含み、内容が変わると新しいキャッシュに切り替わる
 //
 // 下の自動生成ブロックは `npm run sw:update` で更新する（scripts/sw-manifest.js）。
@@ -144,16 +146,35 @@ const putIfOk = (request, response) => {
     .catch(() => undefined);
 };
 
+// HTTP キャッシュ（GitHub Pages は max-age=600）に残った古い応答を使わないよう、更新の有無を確かめて取得する。
+// 変わっていなければ 304 で済むので、転送量はほとんど増えない
+const fetchLatest = (request) => fetch(request, { cache: 'no-cache' });
+
 // HTML: network-first（失敗したらキャッシュ、それも無ければトップページ）
 const handleDocument = (event) => {
   const { request } = event;
-  return fetch(request)
+  return fetchLatest(request)
     .then((response) => {
       event.waitUntil(putIfOk(request, response));
       return response;
     })
     .catch(() => caches.match(request, { ignoreSearch: true })
       .then((cached) => cached || caches.match(FALLBACK_DOCUMENT))
+      .then((cached) => cached || offlineResponse()));
+};
+
+// 翻訳 JSON: network-first（失敗したらキャッシュ）
+const isTranslation = (url) => /\/assets\/lang\/[^/]+\.json$/.test(url.pathname);
+
+const handleTranslation = (event) => {
+  const { request } = event;
+  return fetchLatest(request)
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      event.waitUntil(putIfOk(request, response));
+      return response;
+    })
+    .catch(() => caches.match(request, { ignoreSearch: true })
       .then((cached) => cached || offlineResponse()));
 };
 
@@ -173,8 +194,11 @@ const handleAsset = (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  if (new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
   const isDocument = request.mode === 'navigate' || request.destination === 'document';
-  event.respondWith(isDocument ? handleDocument(event) : handleAsset(event));
+  if (isDocument) event.respondWith(handleDocument(event));
+  else if (isTranslation(url)) event.respondWith(handleTranslation(event));
+  else event.respondWith(handleAsset(event));
 });
