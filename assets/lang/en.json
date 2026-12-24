@@ -109,6 +109,10 @@
       "title": "Play a Song",
       "description": "Tap to play the melody!"
     },
+    "story": {
+      "title": "Story Maker",
+      "description": "Build a sentence and watch it happen!"
+    },
     "robot": {
       "title": "Robot Commands",
       "description": "Line up the cards to move the robot!"
