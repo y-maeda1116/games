@@ -17,7 +17,7 @@ A modern collection of interactive browser-based games designed specifically for
 ## 🎯 Games Collection
 
 ### 🧩 **Puzzle & Memory Games**
-- **🧩 Matching Game** - Find pairs of matching cards to test your memory
+- **🃏 Matching Game (えあわせ)** - Find pairs: animals, hiragana with katakana, or sums with their answers
 - **🧩 Jigsaw Puzzle** - Drag and drop pieces to complete beautiful pictures
 - **🔍 Spot the Difference (まちがいさがし)** - Find what changed between two pictures. The pictures are different every time
 

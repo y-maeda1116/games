@@ -32,18 +32,29 @@
     "matching": {
       "title": "えあわせ",
       "description": "おなじ えを みつけよう！",
-      "easy": "かんたん",
-      "medium": "ふつう",
-      "hard": "むずかしい",
-      "resetGame": "🔄 さいしょから"
+      "easy": "🐣 すこし",
+      "medium": "🐰 ふつう",
+      "hard": "🐆 たくさん",
+      "resetGame": "🔄 さいしょから",
+      "howTo": "なかまを 2まい みつけよう！",
+      "animals": "🐱 どうぶつ",
+      "letters": "あア もじ",
+      "sums": "1+2 たしざん",
+      "done": "ぜんぶ みつけた！",
+      "turns": "{{count}}かいで できたよ！",
+      "record": "しんきろく！ 🎊",
+      "again": "もういちど ▶"
     },
     "puzzle": {
       "title": "ジグソーパズル",
       "description": "ピースを はめて えを つくろう！",
-      "piecesArea": "ピース",
-      "boardArea": "ここに おいてね",
       "shuffle": "🔀 まぜる",
-      "reset": "🖼️ つぎの え"
+      "reset": "🖼️ つぎの え",
+      "howTo": "ピースを ゆびで はこんで はめよう！",
+      "done": "できあがり！",
+      "count": "いままでに {{count}}まい できたよ！",
+      "sample": "みほん",
+      "nextButton": "つぎの え ▶"
     },
     "drawing": {
       "title": "おえかき",

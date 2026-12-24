@@ -106,4 +106,53 @@ test.describe('Matching Game', () => {
     });
     await expect(first).not.toHaveClass(/flipped/, { timeout: 3000 });
   });
+
+  test.describe('スマホ', () => {
+    test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, locale: 'ja-JP' });
+
+    test('カードの数をふやしても、横にはみ出さず ぜんぶ見える', async ({ page }) => {
+      for (const level of ['easy', 'medium', 'hard']) {
+        await page.locator(`[data-level="${level}"]`).tap();
+        await expect(page.locator('.card').last()).toBeInViewport({ ratio: 1 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      }
+    });
+
+    test('もじは ひらがなと カタカナ、たしざんは 式と こたえが なかまになる', async ({ page }) => {
+      const pairs = () => page.evaluate(() => Object.values(Object.groupBy(document.querySelectorAll('.card'), (c) => c.dataset.item))
+        .map((cards) => cards.map((c) => c.querySelector('.card-back').textContent)));
+
+      await page.locator('[data-deck="letters"]').tap();
+      await page.locator('[data-level="hard"]').tap();
+      const letters = await pairs();
+      expect(letters).toHaveLength(15);
+      for (const pair of letters) {
+        const [hira, kata] = pair.sort();
+        expect(hira).toMatch(/^[ぁ-ん]$/);
+        // カタカナを ひらがなに直すと同じ字になる
+        expect(String.fromCodePoint(kata.codePointAt(0) - 0x60)).toBe(hira);
+      }
+
+      await page.locator('[data-deck="sums"]').tap();
+      const sums = await pairs();
+      expect(sums).toHaveLength(15);
+      for (const pair of sums) {
+        const [left, right] = pair.find((f) => f.includes('+')).split('+').map(Number);
+        expect(left).toBeGreaterThan(0);
+        expect(right).toBeGreaterThan(0);
+        expect(pair.find((f) => !f.includes('+'))).toBe(String(left + right));
+      }
+    });
+
+    test('ぜんぶ そろえると お祝いが出て、もういちど あそべる', async ({ page }) => {
+      const items = await page.locator('.card').evaluateAll((cards) => cards.map((c) => c.dataset.item));
+      for (const item of new Set(items)) {
+        await page.locator('.card').nth(items.indexOf(item)).tap();
+        await page.locator('.card').nth(items.lastIndexOf(item)).tap();
+      }
+      await expect(page.locator('.celebrate')).toContainText('6かいで できたよ！');
+      await page.locator('.celebrate button').tap();
+      await expect(page.locator('.card.matched')).toHaveCount(0);
+    });
+  });
 });

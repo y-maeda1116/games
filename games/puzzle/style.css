@@ -1,151 +1,85 @@
-/* パズルゲーム専用スタイル */
+/* ジグソーパズル */
 
-h1 {
-    color: var(--gray-900);
-    margin: 0;
-}
-
-.game-container {
+main {
+    /* 盤と ピース置き場が、スクロールしないで いちどに見える大きさ */
+    --slot: min(calc((100vw - 48px) / 3), calc((100dvh - 330px) / 3), 170px);
+    --piece: min(calc((100vw - 64px) / 5), 84px);
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: var(--space-8);
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto var(--space-8);
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
 }
 
-.pieces-area, .puzzle-board {
-    border: 1px solid var(--gray-200);
-    padding: var(--space-6);
-    background: white;
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-lg);
-}
-
-.pieces-area {
-    width: 380px;
-    display: grid;
-    grid-template-columns: repeat(3, 100px);
-    grid-template-rows: auto repeat(3, 100px);
-    gap: var(--space-3);
-    justify-content: center;
-    align-content: start;
-}
+.how-to { margin: 0; font-size: 1.05rem; font-weight: 700; }
 
 .puzzle-board {
-    width: 370px;
     display: grid;
-    gap: var(--space-1);
-    align-content: start;
-    justify-content: center;
+    grid-template-columns: repeat(3, var(--slot));
+    grid-auto-rows: var(--slot);
+    background: white;
+    border: 4px solid #ffd66b;
+    border-radius: 12px;
 }
 
-.area-title {
-    width: 100%;
-    text-align: center;
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--gray-900);
-    margin-bottom: var(--space-4);
-    display: block;
-    grid-column: 1 / -1;
+.puzzle-slot { border: 1px dashed #c9bfe0; }
+.puzzle-slot.occupied { border: none; }
+.puzzle-slot.drag-over { background: #ece4ff; }
+
+.pieces-area {
+    display: grid;
+    grid-template-columns: repeat(5, var(--piece));
+    grid-auto-rows: var(--piece);
+    gap: 6px;
+    min-height: calc(var(--piece) * 2 + 6px);
 }
 
 .puzzle-piece {
-    background-color: var(--gray-100, #f3f4f6);
-    border: 2px solid var(--gray-300, #d1d5db);
-    border-radius: var(--radius-md, 0.5rem);
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    background-size: 300% 300%;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(59, 48, 84, 0.4);
     cursor: grab;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: var(--shadow-sm, 0 1px 2px 0 rgb(0 0 0 / 0.05));
-    background-size: cover;
-    background-position: center;
-    /* iOS対応 */
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
     touch-action: none;
+    -webkit-touch-callout: none;
 }
 
-.puzzle-piece:hover {
-    border-color: var(--gray-400);
-    box-shadow: var(--shadow-md);
+.puzzle-slot .puzzle-piece {
+    border-radius: 0;
+    box-shadow: none;
+    animation: fit 0.25s;
 }
 
-.puzzle-piece:active {
-    cursor: grabbing;
-    transform: scale(1.02);
-    box-shadow: var(--shadow-xl);
-    z-index: 1000;
+.puzzle-piece.dragging {
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    transform: scale(1.4);
 }
 
-.puzzle-slot {
-    background: var(--gray-50);
-    border: 2px dashed var(--gray-300);
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    color: var(--gray-500);
-    transition: all 0.2s;
-}
+.puzzle-piece.oops { animation: oops 0.4s; }
 
-.puzzle-slot:hover {
-    border-color: var(--gray-400);
-    background: var(--gray-100);
-}
+@keyframes fit { 50% { transform: scale(1.12); } }
+@keyframes oops { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
 
-.puzzle-slot.occupied {
-    border-style: solid;
-    border-color: var(--success);
-    background: transparent;
-}
+.message-area { min-height: 1.5em; margin: 0; font-size: 1.1rem; font-weight: 800; color: #14784a; }
 
+.button-container { display: flex; align-items: center; gap: 10px; }
+#sample { width: 72px; height: 72px; border: 3px solid white; border-radius: 10px; box-shadow: 0 2px 5px rgba(59, 48, 84, 0.3); }
 
-.message-area {
-    font-size: 24px;
-    color: #28a745; /* Green for success */
-    margin: 20px 0;
-    min-height: 30px;
-    font-weight: bold;
-}
-
-.button-container {
-    display: flex;
-    gap: 15px;
-    margin-top: 10px;
-}
-
-button#reset-button, button#shuffle-button {
-    padding: 12px 25px;
-    font-size: 18px;
-    cursor: pointer;
-    border: none;
-    border-radius: 5px;
-    color: white;
-    transition: background-color 0.2s;
-}
-
-button#reset-button {
-    background-color: #007bff; /* Blue */
-}
-
-button#reset-button:hover {
-    background-color: #0056b3; /* Darker blue */
-}
-
-button#shuffle-button {
-    background-color: #28a745; /* Green */
-}
-
-button#shuffle-button:hover {
-    background-color: #1e7e34; /* Darker green */
-}
-
-/* Class for when a piece is being dragged over a droppable area */
-.drag-over {
-    background-color: #d0e0f0; /* Light blue highlight */
+/* よこ長の画面では、盤の右に ピースを置く */
+@media (orientation: landscape) {
+    main {
+        --slot: min(calc((100dvh - 130px) / 3), calc(45vw / 3), 190px);
+        --piece: min(calc((45vw - 40px) / 5), calc((100dvh - 260px) / 2), 100px);
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto auto 1fr;
+        justify-content: center;
+        column-gap: 24px;
+    }
+    .how-to { grid-column: 1 / 3; text-align: center; }
+    .puzzle-board { grid-row: 2 / 5; align-self: start; }
 }

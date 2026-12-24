@@ -91,4 +91,36 @@ test.describe('Jigsaw Puzzle', () => {
     expect(result.message).not.toContain('You Win');
     expect(result.placed).toBe(1);
   });
+
+  test.describe('スマホ', () => {
+    test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, locale: 'ja-JP' });
+
+    test('盤とピースが いちどに見え、指ではこんで ぜんぶはめると お祝いが出る', async ({ page, context }) => {
+      await expect(page.locator('.puzzle-piece')).toHaveCount(9);
+      await expect(page.locator('#puzzle-board')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#pieces-area')).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+      const middle = async (selector) => {
+        const box = await page.locator(selector).boundingBox();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      };
+      // 本物の指の動き（ブラウザが当たり判定をする）
+      const client = await context.newCDPSession(page);
+      const drag = async (from, to) => {
+        await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+        await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [to] });
+        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      for (let i = 0; i < 9; i++) {
+        await drag(await middle(`.puzzle-piece[data-piece-id="${i}"]`), await middle(`[data-slot-id="slot-${i}"]`));
+        await expect(page.locator('.puzzle-slot.occupied')).toHaveCount(i + 1);
+      }
+      await expect(page.locator('.celebrate')).toContainText('1まい できたよ！');
+      const before = await page.locator('#sample').getAttribute('src');
+      await page.locator('.celebrate button').tap();
+      await expect(page.locator('.puzzle-slot.occupied')).toHaveCount(0);
+      expect(await page.locator('#sample').getAttribute('src')).not.toBe(before);
+    });
+  });
 });
