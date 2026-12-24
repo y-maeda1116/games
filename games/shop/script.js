@@ -253,6 +253,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (phase === 'pay' && !tray.length) $('tray').append(make('span', 'empty', order.kind === 'change' ? 'ここに おつりを おくよ' : 'ここに おかねを おくよ'));
 
     drawChoices();
+    // お金が多いときは 小さく ならべて、ボタンが 画面から はみ出さないように する
+    $('tray').classList.toggle('many', tray.length > 6);
+    $('choices').classList.toggle('many', phase !== 'pick' && order.coins.length > 12);
     $('doneButton').disabled = !tray.length;
   }
 
