@@ -125,12 +125,12 @@ const ExplorerArt = (() => {
     shika: '<path d="M46 10 Q20 34 24 82 Q36 92 46 80Z"/><path d="M54 10 Q80 34 76 82 Q64 92 54 80Z"/>',
     tanuki: dot(50, 66, 21, 17) + dot(17, 45, 9, 12, -28) + dot(38, 27, 9, 12, -8) + dot(62, 27, 9, 12, 8) + dot(83, 45, 9, 12, 28)
       + '<path d="M10 24 l5 8 M35 5 v8 M65 5 v8 M90 24 l-5 8" stroke="#5d4636" stroke-width="5" stroke-linecap="round"/>',
-    karasu: '<path d="M50 66 V8 M50 62 L18 24 M50 62 L82 24 M50 62 V96" fill="none" stroke="#5d4636" stroke-width="10" stroke-linecap="round"/>',
+    karasu: '<path d="M50 58 V5 M50 56 L30 14 M50 56 L70 14 M50 56 V97" fill="none" stroke="#5d4636" stroke-width="10" stroke-linecap="round"/>',
     karugamo: '<path d="M50 88 L8 24 Q30 32 50 8 Q70 32 92 24Z" opacity=".55"/><path d="M50 88 L9 25 M50 88 V10 M50 88 L91 25" fill="none" stroke="#5d4636" stroke-width="9" stroke-linecap="round"/>',
     // もぐらの つちの やま（あしあとではない）
     mogura: '<path d="M4 82 Q14 28 50 24 Q86 28 96 82 Q50 98 4 82Z" fill="#8a5f3f" stroke="#5d4636" stroke-width="4"/><g fill="#a97b56"><circle cx="38" cy="48" r="8"/><circle cx="62" cy="58" r="9"/><circle cx="34" cy="72" r="7"/></g>',
-    // まんなかは おなかの あと、りょうがわは ひれの あと
-    umigame: '<path d="M38 0 H62 V100 H38Z" opacity=".3"/><path d="M34 30 Q12 26 2 48 Q20 44 34 52Z M66 30 Q88 26 98 48 Q80 44 66 52Z M36 74 Q24 72 16 84 Q28 82 36 88Z M64 74 Q76 72 84 84 Q72 82 64 88Z"/>',
+    // あかうみがめは ひだりと みぎの ひれを こうごに うごかすので、あとが たがいちがいに つく（あおうみがめは 左右が そろう）
+    umigame: '<path d="M47 4 Q6 -2 0 44 Q16 30 47 38Z M53 54 Q94 48 100 94 Q84 80 53 88Z"/>',
   }));
   const print = (kind) => `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${INK}">${PRINTS.get(kind)}</g></svg>`;
 
