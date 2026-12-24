@@ -56,6 +56,10 @@
       "sample": "みほん",
       "nextButton": "つぎの え ▶"
     },
+    "animalExplorer": {
+      "title": "いきもの たんけん",
+      "description": "かくれた いきものを さがそう！"
+    },
     "japanMap": {
       "title": "にほんちずパズル",
       "description": "けんを はめて にほんを つくろう！"

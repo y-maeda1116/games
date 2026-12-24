@@ -56,6 +56,10 @@
       "sample": "Finished picture",
       "nextButton": "Next picture ▶"
     },
+    "animalExplorer": {
+      "title": "Animal Explorer",
+      "description": "Find the hidden animals!"
+    },
     "japanMap": {
       "title": "Japan Map Puzzle",
       "description": "Put the prefectures in place!"

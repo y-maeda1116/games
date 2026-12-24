@@ -71,6 +71,13 @@ games/
     │   ├── logic.js             # 注文・お金・お店の成長（DOM に依存しない）
     │   ├── art.js               # お金とお店の絵
     │   └── script.js            # 画面
+    ├── animal_explorer/         # いきものたんけん
+    │   ├── index.html
+    │   ├── style.css
+    │   ├── animals.js           # いきものと クイズ。足すときは 資料で たしかめる
+    │   ├── logic.js             # かくれ場所・こえの大きさ・出題・保存（DOM に依存しない）
+    │   ├── art.js               # いきもの・あしあと・けしきの絵
+    │   └── script.js            # 画面
     ├── japan_map/               # にほんちずパズル
     │   ├── index.html
     │   ├── style.css
