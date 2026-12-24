@@ -14,7 +14,6 @@ games/
 │   │   ├── common.css           # 共通スタイル（ホームボタンなど）
 │   │   └── kids.css             # ひらがなのゲームの共通スタイル（kids.js と組）
 │   └── images/                  # 画像ファイル
-│       ├── dress_up_game/       # 着せ替えゲーム画像
 │       └── puzzle_game/         # パズルゲーム画像
 └── games/                       # ゲームフォルダ
     ├── drawing/                 # お絵描きゲーム
