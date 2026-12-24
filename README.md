@@ -35,6 +35,7 @@ A modern collection of interactive browser-based games designed specifically for
 - **🏪 My Little Shop (おみせやさん)** - Read the order, count coins and give change in Japanese. The shop grows as you sell
 
 ### 🎲 **Strategy Games**
+- **🤖 Robot Commands (めいれいロボット)** - Line up cards to bring the robot home. Teaches sequencing, fixing mistakes and loops
 - **⚫ Othello (オセロ)** - The squares where you can play light up
 - **♟️ Shogi (しょうぎ)** - Tap a piece to see its reading and how it moves
 
