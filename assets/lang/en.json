@@ -15,7 +15,7 @@
     "back": "Back",
     "next": "Next",
     "previous": "Previous",
-    "save": "Save",
+    "save": "💾 Save",
     "load": "Load",
     "settings": "Settings",
     "language": "Language"
@@ -59,14 +59,17 @@
     "drawing": {
       "title": "Drawing Game",
       "description": "Draw anything you like!",
-      "brushSize": "Brush Size",
-      "brush": "Brush",
-      "eraser": "Eraser",
-      "stamps": "Stamps",
-      "chooseStamp": "Choose a Stamp:",
-      "undo": "Undo",
-      "redo": "Redo",
-      "clear": "Clear"
+      "brush": "🖌️ Brush",
+      "eraser": "🧽 Eraser",
+      "stamps": "⭐ Stamps",
+      "undo": "↶ Undo",
+      "redo": "↷ Redo",
+      "clear": "🗑️ Clear",
+      "topicButton": "🎲 Idea",
+      "letterButton": "✍️ Letters",
+      "free": "Draw anything you like!",
+      "topic": "Try drawing this: {{thing}}",
+      "letter": "Trace this: {{letter}}"
     },
     "dressUp": {
       "title": "Dress-Up Game",

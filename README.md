@@ -22,12 +22,12 @@ A modern collection of interactive browser-based games designed specifically for
 - **🔍 Spot the Difference (まちがいさがし)** - Find what changed between two pictures. The pictures are different every time
 
 ### 🎨 **Creative Games**
-- **🎨 Drawing Game** - Digital canvas with brushes, colors, and fun stamps
+- **🎨 Drawing Game (おえかき)** - Draw freely, get an idea of what to draw, or trace hiragana
 - **👗 Dress-Up Game (きせかえ)** - Read a friend's wish, find the clothes in the right color, and get new ones as presents
 
 ### 🎵 **Action & Rhythm Games**
 - **🎵 Rhythm Game (リズムで えんそう)** - Tap the falling notes and play well-known old melodies yourself
-- **🔨 Whack-a-Mole** - Classic arcade game with quick reflexes
+- **🔨 Whack-a-Mole (もぐらたたき)** - Tap the moles, find the hiragana that was called, or tap the answer to a sum
 - **🕳️ Hungry Hole** - Move the hole, swallow the town and outgrow the computer players
 - **🐍 Hungry Snake** - Eat fruit, grow long and don't bump into the other snakes
 - **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow

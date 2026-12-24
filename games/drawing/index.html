@@ -1,80 +1,81 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drawing Game</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>おえかき</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="alternate icon" href="../../favicon-simple.svg">
     <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
-    
+
     <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
     <link rel="stylesheet" href="style.css">
     <script src="../../assets/js/i18n.js"></script>
 </head>
 <body>
-    <div class="header-container">
-        <button id="homeButton" class="home-button" data-i18n="common.home">🏠 Home</button>
-        <h1 data-i18n="games.drawing.title">Drawing Game</h1>
-    </div>
-    <div id="toolbar">
-        <!-- Color Section -->
-        <div class="color-section">
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button" data-i18n="common.home">🏠 ホーム</button>
+        <h1 data-i18n="games.drawing.title">おえかき</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main>
+        <div class="guide">
+            <button id="topicButton" class="bar-button" data-i18n="games.drawing.topicButton">🎲 おだい</button>
+            <p id="topic" role="status"></p>
+            <button id="letterButton" class="bar-button" data-i18n="games.drawing.letterButton">✍️ もじ</button>
+        </div>
+
+        <div class="canvas-container">
+            <!-- なぞる おてほん。キャンバスは とうめいなので、うしろに見える -->
+            <div id="letter" aria-hidden="true"></div>
+            <canvas id="drawingCanvas"></canvas>
+        </div>
+
+        <div id="toolbar">
             <div class="preset-colors">
-                <div class="color-btn" data-color="#FF0000" style="background-color: #FF0000;" title="Red"></div>
-                <div class="color-btn" data-color="#FF8C00" style="background-color: #FF8C00;" title="Orange"></div>
-                <div class="color-btn" data-color="#FFD700" style="background-color: #FFD700;" title="Yellow"></div>
-                <div class="color-btn" data-color="#32CD32" style="background-color: #32CD32;" title="Green"></div>
-                <div class="color-btn" data-color="#00BFFF" style="background-color: #00BFFF;" title="Blue"></div>
-                <div class="color-btn" data-color="#8A2BE2" style="background-color: #8A2BE2;" title="Purple"></div>
-                <div class="color-btn" data-color="#FF69B4" style="background-color: #FF69B4;" title="Pink"></div>
-                <div class="color-btn" data-color="#000000" style="background-color: #000000;" title="Black"></div>
+                <button class="color-btn" data-color="#FF0000" style="background-color: #FF0000;" aria-label="あか"></button>
+                <button class="color-btn" data-color="#FF8C00" style="background-color: #FF8C00;" aria-label="オレンジ"></button>
+                <button class="color-btn" data-color="#FFD700" style="background-color: #FFD700;" aria-label="きいろ"></button>
+                <button class="color-btn" data-color="#32CD32" style="background-color: #32CD32;" aria-label="みどり"></button>
+                <button class="color-btn" data-color="#00BFFF" style="background-color: #00BFFF;" aria-label="みずいろ"></button>
+                <button class="color-btn" data-color="#8A2BE2" style="background-color: #8A2BE2;" aria-label="むらさき"></button>
+                <button class="color-btn" data-color="#FF69B4" style="background-color: #FF69B4;" aria-label="ピンク"></button>
+                <button class="color-btn" data-color="#000000" style="background-color: #000000;" aria-label="くろ"></button>
             </div>
-            <input type="color" id="colorPicker" title="Custom Color">
-        </div>
-
-        <!-- Brush Size -->
-        <div class="brush-size-container">
-            <label for="brushSize" data-i18n="games.drawing.brushSize">Brush Size:</label>
-            <input type="range" id="brushSize" min="1" max="20" value="5">
-            <span id="brushSizeValue">5</span>
-        </div>
-
-        <!-- Tools -->
-        <div class="tools-section">
-            <button id="brush" class="active" data-i18n="games.drawing.brush">🖌️ Brush</button>
-            <button id="eraser" data-i18n="games.drawing.eraser">🧽 Eraser</button>
-        </div>
-
-        <!-- Actions -->
-        <div class="actions-section">
-            <button id="undo" data-i18n="games.drawing.undo">↶ Undo</button>
-            <button id="redo" data-i18n="games.drawing.redo">↷ Redo</button>
-            <button id="save" data-i18n="common.save">💾 Save</button>
-            <button id="clear" data-i18n="games.drawing.clear">🗑️ Clear</button>
-        </div>
-    </div>
-
-    <div class="canvas-container">
-        <canvas id="drawingCanvas"></canvas>
-        
-        <!-- Stamps Panel -->
-        <div id="stampsPanel" class="stamps-panel hidden">
-            <h3 data-i18n="games.drawing.chooseStamp">Choose a Stamp:</h3>
-            <div class="stamps-grid">
-                <div class="stamp-btn" data-stamp="⭐">⭐</div>
-                <div class="stamp-btn" data-stamp="❤️">❤️</div>
-                <div class="stamp-btn" data-stamp="😊">😊</div>
-                <div class="stamp-btn" data-stamp="🌟">🌟</div>
-                <div class="stamp-btn" data-stamp="🌈">🌈</div>
-                <div class="stamp-btn" data-stamp="🦋">🦋</div>
-                <div class="stamp-btn" data-stamp="🌸">🌸</div>
-                <div class="stamp-btn" data-stamp="🎈">🎈</div>
+            <div class="stamps-panel" id="stampsPanel" hidden>
+                <button class="stamp-btn" data-stamp="⭐">⭐</button>
+                <button class="stamp-btn" data-stamp="❤️">❤️</button>
+                <button class="stamp-btn" data-stamp="😊">😊</button>
+                <button class="stamp-btn" data-stamp="🌈">🌈</button>
+                <button class="stamp-btn" data-stamp="🦋">🦋</button>
+                <button class="stamp-btn" data-stamp="🌸">🌸</button>
+                <button class="stamp-btn" data-stamp="🎈">🎈</button>
+                <button class="stamp-btn" data-stamp="🐱">🐱</button>
+                <button class="stamp-btn" data-stamp="🐶">🐶</button>
+                <button class="stamp-btn" data-stamp="🐰">🐰</button>
+                <button class="stamp-btn" data-stamp="🚗">🚗</button>
+                <button class="stamp-btn" data-stamp="🍓">🍓</button>
+            </div>
+            <div class="tools-section">
+                <button id="brush" class="tool active" data-i18n="games.drawing.brush">🖌️ ふで</button>
+                <button id="eraser" class="tool" data-i18n="games.drawing.eraser">🧽 けす</button>
+                <button id="stamps" class="tool" data-i18n="games.drawing.stamps">⭐ スタンプ</button>
+                <input type="range" id="brushSize" min="6" max="60" value="16" aria-label="ふとさ">
+            </div>
+            <div class="actions-section">
+                <button id="undo" class="tool" data-i18n="games.drawing.undo">↶ もどす</button>
+                <button id="redo" class="tool" data-i18n="games.drawing.redo">↷ すすむ</button>
+                <button id="clear" class="tool" data-i18n="games.drawing.clear">🗑️ ぜんぶ</button>
+                <button id="save" class="tool" data-i18n="common.save">💾 ほぞん</button>
             </div>
         </div>
-    </div>
+    </main>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
