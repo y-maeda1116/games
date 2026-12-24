@@ -89,6 +89,43 @@ test.describe('おみせやさん', () => {
     });
   }
 
+  // いちばん お金が多くなる 2つの場合。くじ引きに たよらず、いつも この注文に して 確かめる
+  const WORST = [
+    { name: 'さいふが いっぱい', order: { kind: 'exact', total: 999, target: 999, coins: [500, 500, 100, 100, 100, 100, 100, 50, 50, 10, 10, 10, 10, 5, 5, 1, 1, 1, 1] } },
+    { name: 'おつりを こまかく おく', order: { kind: 'change', total: 501, paid: 1000, target: 499, coins: [1, 5, 10, 50, 100, 500] } },
+  ];
+  for (const { name, order } of WORST) {
+    for (const [width, height] of [[390, 700], [360, 640], [844, 390]]) {
+      test(`${name}でも、ボタンと トレイが ${width}×${height} の画面に おさまる`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await save(page, { level: 8, sales: 85, stage: 6 });
+        await page.reload();
+        await page.evaluate((worst) => {
+          const create = window.ShopLogic.createDay;
+          window.ShopLogic.createDay = (state) => {
+            const day = create(state);
+            const lines = day.shelf.slice(0, 2).map((good) => ({ ...good, count: 1 }));
+            return { ...day, orders: day.orders.map(() => ({ ...worst, lines })) };
+          };
+        }, order);
+        await page.locator('#openButton').tap();
+        await takeGoods(page);
+        const fits = async () => {
+          for (const id of ['#doneButton', '#counter']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+        };
+        await fits();
+        // ちがう額で 3回 おして、ヒントを ぜんぶ出す
+        await page.locator('#choices .money:enabled').first().tap();
+        for (let i = 0; i < 3; i++) await page.locator('#doneButton').tap();
+        await fits();
+        const max = order.kind === 'exact' ? order.coins.length : 24;
+        for (let i = 1; i < max; i++) await page.locator('#choices .money:enabled').first().tap();
+        await expect(page.locator('#tray .money')).toHaveCount(max);
+        await fits();
+      });
+    }
+  }
+
   test('ちがう しなものを とっても、やさしく おしえて もらえる', async ({ page }) => {
     await save(page, {});
     await page.reload();
