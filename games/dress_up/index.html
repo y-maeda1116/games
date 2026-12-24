@@ -1,47 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dress-Up Game</title>    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>きせかえ</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="alternate icon" href="../../favicon-simple.svg">
     <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
-    
-    <link rel="stylesheet" href="../../assets/css/common.css"><link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="header-container">
-        <button id="homeButton" class="home-button">🏠 Home</button>
-        <h1>Dress Up Your Character!</h1>
-    </div>
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>きせかえ <span id="stars">⭐0</span></h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
 
-    <div id="character-selection-area">
-        <label for="character-select">Choose Character:</label>
-        <select id="character-select">
-            <!-- Options will be populated by JavaScript -->
-        </select>
-    </div>
-
-    <div class="game-container">
-        <div id="character-area" class="character-area">
-            <img src="images_dress_up_game/bear_char.svg" alt="Character" id="character-image">
-            <!-- Snap zones will be overlaid here for clothing items -->
-            <div class="snap-zone" id="zone-head" data-category="hat"></div>
-            <div class="snap-zone" id="zone-face" data-category="glasses"></div>
-            <div class="snap-zone" id="zone-torso" data-category="shirt"></div>
-            <div class="snap-zone" id="zone-legs" data-category="pants"></div>
+    <main>
+        <p id="wish" role="status"></p>
+        <div id="stage">
+            <div id="scenery" aria-hidden="true"></div>
+            <div id="friend"></div>
+            <div class="stage-buttons">
+                <button id="friendButton" class="bar-button">🐻<small>ともだち</small></button>
+                <button id="placeButton" class="bar-button">🏞️<small>ばしょ</small></button>
+                <button id="resetButton" class="bar-button">🧺<small>ぬぐ</small></button>
+            </div>
         </div>
-
-        <div id="wardrobe-area" class="wardrobe-area">
-            <h2>Wardrobe</h2>
-            <!-- Clothing items will be populated by JavaScript -->
+        <div class="closet">
+            <div id="tabs" role="group" aria-label="しゅるい"></div>
+            <div id="items" role="group" aria-label="ふく"></div>
+            <div id="colors" role="group" aria-label="いろ"></div>
         </div>
-    </div>
+    </main>
 
-    <button id="reset-button">Reset Outfit</button>
-
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="art.js"></script>
+    <script src="logic.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

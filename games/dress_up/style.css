@@ -1,156 +1,144 @@
-body {
-    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif; /* Child-friendly font */
+/* きせかえ */
+
+main {
+    display: grid;
+    grid-template-rows: auto minmax(200px, 1fr) auto;
+    gap: 8px;
+    max-width: 640px;
+    height: calc(100dvh - 66px - env(safe-area-inset-top));
+    min-height: 500px;
+    margin: 0 auto;
+    padding: 0 12px 10px;
+}
+
+#stars { font-size: 0.85em; color: #a86a00; }
+
+#wish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 8px;
+    min-height: 52px;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.4;
+    background: white;
+    border: 3px solid #ffd66b;
+    border-radius: 18px;
+}
+
+#wish b { padding: 0 6px; border-radius: 8px; background: #fff3cc; }
+#wish b.done { background: #c9f2d3; }
+
+#stage {
+    position: relative;
+    min-height: 0;
+    background: linear-gradient(var(--sky) 72%, var(--land) 72%);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+#scenery span { position: absolute; font-size: clamp(1.8rem, 9vw, 3.4rem); line-height: 1; }
+
+#friend {
+    position: absolute;
+    inset: 6px 0;
+    display: flex;
+    justify-content: center;
+}
+
+#friend svg { height: 100%; max-width: 100%; }
+#friend.jump svg { animation: jump 0.4s; }
+
+@keyframes jump {
+    40% { transform: translateY(-4%) scale(1.03, 0.98); }
+}
+
+.stage-buttons {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stage-buttons .bar-button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    min-height: 100vh;
-    margin: 20px 0;
-    background-color: #f0f8ff; /* AliceBlue */
-    color: #333;
-}
-
-h1, h2 {
-    color: #ff69b4; /* HotPink for titles */
-    text-shadow: 1px 1px #fff;
-}
-
-.game-container {
-    display: flex;
-    justify-content: space-around;
-    align-items: flex-start;
-    width: 90%;
-    max-width: 800px; /* Max width for the game area */
-    margin-bottom: 20px;
-    padding: 10px;
-    background-color: #fff;
-    border-radius: 15px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-.character-area {
-    width: 220px; /* Slightly wider than character SVG */
-    height: 320px; /* Slightly taller than character SVG */
-    position: relative; /* For absolute positioning of snap zones and clothes */
-    margin-right: 20px; /* Space between character and wardrobe */
-    border: 2px dashed #add8e6; /* LightBlue */
-    padding: 5px;
-    background-color: #f0fff0; /* Honeydew */
-    border-radius: 10px;
-}
-
-#character-image {
-    width: 200px;
-    height: 300px;
-    display: block; /* Remove extra space below img */
-    margin: auto; /* Center the image if area is slightly larger */
-}
-
-/* Snap zones: position them over the character image */
-/* These dimensions and positions are approximate and will need fine-tuning.
-   Character image is 300px high. Character area is 320px high.
-   Assuming 10px padding above the character image within character-area.
-   Bear SVG coordinates are relative to its own canvas.
-   Head top: y=30 (SVG) -> 10+30=40px (area). Eyes: y=75 (SVG) -> 10+75=85px (area).
-   Torso starts around y=100 (SVG) -> 10+100=110px (area). Legs start around y=200 (SVG) -> 10+200=210px (area).
-*/
-.snap-zone {
-    position: absolute;
-    /* border: 1px dashed rgba(255, 0, 0, 0.5); */ /* For debugging positions */
-    background-color: rgba(0, 255, 0, 0.0); /* Initially transparent, highlight on drag? */
-    display: flex; /* To help center the image if needed */
-    align-items: center;
     justify-content: center;
+    padding: 2px 6px;
+    font-size: 1.3rem;
+    line-height: 1.2;
 }
 
-#zone-head { /* For hats. Sits on head (SVG y=30 to y=130) */
-    top: 25px;   left: 50%; transform: translateX(-50%); /* Covers area y=25 to y=95 */
-    width: 100px; height: 70px;
-}
-#zone-face { /* For glasses. Eyes at SVG y=75. Muzzle y=95 */
-    top: 70px; left: 50%; transform: translateX(-50%); /* Covers area y=70 to y=110 */
-    width: 90px;  height: 40px;
-}
-#zone-torso { /* For shirts. Torso SVG y=100 to y=200 */
-    top: 100px; left: 50%; transform: translateX(-50%); /* Covers area y=100 to y=210 */
-    width: 130px; height: 110px;
-}
-#zone-legs { /* For pants. Legs SVG y=200 to y=280 */
-    top: 200px; left: 50%; transform: translateX(-50%); /* Covers area y=200 to y=280 */
-    width: 110px; height: 80px;
+.stage-buttons small { font-size: 0.7rem; }
+
+.closet { display: grid; gap: 8px; }
+
+#tabs {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
 }
 
-/* Styles for clothing items when they are placed in a snap zone */
-.snap-zone img.placed-item {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain; /* Ensure the whole item is visible and aspect ratio is maintained */
-}
-
-
-.wardrobe-area {
-    width: 55%;
-    min-height: 320px;
-    padding: 15px;
-    background-color: #fff0f5; /* LavenderBlush */
-    border: 2px dashed #ffc0cb; /* Pink */
-    border-radius: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    align-content: flex-start;
-}
-
-.wardrobe-item {
-    width: 80px; /* Adjust based on SVG sizes */
-    height: 60px; /* Adjust based on SVG sizes */
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #fafafa;
-    cursor: grab;
-    transition: transform 0.1s, box-shadow 0.1s;
-}
-
-.wardrobe-item img {
-    max-width: 90%;
-    max-height: 90%;
-    object-fit: contain; /* Ensure aspect ratio is maintained */
-    pointer-events: none; /* So drag events target the parent div */
-}
-
-.wardrobe-item:hover {
-    transform: scale(1.1);
-    box-shadow: 0 0 5px rgba(0,0,0,0.2);
-}
-
-.wardrobe-item:active {
-    cursor: grabbing;
-    transform: scale(1.05);
-    box-shadow: 0 0 8px rgba(0,0,0,0.3);
-}
-
-button#reset-button {
-    padding: 10px 20px;
-    font-size: 18px;
+#tabs button,
+#items button {
+    padding: 0;
+    font: inherit;
+    font-size: 1.5rem;
+    background: white;
+    border: 3px solid #ded3f5;
+    border-radius: 14px;
     cursor: pointer;
-    border: none;
-    border-radius: 8px;
-    background-color: #ff6347; /* Tomato */
-    color: white;
-    margin-top: 20px;
-    transition: background-color 0.2s;
-    box-shadow: 2px 2px #d3d3d3;
 }
 
-button#reset-button:hover {
-    background-color: #e55337; /* Darker Tomato */
+#tabs button { height: 48px; }
+
+#items {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
 }
 
-/* Class for visual feedback when dragging over a snap zone */
-.drag-over-zone {
-    background-color: rgba(0, 255, 0, 0.2) !important; /* Light green highlight */
+#items button { height: 60px; }
+#items svg { display: block; width: 100%; height: 50px; }
+#items button:disabled { color: #8d84a3; background: #ece8f3; border-style: dashed; cursor: default; }
+
+#colors {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    justify-items: center;
+}
+
+#colors button {
+    width: min(44px, 100%);
+    aspect-ratio: 1;
+    padding: 0;
+    background: var(--color);
+    border: 3px solid #cfc6de;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+#tabs [aria-pressed="true"],
+#items [aria-pressed="true"] { background: #ece4ff; border-color: #6d4bd1; }
+#colors [aria-pressed="true"] { border-color: #3b3054; box-shadow: inset 0 0 0 3px white; }
+
+main button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 1px; }
+
+/* よこ長の画面では、左に ともだち、右に クローゼット */
+@media (orientation: landscape) {
+    main {
+        grid-template: auto 1fr / 1fr 1fr;
+        max-width: 1100px;
+        min-height: 290px;
+    }
+    #stage { grid-column: 1; grid-row: 1 / 3; }
+    #wish { grid-column: 2; }
+    .closet { grid-column: 2; align-content: start; }
 }

@@ -23,7 +23,7 @@ A modern collection of interactive browser-based games designed specifically for
 
 ### 🎨 **Creative Games**
 - **🎨 Drawing Game** - Digital canvas with brushes, colors, and fun stamps
-- **👗 Dress-Up Game** - Style characters with different clothes and accessories
+- **👗 Dress-Up Game (きせかえ)** - Read a friend's wish, find the clothes in the right color, and get new ones as presents
 
 ### 🎵 **Action & Rhythm Games**
 - **🎵 Rhythm Game (リズムで えんそう)** - Tap the falling notes and play well-known old melodies yourself
