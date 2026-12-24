@@ -19,6 +19,7 @@ A modern collection of interactive browser-based games designed specifically for
 ### 🧩 **Puzzle & Memory Games**
 - **🃏 Matching Game (えあわせ)** - Find pairs: animals, hiragana with katakana, or sums with their answers
 - **🧩 Jigsaw Puzzle** - Drag and drop pieces to complete beautiful pictures
+- **🗾 Japan Map Puzzle (にほんちずパズル)** - Put the 47 prefectures in place, region by region, and collect what each is famous for
 - **🔍 Spot the Difference (まちがいさがし)** - Find what changed between two pictures. The pictures are different every time
 
 ### 🎨 **Creative Games**
@@ -69,7 +70,7 @@ games/
     │   └── script.js           # - Game logic
     ├── puzzle/
     ├── matching/
-    └── ... (12 games total)
+    └── ... (13 games total)
 ```
 
 ## 🛠️ Technology Stack

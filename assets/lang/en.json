@@ -56,6 +56,10 @@
       "sample": "Finished picture",
       "nextButton": "Next picture ▶"
     },
+    "japanMap": {
+      "title": "Japan Map Puzzle",
+      "description": "Put the prefectures in place!"
+    },
     "drawing": {
       "title": "Drawing Game",
       "description": "Draw anything you like!",

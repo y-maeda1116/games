@@ -58,6 +58,14 @@ games/
     │   ├── logic.js             # ルール（DOM に依存しない）
     │   └── script.js            # 描画と画面
     ├── snake/                   # もぐもぐスネーク（構成は hole と同じ）
+    ├── japan_map/               # にほんちずパズル
+    │   ├── index.html
+    │   ├── style.css
+    │   ├── shapes.js            # 都道府県の形（Natural Earth から作成）
+    │   ├── prefectures.js       # なまえ・ちほう・ゆうめいな もの
+    │   ├── art.js               # ゆうめいな ものの絵
+    │   ├── logic.js             # はめる判定とクイズ（DOM に依存しない）
+    │   └── script.js            # 画面
     └── learning_quiz/          # まいにち たまごクイズ
         ├── index.html
         ├── style.css
