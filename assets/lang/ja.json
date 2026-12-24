@@ -1,92 +1,93 @@
 {
   "common": {
-    "home": "ホーム",
-    "play": "プレイ",
-    "reset": "リセット",
+    "home": "🏠 ホーム",
+    "play": "あそぶ",
+    "reset": "さいしょから",
     "start": "スタート",
-    "pause": "一時停止",
-    "resume": "再開",
-    "score": "スコア",
-    "time": "時間",
+    "pause": "ちょっと まって",
+    "resume": "つづける",
+    "score": "てんすう",
+    "time": "じかん",
     "level": "レベル",
-    "gameOver": "ゲームオーバー",
-    "youWin": "勝利！",
-    "tryAgain": "もう一度",
-    "back": "戻る",
-    "next": "次へ",
-    "previous": "前へ",
-    "save": "保存",
-    "load": "読み込み",
-    "settings": "設定",
-    "language": "言語"
+    "gameOver": "おしまい！",
+    "youWin": "できた！ やったね！ 🎉",
+    "tryAgain": "もういちど",
+    "back": "もどる",
+    "next": "つぎへ",
+    "previous": "まえへ",
+    "save": "💾 ほぞん",
+    "load": "よみこむ",
+    "settings": "せってい",
+    "language": "ことば"
   },
   "homepage": {
-    "title": "子供向け楽しいゲーム！",
-    "subtitle": "好きなゲームを選んで楽しもう！",
-    "footer": "素晴らしい子供たちのために❤️で作られました！ © 2024 楽しいゲームコレクション"
+    "title": "なにして あそぶ？",
+    "subtitle": "すきな ゲームを タッチしてね！",
+    "stamps": "スタンプ",
+    "install": "📱 アプリに する",
+    "allStamps": "ぜんぶ あそんだよ！ すごい！",
+    "footer": "げんきな こどもたちへ ❤️"
   },
   "games": {
     "matching": {
-      "title": "マッチングゲーム",
-      "description": "可愛い動物やオブジェクトのペアを見つけよう！",
+      "title": "えあわせ",
+      "description": "おなじ えを みつけよう！",
       "easy": "かんたん",
       "medium": "ふつう",
       "hard": "むずかしい",
-      "resetGame": "ゲームリセット"
+      "resetGame": "🔄 さいしょから"
     },
     "puzzle": {
       "title": "ジグソーパズル",
-      "description": "ピースを組み合わせて美しい絵を完成させよう！",
-      "piecesArea": "パズルピース",
-      "boardArea": "ここにピースを置いてね",
-      "shuffle": "ピースをシャッフル",
-      "reset": "ゲームリセット"
+      "description": "ピースを はめて えを つくろう！",
+      "piecesArea": "ピース",
+      "boardArea": "ここに おいてね",
+      "shuffle": "🔀 まぜる",
+      "reset": "🖼️ つぎの え"
     },
     "drawing": {
-      "title": "お絵描きゲーム",
-      "description": "色、ブラシ、スタンプで素晴らしいアートを作ろう！",
-      "brushSize": "ブラシサイズ",
-      "brush": "ブラシ",
-      "eraser": "消しゴム",
-      "stamps": "スタンプ",
-      "chooseStamp": "スタンプを選んでね：",
-      "undo": "元に戻す",
-      "redo": "やり直し",
-      "clear": "クリア"
+      "title": "おえかき",
+      "description": "すきな えを かこう！",
+      "brushSize": "ふとさ",
+      "brush": "🖌️ ふで",
+      "eraser": "🧽 けしゴム",
+      "stamps": "⭐ スタンプ",
+      "chooseStamp": "スタンプを えらんでね",
+      "undo": "↶ もどす",
+      "redo": "↷ やりなおす",
+      "clear": "🗑️ ぜんぶ けす"
     },
     "dressUp": {
-      "title": "着せ替えゲーム",
-      "description": "キャラクターを楽しい服やアクセサリーで着飾ろう！",
-      "chooseCharacter": "キャラクターを選ぶ",
-      "resetOutfit": "服装リセット"
+      "title": "きせかえ",
+      "description": "おねがいを よんで おしゃれしよう！"
     },
     "whackMole": {
-      "title": "モグラ叩き",
-      "description": "急いで！穴から出てくるモグラを叩こう！",
-      "timeLeft": "残り時間",
-      "startGame": "ゲーム開始"
+      "title": "もぐらたたき",
+      "description": "でてきた もぐらを タッチ！",
+      "timeLeft": "のこり じかん",
+      "startGame": "スタート"
     },
     "spotDifference": {
-      "title": "間違い探し",
-      "description": "2つの似た絵の違いをすべて見つけよう！"
+      "title": "まちがいさがし",
+      "description": "ちがう ところは どこかな？"
     },
     "rhythm": {
-      "title": "リズムゲーム",
-      "description": "リズムに合わせてキーを押して美しい音楽を作ろう！"
+      "title": "リズムで えんそう",
+      "description": "タッチして きょくを ひこう！"
     },
     "learningQuiz": {
       "title": "まいにち たまごクイズ",
-      "description": "もんだいを といて たまごを みつけよう！ あしたは だれが うまれるかな？"
+      "description": "きょうの たまごを みつけよう！ あしたは だれが うまれるかな？"
     },
     "othello": {
-      "title": "オセロゲーム",
-      "description": "白と黒の石を使った戦略ゲーム！",
-      "playerVsPlayer": "二人対戦",
-      "playerVsAI": "一人用"
+      "title": "オセロ",
+      "description": "はさんで ひっくりかえそう！",
+      "playerVsPlayer": "ふたりで あそぶ",
+      "playerVsAI": "ひとりで あそぶ"
     },
     "shogi": {
-      "title": "将棋",
-      "description": "戦略的思考を鍛える日本の将棋ゲーム！"
+      "title": "しょうぎ",
+      "description": "おうさまを つかまえよう！"
     },
     "arena": {
       "easy": "かんたん",
@@ -100,17 +101,17 @@
     },
     "hole": {
       "title": "もぐもぐホール",
-      "description": "あなを動かして町をのみこもう！食べるほど大きくなるよ！",
-      "goal": "町のものを ぜんぶ のみこもう！ 食べるほど あなが 大きくなるよ。",
-      "howTo": "マウス・指でドラッグ・矢印キーで動くよ。あなより小さいものだけ のみこめるよ。",
+      "description": "あなで まちを のみこもう！",
+      "goal": "まちの ものを ぜんぶ のみこもう！ たべるほど あなが おおきく なるよ。",
+      "howTo": "ゆびで なぞって うごかすよ。（パソコンは マウスか やじるしキー）あなより ちいさい ものだけ のみこめるよ。",
       "result": "{{score}}てん とったよ！"
     },
     "snake": {
       "title": "もぐもぐスネーク",
-      "description": "くだものを食べて長いヘビになろう！ほかのヘビにぶつからないでね！",
-      "goal": "くだものを食べて 長くなろう！ ほかのヘビの体に ぶつからないでね。",
-      "howTo": "マウス・指でドラッグ・矢印キーで曲がるよ。スペースキーか ⚡ でダッシュ（少し短くなるよ）。",
-      "result": "いちばん長いときは {{score}} だったよ！"
+      "description": "くだものを たべて のびよう！",
+      "goal": "くだものを たべて ながく なろう！ ほかの ヘビの からだに ぶつからないでね。",
+      "howTo": "ゆびで なぞって まがるよ。（パソコンは マウスか やじるしキー）⚡で ダッシュ！ すこし みじかく なるよ。",
+      "result": "いちばん ながい ときは {{score}} だったよ！"
     }
   }
 }

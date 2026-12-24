@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fun Games for Kids! 🎮 - Educational Browser Games</title>
+    <title>なにして あそぶ？ 🎮 こどもの ゲームひろば</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Collection of 12 fun, educational browser games for kids aged 5+. Includes drawing, puzzles, memory games, and more. Play instantly - no downloads required!">
-    <meta name="keywords" content="kids games, educational games, browser games, children games, puzzle games, drawing game, memory games, learning games">
-    <meta name="author" content="Fun Games Collection">
+    <meta name="description" content="5さいからの こどもの ための ゲーム12こ。ひらがな・かず・とけいの クイズ、パズル、きせかえ、おんがくなど。むりょう、こうこくなし、ダウンロードなし。">
+    <meta name="keywords" content="こども ゲーム,知育ゲーム,ひらがな,無料,幼児,小学生,パズル,クイズ">
+    <meta name="author" content="こどもの ゲームひろば">
     <meta name="robots" content="index, follow">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://game.maeda.coffee/">
-    <meta property="og:title" content="Fun Games for Kids! 🎮 - Educational Browser Games">
-    <meta property="og:description" content="Collection of 12 fun, educational browser games for kids aged 5+. Play instantly in your browser!">
+    <meta property="og:title" content="なにして あそぶ？ 🎮 こどもの ゲームひろば">
+    <meta property="og:description" content="5さいからの こどもの ための ゲーム12こ。ひらがな・かず・とけいの クイズ、パズル、きせかえ、おんがくなど。むりょう、こうこくなし、ダウンロードなし。">
     <meta property="og:image" content="https://game.maeda.coffee/og-image.png">
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://game.maeda.coffee/">
-    <meta property="twitter:title" content="Fun Games for Kids! 🎮 - Educational Browser Games">
-    <meta property="twitter:description" content="Collection of 12 fun, educational browser games for kids aged 5+. Play instantly in your browser!">
+    <meta property="twitter:title" content="なにして あそぶ？ 🎮 こどもの ゲームひろば">
+    <meta property="twitter:description" content="5さいからの こどもの ための ゲーム12こ。ひらがな・かず・とけいの クイズ、パズル、きせかえ、おんがくなど。むりょう、こうこくなし、ダウンロードなし。">
     <meta property="twitter:image" content="https://game.maeda.coffee/og-image.png">
     
     <!-- Favicon -->
@@ -36,294 +36,195 @@
     
     <!-- Web App Manifest -->
     <link rel="manifest" href="manifest.json">
-    
-    <!-- Google Fonts: @import は描画をブロックし読み込みが直列になるため、preconnect + 非同期 link にする -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"></noscript>
 
     <!-- i18n Script（描画をブロックしないよう defer。DOMContentLoaded の前に実行される） -->
     <script src="assets/js/i18n.js" defer></script>
     <style>
-        :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary: #8b5cf6;
-            --accent: #06b6d4;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --error: #ef4444;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-400: #9ca3af;
-            --gray-500: #6b7280;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, var(--gray-50) 0%, #e0e7ff 50%, var(--gray-100) 100%);
             min-height: 100vh;
-            padding: 2rem 1rem;
-            color: var(--gray-800);
-            line-height: 1.6;
+            padding: calc(14px + env(safe-area-inset-top)) 14px 24px;
+            font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Noto Sans JP', sans-serif;
+            line-height: 1.4;
+            color: #3b3054;
+            background: linear-gradient(#cdeeff, #fff8e7 420px);
         }
 
-        /* モダンな背景パターン */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: -1;
-        }
+        .container { max-width: 960px; margin: 0 auto; }
+        header { text-align: center; }
+        h1 { font-size: clamp(1.7rem, 8vw, 2.8rem); font-weight: 800; color: #4c3a8f; }
+        .subtitle { font-weight: 700; }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        header {
-            margin-bottom: 40px;
-            animation: bounceIn 1s ease-out;
-        }
-
-        @keyframes bounceIn {
-            0% { transform: scale(0.3); opacity: 0; }
-            50% { transform: scale(1.05); }
-            70% { transform: scale(0.9); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        h1 {
-            font-size: 3.5rem;
+        .stamps {
+            display: inline-block;
+            margin: 8px 0 12px;
+            padding: 4px 16px;
             font-weight: 800;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 1rem;
-            letter-spacing: -0.02em;
-        }
-
-        .subtitle {
-            font-size: 1.25rem;
-            color: var(--gray-600);
-            font-weight: 500;
-            margin-bottom: 3rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
+            background: white;
+            border: 3px solid #ffd66b;
+            border-radius: 999px;
         }
 
         .games-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
-            animation: slideUp 0.8s ease-out 0.3s both;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+            gap: 14px 12px;
+            margin-top: 16px;
         }
 
         .game-card {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 2rem;
-            text-decoration: none;
-            color: var(--gray-800);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            border: 1px solid var(--gray-200);
             position: relative;
-            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 10px 14px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            background: white;
+            border: 4px solid var(--color);
+            border-radius: 24px;
+            box-shadow: 0 5px 0 var(--color);
+            word-break: keep-all; /* ことばの とちゅうで 折り返さない */
+            overflow-wrap: anywhere;
         }
 
-        .game-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.3s ease;
-        }
-
-        .game-card:hover::before {
-            transform: scaleX(1);
-        }
-
-        .game-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-            border-color: var(--gray-300);
-        }
+        .game-card:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--color); }
+        .game-card:focus-visible { outline: 4px solid #f59e0b; outline-offset: 3px; }
 
         .game-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
+            display: grid;
+            place-items: center;
+            width: 76px;
+            height: 76px;
+            margin-bottom: 6px;
+            font-size: 2.7rem;
+            background: var(--color);
+            border-radius: 50%;
+        }
+
+        .game-title { font-size: 1.1rem; font-weight: 800; }
+        .game-description { font-size: 0.85rem; }
+
+        /* まいにち あそぶ たまごクイズは、いちばん上に大きく出す */
+        .featured {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            column-gap: 14px;
+            text-align: left;
+            background: #fffbe8;
+        }
+
+        .featured .game-icon { grid-row: 1 / 3; margin: 0; }
+        .featured .game-title { align-self: end; font-size: 1.3rem; }
+        .featured .game-description { align-self: start; font-size: 0.95rem; }
+
+        /* あそんだ しるし */
+        .played::after {
+            content: '💮';
+            position: absolute;
+            top: -4px;
+            right: 2px;
+            font-size: 2rem;
+            rotate: 12deg;
+        }
+
+        footer { margin-top: 32px; font-size: 0.9rem; text-align: center; }
+
+        .install-button {
             display: block;
-            transition: transform 0.3s ease;
+            margin: 0 auto 16px;
+            padding: 12px 20px;
+            font: inherit;
+            font-weight: 800;
+            color: inherit;
+            background: white;
+            border: 3px solid #ded3f5;
+            border-radius: 999px;
         }
 
-        .game-card:hover .game-icon {
-            transform: scale(1.1);
-        }
-
-        .game-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--gray-900);
-        }
-
-        .game-description {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-            line-height: 1.5;
-        }
-
-        /* ゲーム別アクセントカラー */
-        .matching-game::before { background: linear-gradient(90deg, var(--success), #059669); }
-        .puzzle-game::before { background: linear-gradient(90deg, var(--warning), #d97706); }
-        .dress-up-game::before { background: linear-gradient(90deg, var(--secondary), #7c3aed); }
-        .othello-game::before { background: linear-gradient(90deg, #f97316, var(--error)); }
-        .shogi-game::before { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
-        .drawing-game::before { background: linear-gradient(90deg, var(--accent), var(--success)); }
-        .spot-game::before { background: linear-gradient(90deg, var(--error), #dc2626); }
-        .rhythm-game::before { background: linear-gradient(90deg, #ec4899, #be185d); }
-        .whack-game::before { background: linear-gradient(90deg, var(--accent), #0891b2); }
-        .hole-game::before { background: linear-gradient(90deg, var(--gray-700), var(--gray-900)); }
-        .snake-game::before { background: linear-gradient(90deg, var(--success), var(--warning)); }
-        .quiz-game::before { background: linear-gradient(90deg, var(--primary), var(--accent)); }
-
-        footer {
-            margin-top: 4rem;
-            color: var(--gray-500);
-            font-size: 0.875rem;
-            font-weight: 500;
-        }
-
-        /* レスポンシブ対応 */
-        @media (max-width: 768px) {
-            body { padding: 1rem; }
-            h1 { font-size: 2.5rem; }
-            .subtitle { font-size: 1.125rem; margin-bottom: 2rem; }
-            .games-grid { grid-template-columns: 1fr; gap: 1rem; }
-            .game-card { padding: 1.5rem; }
-        }
+        /* 言葉の切りかえは おとな用なので、ページの下に置く（i18n.js の指定より強くする） */
+        body > .language-switcher { position: static; justify-content: center; margin-top: 16px; }
     </style>
 </head>
 <body>
     <main class="container">
         <header>
-            <h1 data-i18n="homepage.title">Fun Games for Kids!</h1>
-            <p class="subtitle" data-i18n="homepage.subtitle">Choose your favorite game and have fun!</p>
+            <h1 data-i18n="homepage.title">なにして あそぶ？</h1>
+            <p class="subtitle" data-i18n="homepage.subtitle">すきな ゲームを タッチしてね！</p>
+            <p class="stamps">💮 <span data-i18n="homepage.stamps">スタンプ</span> <span id="stamp-count">0 / 12</span>
+                <span id="all-stamps" data-i18n="homepage.allStamps" hidden>ぜんぶ あそんだよ！ すごい！</span></p>
         </header>
 
+        <a href="games/learning_quiz/" class="game-card featured" style="--color: #ffd66b">
+            <span class="game-icon" aria-hidden="true">🥚</span>
+            <span class="game-title" data-i18n="games.learningQuiz.title">まいにち たまごクイズ</span>
+            <span class="game-description" data-i18n="games.learningQuiz.description">きょうの たまごを みつけよう！ あしたは だれが うまれるかな？</span>
+        </a>
+
         <div class="games-grid">
-            <a href="games/matching/" class="game-card matching-game">
-                <span class="game-icon">🧩</span>
-                <div class="game-title" data-i18n="games.matching.title">Matching Game</div>
-                <div class="game-description" data-i18n="games.matching.description">Find matching pairs of cute animals and objects!</div>
+            <a href="games/dress_up/" class="game-card" style="--color: #ffb9dc">
+                <span class="game-icon" aria-hidden="true">👗</span>
+                <span class="game-title" data-i18n="games.dressUp.title">きせかえ</span>
+                <span class="game-description" data-i18n="games.dressUp.description">おねがいを よんで おしゃれしよう！</span>
             </a>
-
-            <a href="games/puzzle/" class="game-card puzzle-game">
-                <span class="game-icon">🧩</span>
-                <div class="game-title" data-i18n="games.puzzle.title">Jigsaw Puzzle</div>
-                <div class="game-description" data-i18n="games.puzzle.description">Put the pieces together to complete beautiful pictures!</div>
+            <a href="games/rhythm/" class="game-card" style="--color: #c9b6ff">
+                <span class="game-icon" aria-hidden="true">🎵</span>
+                <span class="game-title" data-i18n="games.rhythm.title">リズムで えんそう</span>
+                <span class="game-description" data-i18n="games.rhythm.description">タッチして きょくを ひこう！</span>
             </a>
-
-            <a href="games/drawing/" class="game-card drawing-game">
-                <span class="game-icon">🎨</span>
-                <div class="game-title" data-i18n="games.drawing.title">Drawing Game</div>
-                <div class="game-description" data-i18n="games.drawing.description">Create amazing artwork with colors, brushes, and stamps!</div>
+            <a href="games/spot_the_difference/" class="game-card" style="--color: #ffb3a7">
+                <span class="game-icon" aria-hidden="true">🔍</span>
+                <span class="game-title" data-i18n="games.spotDifference.title">まちがいさがし</span>
+                <span class="game-description" data-i18n="games.spotDifference.description">ちがう ところは どこかな？</span>
             </a>
-
-            <a href="games/dress_up/" class="game-card dress-up-game">
-                <span class="game-icon">👗</span>
-                <div class="game-title" data-i18n="games.dressUp.title">Dress-Up Game</div>
-                <div class="game-description" data-i18n="games.dressUp.description">Dress up your character with fun clothes and accessories!</div>
+            <a href="games/whack_a_mole/" class="game-card" style="--color: #ffd0a1">
+                <span class="game-icon" aria-hidden="true">🔨</span>
+                <span class="game-title" data-i18n="games.whackMole.title">もぐらたたき</span>
+                <span class="game-description" data-i18n="games.whackMole.description">でてきた もぐらを タッチ！</span>
             </a>
-
-            <a href="games/whack_a_mole/" class="game-card whack-game">
-                <span class="game-icon">🔨</span>
-                <div class="game-title" data-i18n="games.whackMole.title">Whack-a-Mole</div>
-                <div class="game-description" data-i18n="games.whackMole.description">Quick! Hit the moles as they pop up from their holes!</div>
+            <a href="games/hole/" class="game-card" style="--color: #b9c6dd">
+                <span class="game-icon" aria-hidden="true">🕳️</span>
+                <span class="game-title" data-i18n="games.hole.title">もぐもぐホール</span>
+                <span class="game-description" data-i18n="games.hole.description">あなで まちを のみこもう！</span>
             </a>
-
-            <a href="games/hole/" class="game-card hole-game">
-                <span class="game-icon">🕳️</span>
-                <div class="game-title" data-i18n="games.hole.title">Hungry Hole</div>
-                <div class="game-description" data-i18n="games.hole.description">Move the hole and swallow the town! The more you eat, the bigger you get!</div>
+            <a href="games/snake/" class="game-card" style="--color: #c5e88a">
+                <span class="game-icon" aria-hidden="true">🐍</span>
+                <span class="game-title" data-i18n="games.snake.title">もぐもぐスネーク</span>
+                <span class="game-description" data-i18n="games.snake.description">くだものを たべて のびよう！</span>
             </a>
-
-            <a href="games/snake/" class="game-card snake-game">
-                <span class="game-icon">🐍</span>
-                <div class="game-title" data-i18n="games.snake.title">Hungry Snake</div>
-                <div class="game-description" data-i18n="games.snake.description">Eat fruit and grow into a long snake! Don't bump into the others!</div>
+            <a href="games/puzzle/" class="game-card" style="--color: #ffd166">
+                <span class="game-icon" aria-hidden="true">🧩</span>
+                <span class="game-title" data-i18n="games.puzzle.title">ジグソーパズル</span>
+                <span class="game-description" data-i18n="games.puzzle.description">ピースを はめて えを つくろう！</span>
             </a>
-
-            <a href="games/spot_the_difference/" class="game-card spot-game">
-                <span class="game-icon">🔍</span>
-                <div class="game-title" data-i18n="games.spotDifference.title">Spot the Difference</div>
-                <div class="game-description" data-i18n="games.spotDifference.description">Find all the differences between two similar pictures!</div>
+            <a href="games/matching/" class="game-card" style="--color: #7be0ad">
+                <span class="game-icon" aria-hidden="true">🃏</span>
+                <span class="game-title" data-i18n="games.matching.title">えあわせ</span>
+                <span class="game-description" data-i18n="games.matching.description">おなじ えを みつけよう！</span>
             </a>
-
-            <a href="games/rhythm/" class="game-card rhythm-game">
-                <span class="game-icon">🎵</span>
-                <div class="game-title" data-i18n="games.rhythm.title">Rhythm Game</div>
-                <div class="game-description" data-i18n="games.rhythm.description">Press the keys to the beat and make beautiful music!</div>
+            <a href="games/drawing/" class="game-card" style="--color: #9fdcff">
+                <span class="game-icon" aria-hidden="true">🎨</span>
+                <span class="game-title" data-i18n="games.drawing.title">おえかき</span>
+                <span class="game-description" data-i18n="games.drawing.description">すきな えを かこう！</span>
             </a>
-
-            <a href="games/learning_quiz/" class="game-card quiz-game">
-                <span class="game-icon">🥚</span>
-                <div class="game-title" data-i18n="games.learningQuiz.title">Learning Quiz</div>
-                <div class="game-description" data-i18n="games.learningQuiz.description">Solve puzzles in Japanese, find an egg, and see who hatches tomorrow!</div>
+            <a href="games/othello/" class="game-card" style="--color: #a6d9a0">
+                <span class="game-icon" aria-hidden="true">⚫</span>
+                <span class="game-title" data-i18n="games.othello.title">オセロ</span>
+                <span class="game-description" data-i18n="games.othello.description">はさんで ひっくりかえそう！</span>
             </a>
-
-            <a href="games/othello/" class="game-card othello-game">
-                <span class="game-icon">⚫</span>
-                <div class="game-title" data-i18n="games.othello.title">Othello Game</div>
-                <div class="game-description" data-i18n="games.othello.description">Strategy game with black and white pieces!</div>
-            </a>
-
-            <a href="games/shogi/" class="game-card shogi-game">
-                <span class="game-icon">♟️</span>
-                <div class="game-title" data-i18n="games.shogi.title">Shogi (将棋)</div>
-                <div class="game-description" data-i18n="games.shogi.description">Japanese chess game for strategic thinking!</div>
+            <a href="games/shogi/" class="game-card" style="--color: #e8c99a">
+                <span class="game-icon" aria-hidden="true">♟️</span>
+                <span class="game-title" data-i18n="games.shogi.title">しょうぎ</span>
+                <span class="game-description" data-i18n="games.shogi.description">おうさまを つかまえよう！</span>
             </a>
         </div>
     </main>
 
-        <footer>
-            <p data-i18n="homepage.footer">Made with ❤️ for amazing kids! &copy; 2024 Fun Games Collection</p>
-        </footer>
+    <footer>
+        <p data-i18n="homepage.footer">げんきな こどもたちへ ❤️</p>
+    </footer>
 
     <script>
         // Register Service Worker for PWA functionality
@@ -347,12 +248,8 @@
             
             // Show install button
             const installButton = document.createElement('button');
-            installButton.textContent = '📱 Install App';
-            installButton.className = 'btn btn-secondary';
-            installButton.style.position = 'fixed';
-            installButton.style.bottom = '20px';
-            installButton.style.right = '20px';
-            installButton.style.zIndex = '1000';
+            installButton.textContent = window.i18n.t('homepage.install');
+            installButton.className = 'install-button';
             
             installButton.addEventListener('click', () => {
                 deferredPrompt.prompt();
@@ -365,8 +262,27 @@
                 });
             });
             
-            document.body.appendChild(installButton);
+            document.querySelector('footer').prepend(installButton);
         });
+
+        // あそんだ ゲームに スタンプを おす。この端末の中だけに残る
+        const STAMP_KEY = 'playedGames';
+        const cards = [...document.querySelectorAll('.game-card')];
+        const readStamps = () => {
+            try { return new Set(JSON.parse(localStorage.getItem(STAMP_KEY)) || []); } catch { return new Set(); }
+        };
+        function showStamps() {
+            const played = readStamps();
+            const done = cards.filter((card) => played.has(card.getAttribute('href')));
+            cards.forEach((card) => card.classList.toggle('played', done.includes(card)));
+            document.getElementById('stamp-count').textContent = `${done.length} / ${cards.length}`;
+            document.getElementById('all-stamps').hidden = done.length < cards.length;
+        }
+        cards.forEach((card) => card.addEventListener('click', () => {
+            const played = readStamps().add(card.getAttribute('href'));
+            try { localStorage.setItem(STAMP_KEY, JSON.stringify([...played])); } catch { /* 保存できなくても遊べる */ }
+        }));
+        window.addEventListener('pageshow', showStamps); // もどるボタンで帰ってきたときも
 
         // 多言語対応を初期化
         document.addEventListener('DOMContentLoaded', async () => {
