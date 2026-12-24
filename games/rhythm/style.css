@@ -1,120 +1,142 @@
-body {
-    font-family: 'Arial', sans-serif;
-    background-color: #222;
-    color: #fff;
-    margin: 0;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+/* リズムで えんそう */
+
+body[data-screen="menu"] #stage,
+body[data-screen="menu"] #stopButton,
+body[data-screen="play"] #menu,
+body[data-screen="play"] #homeButton { display: none; }
+
+#menu {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 16px 24px;
     text-align: center;
 }
 
-h1 {
-    color: #ff69b4; /* HotPink */
+#menu h2 { margin: 20px 0 10px; font-size: 1.3rem; }
+.how-to { margin: 8px 0 16px; font-size: 1.1rem; font-weight: 700; }
+
+.song {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 68px;
+    margin-bottom: 10px;
+    padding: 6px 16px;
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: left;
+    color: inherit;
+    background: white;
+    border: 3px solid #ded3f5;
+    border-radius: 20px;
+    cursor: pointer;
 }
 
-#score-board {
-    font-size: 1.5em;
-    margin-bottom: 20px;
+.song:active { background: #ece4ff; }
+.song:focus-visible { outline: 4px solid #f59e0b; outline-offset: 2px; }
+.song-icon { font-size: 2rem; }
+.song-name { flex: 1; }
+.song-stars { font-size: 1.1rem; white-space: nowrap; }
+
+/* えんそう */
+body[data-screen="play"] {
+    height: 100dvh;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(#2b2d6b, #6b4aa8);
 }
 
-#game-area {
-    width: 400px; /* Adjust as needed */
-    height: 600px; /* Adjust as needed */
-    background-color: #333;
-    border: 2px solid #555;
-    position: relative; /* For positioning notes and target zones */
-    overflow: hidden; /* Notes disappear if they go outside */
-    margin-bottom: 20px;
-    display: flex; /* To arrange lanes */
-    justify-content: space-around; /* Distribute lanes evenly */
+body[data-screen="play"] h1 { color: white; }
+body[data-screen="play"] .bar-button { color: #3b3054; }
+
+#stage {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 66px - env(safe-area-inset-top));
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 10px 10px;
+}
+
+#message {
+    height: 1.6em;
+    margin: 0 0 4px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+#lanes {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    min-height: 0;
+    touch-action: none;
 }
 
 .lane {
-    width: 24%; /* Slightly less than 25% for some spacing if needed, or use gap */
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.2);
-    border-left: 1px solid #444;
-    border-right: 1px solid #444;
-    position: relative; /* For note positioning within lane */
-    display: flex;
-    justify-content: center;
-    align-items: flex-end; /* Key names at the bottom */
-    font-size: 1.5em;
-    font-weight: bold;
-    padding-bottom: 10px; /* Space for the key name */
-    box-sizing: border-box;
+    position: relative;
+    flex: 1;
+    padding: 0;
+    font: inherit;
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    border-radius: 24px;
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: none;
 }
-.lane:first-child { border-left: none; }
-.lane:last-child { border-right: none; }
 
+.lane.on { background: rgba(255, 255, 255, 0.28); }
 
-.target-zone {
+/* どうぶつの いる所が、合わせる「せん」。script.js の LINE と同じ高さ */
+.pad {
     position: absolute;
-    bottom: 10%; /* Position of the target zone from the bottom */
-    width: 24%; /* Should match lane width concept */
-    height: 10px; /* Height of the target line/zone */
-    background-color: rgba(255, 105, 180, 0.5); /* Semi-transparent HotPink */
-    /* This is a bit tricky with flex lanes. Let's position them manually based on lane positions.
-       Alternatively, each lane could contain its own target zone element.
-       For now, JS will handle hit detection based on note position,
-       and these zones are more visual guides.
-    */
+    left: 50%;
+    top: 82%;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    font-size: 3rem;
+    background: rgba(255, 255, 255, 0.25);
+    border: 5px solid var(--color);
+    border-radius: 50%;
 }
 
-/* Manually position target zones to align with lanes (example for 4 lanes) */
-#target-zone-0 { left: 0%; margin-left: 0.5%; } /* Approximation */
-#target-zone-1 { left: 25%; margin-left: 0.5%;}
-#target-zone-2 { left: 50%; margin-left: 0.5%;}
-#target-zone-3 { left: 75%; margin-left: 0.5%;}
+.lane.good .pad { animation: jump 0.3s; background: white; }
 
+.lane .note[hidden] { display: none; }
 
 .note {
     position: absolute;
-    width: 80%; /* Relative to the lane width */
-    height: 20px;
-    background-color: #00ffff; /* Cyan */
-    border: 1px solid #00dddd;
-    border-radius: 5px;
-    left: 10%; /* Centered within the lane */
-    top: 0; /* Starts at the top */
-    /* JS will animate the 'top' property */
+    left: 50%;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    margin: -33px 0 0 -33px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #2b2d4b;
+    background: var(--color);
+    border: 4px solid white;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform;
 }
 
-/* Visual feedback styles (placeholders) */
-.note.hit {
-    background-color: #00ff00; /* Green for hit */
-    opacity: 0.5;
+.note.hit { animation: burst 0.3s forwards; }
+.note.passed { opacity: 0.35; }
+
+@keyframes jump {
+    40% { transform: translateY(-22px) scale(1.15); }
 }
 
-.note.missed {
-    background-color: #ff0000; /* Red for missed */
-    opacity: 0.5;
-}
-
-.lane.feedback-hit {
-    /* Example: brief flash on the target zone or lane background */
-    animation: lane-hit-feedback 0.2s;
-}
-
-@keyframes lane-hit-feedback {
-    0% { background-color: rgba(0, 255, 0, 0.3); }
-    100% { background-color: rgba(0, 0, 0, 0.2); } /* Original lane background */
-}
-
-
-#start-button {
-    padding: 10px 20px;
-    font-size: 1.2em;
-    color: #fff;
-    background-color: #ff69b4; /* HotPink */
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-#start-button:hover {
-    background-color: #ff1493; /* DeepPink */
+@keyframes burst {
+    to { scale: 1.9; opacity: 0; }
 }
