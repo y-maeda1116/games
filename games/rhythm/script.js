@@ -1,173 +1,148 @@
+/* リズムで えんそう: 画面。きょくと ルールは logic.js */
 document.addEventListener('DOMContentLoaded', () => {
-    const gameArea = document.getElementById('game-area');
-    const scoreDisplay = document.getElementById('score');
-    const homeButton = document.getElementById('homeButton');
-    const startButton = document.getElementById('start-button');
-    const lanes = [
-        document.getElementById('lane-0'),
-        document.getElementById('lane-1'),
-        document.getElementById('lane-2'),
-        document.getElementById('lane-3')
-    ];
+  const Logic = window.RhythmLogic;
+  const { startLoop, saveBest, readBest } = window.Arena;
+  const { sound } = window.Kids.setup();
 
-    // Game Parameters
-    const noteSpeed = 2; // Pixels per frame
-    const numLanes = 4;
-    const targetZoneHeight = 50; // The area (height in px) at the bottom of the lane for hitting notes
-    const noteHeight = 20; // Matches CSS .note height
+  const LINE = 0.82; // 合わせる せんの高さ（style.css の .pad と同じ）
+  const ANIMALS = [['🐱', '#ffd166'], ['🐶', '#7be0ad'], ['🐰', '#ff9ecb'], ['🐸', '#7cc8ff']];
+  const KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
+  const PRAISE = ['いいね！', 'じょうず！', 'きれいな おと！', 'のってるね！'];
 
-    let score = 0;
-    let notes = []; // Array to store active note elements and their data
-    let gameTime = 0; // Simple timer for scheduling notes
-    let noteSchedule = [ // { time: (in frames/ticks), lane: (0-3) }
-        { time: 60, lane: 0 },
-        { time: 120, lane: 1 },
-        { time: 180, lane: 2 },
-        { time: 240, lane: 3 },
-        { time: 300, lane: 0 },
-        { time: 300, lane: 1 },
-        { time: 360, lane: 2 },
-        { time: 360, lane: 3 },
-        { time: 420, lane: 0 },
-        { time: 450, lane: 1 },
-        { time: 480, lane: 2 },
-        { time: 510, lane: 3 },
-        { time: 540, lane: 0 },
-        { time: 540, lane: 1 },
-        { time: 540, lane: 2 },
-        { time: 540, lane: 3 },
-    ];
-    let nextNoteIndex = 0;
-    let gameLoopId;
-    let keysPressed = {}; // To track currently pressed keys for each lane
+  const $ = (id) => document.getElementById(id);
+  const levels = [...document.querySelectorAll('.choice')];
+  let level = 'easy';
+  let song = null;
+  let play = null;      // えんそう中だけ入る
+  let elements = [];    // 音符と、その要素
+  let laneHeight = 0;
+  let nextBeat = 0;
 
-    const laneKeys = ['D', 'F', 'J', 'K']; // Keys corresponding to lanes
+  const bestKey = (id) => `rhythmStars-${id}`;
+  const starText = (n) => '⭐'.repeat(n) + '☆'.repeat(3 - n);
 
-    function startGame() {
-        score = 0;
-        notes = [];
-        gameTime = 0;
-        nextNoteIndex = 0;
-        updateScoreDisplay();
-        startButton.disabled = true;
+  function showMenu() {
+    play = null;
+    document.body.dataset.screen = 'menu';
+    $('songs').replaceChildren(...Logic.SONGS.map((s) => {
+      const button = document.createElement('button');
+      button.className = 'song';
+      const part = (className, text) => {
+        const span = document.createElement('span');
+        span.className = className;
+        span.textContent = text;
+        return span;
+      };
+      const stars = part('song-stars', starText(readBest(bestKey(s.id))));
+      stars.setAttribute('aria-label', `ほし ${readBest(bestKey(s.id))}こ`);
+      button.append(part('song-icon', s.icon), part('song-name', s.name), stars);
+      button.addEventListener('click', () => start(s));
+      return button;
+    }));
+  }
 
-        // Clear any existing notes from previous games
-        lanes.forEach(lane => {
-            lane.querySelectorAll('.note').forEach(noteEl => noteEl.remove());
-        });
-
-        document.addEventListener('keydown', handleKeyPress);
-        document.addEventListener('keyup', handleKeyRelease);
-
-        gameLoopId = requestAnimationFrame(updateGameArea);
-    }
-
-    function generateNote(laneIndex) {
-        if (laneIndex < 0 || laneIndex >= numLanes) {
-            console.error("Invalid lane index:", laneIndex);
-            return;
-        }
-
-        const noteElement = document.createElement('div');
-        noteElement.classList.add('note');
-        noteElement.style.top = '0px'; // Start at the top of the game area
-
-        // Append note to the correct lane div
-        lanes[laneIndex].appendChild(noteElement);
-        notes.push({
-            element: noteElement,
-            lane: laneIndex,
-            y: 0 // y position relative to gameArea top
-        });
-    }
-
-    function updateGameArea() {
-        gameTime++;
-
-        // Generate new notes based on schedule
-        if (nextNoteIndex < noteSchedule.length && gameTime >= noteSchedule[nextNoteIndex].time) {
-            generateNote(noteSchedule[nextNoteIndex].lane);
-            nextNoteIndex++;
-        }
-
-        // Move notes and check for hits/misses
-        for (let i = notes.length - 1; i >= 0; i--) {
-            const note = notes[i];
-            note.y += noteSpeed;
-            note.element.style.top = note.y + 'px';
-
-            // Check for miss (note passed target zone)
-            if (note.y + noteHeight > gameArea.clientHeight) {
-                note.element.remove();
-                notes.splice(i, 1);
-                // console.log("Missed!");
-                // Add miss visual feedback if desired
-            }
-        }
-
-        if (nextNoteIndex >= noteSchedule.length && notes.length === 0) {
-            // All notes generated and cleared
-            endGame();
-        } else {
-            gameLoopId = requestAnimationFrame(updateGameArea);
-        }
-    }
-
-    function handleKeyPress(event) {
-        const key = event.key.toUpperCase();
-        const laneIndex = laneKeys.indexOf(key);
-
-        if (laneIndex !== -1 && !keysPressed[laneIndex]) { // Check if key is for a lane and not already processed
-            keysPressed[laneIndex] = true; // Mark key as being processed for this press
-            // Check for hit
-            const targetBottom = gameArea.clientHeight - (gameArea.clientHeight * 0.10); // 10% from bottom
-            const targetTop = targetBottom - targetZoneHeight;
-
-            for (let i = notes.length - 1; i >= 0; i--) {
-                const note = notes[i];
-                if (note.lane === laneIndex) {
-                    const noteBottom = note.y + noteHeight;
-                    // Check if the note is within the target zone
-                    if (note.y < targetBottom && noteBottom > targetTop) {
-                        score++;
-                        updateScoreDisplay();
-                        note.element.remove(); // Or apply 'hit' class and then remove
-                        notes.splice(i, 1);
-                        // console.log("Hit!");
-                        // Add hit visual feedback (e.g., flash lane)
-                        lanes[laneIndex].classList.add('feedback-hit');
-                        setTimeout(() => lanes[laneIndex].classList.remove('feedback-hit'), 200);
-                        break; // Process only one note per key press per lane
-                    }
-                }
-            }
-        }
-    }
-
-    function handleKeyRelease(event) {
-        const key = event.key.toUpperCase();
-        const laneIndex = laneKeys.indexOf(key);
-        if (laneIndex !== -1) {
-            keysPressed[laneIndex] = false; // Reset key state on release
-        }
-    }
-
-    function updateScoreDisplay() {
-        scoreDisplay.textContent = score;
-    }
-
-    function endGame() {
-        cancelAnimationFrame(gameLoopId);
-        startButton.disabled = false;
-        document.removeEventListener('keydown', handleKeyPress);
-        document.removeEventListener('keyup', handleKeyRelease);
-        alert("Game Over! Your score: " + score);
-    }
-
-    // Home button event listener
-    homeButton.addEventListener('click', () => {
-        window.location.href = '../../index.html';
+  function start(chosen) {
+    sound(523, 784, 0.2); // ボタンを押したときに一度鳴らしておかないと、iOS では このあとの音が出ない
+    song = chosen;
+    play = Logic.createPlay(song, level);
+    nextBeat = 0;
+    document.body.dataset.screen = 'play';
+    $('message').textContent = `${song.icon} ${song.name}`;
+    $('lanes').replaceChildren(...ANIMALS.slice(0, play.level.lanes).map(([animal, color], i) => {
+      const lane = document.createElement('button');
+      lane.className = 'lane';
+      lane.style.setProperty('--color', color);
+      lane.setAttribute('aria-label', `${i + 1}ばんめ`);
+      const pad = document.createElement('span');
+      pad.className = 'pad';
+      pad.textContent = animal;
+      lane.append(pad);
+      lane.addEventListener('pointerdown', () => tap(i));
+      return lane;
+    }));
+    elements = play.notes.filter((n) => n.state === 'wait').map((note) => {
+      const element = document.createElement('span');
+      element.className = 'note';
+      element.textContent = note.label;
+      element.hidden = true;
+      return { note, element };
     });
+    elements.forEach(({ note, element }) => $('lanes').children.item(note.lane).append(element));
+    measure();
+  }
 
-    startButton.addEventListener('click', startGame);
+  function measure() {
+    laneHeight = $('lanes').clientHeight;
+  }
+
+  function flash(lane, name) {
+    lane.classList.remove(name);
+    void lane.offsetWidth; // アニメーションを はじめから やりなおす
+    lane.classList.add(name);
+    setTimeout(() => lane.classList.remove(name), 300);
+  }
+
+  function tap(index) {
+    if (!play || index >= play.level.lanes) return;
+    const lane = $('lanes').children.item(index);
+    const note = Logic.hit(play, index);
+    flash(lane, note ? 'good' : 'on');
+    if (!note) return;
+    ring(note);
+    elements.find((e) => e.note === note).element.classList.add('hit');
+    const { hits } = Logic.result(play);
+    if (hits % 5 === 0) $('message').textContent = PRAISE.at((hits / 5) % PRAISE.length);
+  }
+
+  const ring = (note) => sound(note.hz * 2, note.hz * 2, Math.max(0.35, note.seconds));
+
+  function finish() {
+    const { hits, total, stars } = Logic.result(play);
+    const isNew = saveBest(bestKey(song.id), stars);
+    play = null;
+    window.Kids.celebrate({
+      emoji: song.icon,
+      title: ['さいごまで できた！', 'じょうずに ひけた！', 'だいえんそうかい！'].at(stars - 1),
+      text: `${starText(stars)}\n${total}この うち ${hits}こ ひけたよ！${isNew ? '\nしんきろく！ 🎊' : ''}`,
+      button: 'きょくを えらぶ ▶',
+      onNext: showMenu,
+    });
+  }
+
+  function step(dt) {
+    if (!play) return;
+    const { played, passed } = Logic.advance(play, dt);
+    played.forEach(ring);
+    passed.forEach((note) => elements.find((e) => e.note === note).element.classList.add('passed'));
+    // ひくい音で 拍をきざむ
+    if (play.now >= nextBeat * play.beat + (play.notes.at(0).time % play.beat)) {
+      sound(130, 60, 0.08);
+      nextBeat += 1;
+    }
+    if (Logic.isOver(play)) finish();
+  }
+
+  function draw() {
+    if (!play) return;
+    elements.forEach(({ note, element }) => {
+      const progress = 1 - (note.time - play.now) / play.level.fall;
+      const visible = progress >= 0 && progress < 1.4;
+      element.hidden = !visible;
+      // うまく合った音符は、その場で はじける
+      if (visible && note.state !== 'hit') element.style.transform = `translateY(${progress * LINE * laneHeight}px)`;
+    });
+  }
+
+  levels.forEach((button) => button.addEventListener('click', () => {
+    level = button.dataset.level;
+    levels.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+  }));
+  $('stopButton').addEventListener('click', showMenu);
+  window.addEventListener('resize', measure);
+  document.addEventListener('keydown', (e) => {
+    if (!e.repeat && KEYS.includes(e.code)) tap(KEYS.indexOf(e.code));
+  });
+
+  showMenu();
+  startLoop(step, draw);
 });

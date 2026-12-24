@@ -1,39 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rhythm Game</title>    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>リズムで えんそう</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="alternate icon" href="../../favicon-simple.svg">
     <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
-    
-    <link rel="stylesheet" href="../../assets/css/common.css"><link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <div class="header-container">
-        <button id="homeButton" class="home-button">🏠 Home</button>
-        <h1>Rhythm Game</h1>
-    </div>
+<body data-screen="menu">
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <button id="stopButton" class="bar-button">⬅️ やめる</button>
+        <h1>リズムで えんそう</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
 
-    <div id="score-board">
-        Score: <span id="score">0</span>
-    </div>
+    <main id="menu">
+        <p class="how-to">おちてくる たまが<br>どうぶつに かさなったら タッチ！</p>
+        <div class="choice-row" role="group" aria-label="むずかしさ">
+            <button class="choice" data-level="easy" aria-pressed="true">🐣 ゆっくり</button>
+            <button class="choice" data-level="medium" aria-pressed="false">🐰 ふつう</button>
+            <button class="choice" data-level="hard" aria-pressed="false">🐆 はやい</button>
+        </div>
+        <h2>どの きょくを ひく？</h2>
+        <div id="songs"></div>
+    </main>
 
-    <div id="game-area">
-        <div class="lane" id="lane-0" data-key="D">D</div>
-        <div class="lane" id="lane-1" data-key="F">F</div>
-        <div class="lane" id="lane-2" data-key="J">J</div>
-        <div class="lane" id="lane-3" data-key="K">K</div>
-        <div class="target-zone" id="target-zone-0"></div>
-        <div class="target-zone" id="target-zone-1"></div>
-        <div class="target-zone" id="target-zone-2"></div>
-        <div class="target-zone" id="target-zone-3"></div>
-    </div>
+    <main id="stage" aria-label="えんそう">
+        <p id="message" role="status"></p>
+        <div id="lanes"></div>
+    </main>
 
-    <button id="start-button">Start Game</button>
-
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="logic.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
