@@ -119,14 +119,15 @@ function scoresOf(b) {
 function expectedInfo(m) {
   const { black, white } = scoresOf(m.board);
   if (m.over) {
-    const result = black > white ? 'Black wins!' : white > black ? 'White wins!' : "It's a draw!";
-    return `Game Over!\n${result}\nFinal Score: Black ${black} - White ${white}`;
+    const result = black > white ? '⚫の かち！' : white > black ? '⚪の かち！' : 'ひきわけ！';
+    return `おしまい！ ${result}（⚫${black} ⚪${white}）`;
   }
-  return `Mode: ${m.mode.toUpperCase()} | Current Player: ${m.current === B ? 'Black' : 'White'} | Black: ${black} - White: ${white}`;
+  const names = m.mode === 'pva' ? ['⚫ きみの ばん', '⚪ コンピューターの ばん'] : ['⚫ くろの ばん', '⚪ しろの ばん'];
+  return `${names[m.current === B ? 0 : 1]}（⚫${black} ⚪${white}）`;
 }
 
 function assertSync(m) {
-  if (m.mode === null) { same(info(), 'Select a game mode to start.', '開始前の表示'); return; }
+  if (m.mode === null) { same(info(), 'ひとりか ふたりか えらんでね！', '開始前の表示'); return; }
   const cells = [...board().children];
   same(cells.length, SIZE * SIZE, 'マスの数');
   const actual = cells.map((cell) => {
@@ -135,6 +136,12 @@ function assertSync(m) {
   });
   same(actual, m.board.flat(), '盤');
   same(info(), expectedInfo(m), '表示');
+  // 置ける所の しるしは、人の番のときだけ、置けるマスすべてに出る
+  if (!m.over) {
+    const hints = cells.flatMap((cell, i) => (cell.classList.contains('can-put') ? [i] : []));
+    const moves = m.mode === 'pva' && m.current === W ? [] : modelMoves(m.board, m.current).map(([r, c]) => r * SIZE + c);
+    same(hints, moves, '置ける所の しるし');
+  }
   same(board().style.pointerEvents, m.over ? 'none' : '', '終局したら盤を止め、新しいゲームで戻す');
 }
 
@@ -277,7 +284,6 @@ describe('othello 画面: 状態機械（モデルと DOM の一致）', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    window.alert = () => {};
   });
   afterEach(() => {
     jest.useRealTimers();

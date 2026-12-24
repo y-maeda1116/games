@@ -13,11 +13,10 @@ test.describe('Othello', () => {
   });
 
   test('shows initial message before game starts', async ({ page }) => {
-    await expect(page.locator('#game-info')).toContainText('Select a game mode');
+    await expect(page.locator('#game-info')).toContainText('えらんでね');
   });
 
   test('starts PvP game with 64 cells and 4 discs', async ({ page }) => {
-    page.on('dialog', dialog => dialog.accept());
     await page.locator('#player-vs-player').click();
 
     const cells = page.locator('.cell');
@@ -27,16 +26,14 @@ test.describe('Othello', () => {
     await expect(discs).toHaveCount(4);
   });
 
-  test('shows initial scores as Black: 2 - White: 2', async ({ page }) => {
-    page.on('dialog', dialog => dialog.accept());
+  test('shows initial scores', async ({ page }) => {
     await page.locator('#player-vs-player').click();
 
-    await expect(page.locator('#game-info')).toContainText('Black: 2');
-    await expect(page.locator('#game-info')).toContainText('White: 2');
+    await expect(page.locator('#game-info')).toContainText('⚫2');
+    await expect(page.locator('#game-info')).toContainText('⚪2');
   });
 
   test('places a disc on valid move', async ({ page }) => {
-    page.on('dialog', dialog => dialog.accept());
     await page.locator('#player-vs-player').click();
 
     const emptyCells = page.locator('.cell').filter({ hasNot: page.locator('.disc') });
@@ -71,22 +68,20 @@ test.describe('Othello', () => {
   });
 
   test('終局のあと、新しいゲームの盤をクリックできる', async ({ page }) => {
-    page.on('dialog', dialog => dialog.accept());
     await page.locator('#player-vs-player').click();
     // 9 手で終局する手順（黒・白が交互、パスなし）
     const moves = [[2, 3], [2, 2], [2, 1], [1, 3], [0, 4], [5, 3], [6, 3], [2, 4], [3, 5]];
     for (const [r, c] of moves) {
       await page.locator(`.cell[data-row="${r}"][data-col="${c}"]`).click();
     }
-    await expect(page.locator('#game-info')).toContainText('Game Over');
+    await expect(page.locator('#game-info')).toContainText('おしまい');
 
-    await page.locator('#player-vs-player').click();
+    await page.locator('.celebrate button').click(); // もういちど
     await page.locator('.cell[data-row="2"][data-col="3"]').click();
     await expect(page.locator('.disc')).toHaveCount(5);
   });
 
   test('AI の番（考えている間）は、人が白を打てない', async ({ page }) => {
-    page.on('dialog', dialog => dialog.accept());
     await page.locator('#player-vs-ai').click();
     // 黒を打った直後（AI が打つ 0.5 秒前）に、白が打てるマスをクリックする
     const result = await page.evaluate(() => {
@@ -97,5 +92,21 @@ test.describe('Othello', () => {
     expect(result).toBe(5);
     // そのあと AI が打つ
     await expect(page.locator('.disc')).toHaveCount(6);
+  });
+
+  test.describe('スマホ', () => {
+    test.use({ viewport: { width: 390, height: 700 }, hasTouch: true });
+
+    test('盤が1画面に入り、はさめない所を押すと 置ける所を おしえる', async ({ page }) => {
+      await page.locator('#player-vs-ai').tap();
+      await expect(page.locator('#board')).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      await expect(page.locator('.can-put')).toHaveCount(4);
+      await page.locator('.cell').first().tap();
+      await expect(page.locator('#message')).toContainText('ひかっている ところに おいてね');
+      await page.locator('.can-put').first().tap();
+      await expect(page.locator('.disc')).toHaveCount(6); // 自分の1つと、コンピューターの1つ
+      await expect(page.locator('#game-info')).toContainText('きみの ばん');
+    });
   });
 });

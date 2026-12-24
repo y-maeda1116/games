@@ -1,44 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shogi Game</title>    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>しょうぎ</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="alternate icon" href="../../favicon-simple.svg">
     <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
-    
-    <link rel="stylesheet" href="../../assets/css/common.css"><link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="game-container">
-        <div class="header-container">
-            <button id="homeButton" class="home-button">🏠 Home</button>
-            <h1>Shogi Game</h1>
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>しょうぎ</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main>
+        <div class="choice-row">
+            <button id="alone" class="choice" aria-pressed="true">🤖 ひとりで</button>
+            <button id="together" class="choice" aria-pressed="false">👫 ふたりで</button>
+            <button id="new-game-btn" class="choice">🔄 さいしょから</button>
         </div>
-        <div id="player-turn">Player 1's Turn</div>
-        <div id="game-board-container">
-            <!-- Game board will be generated here by JavaScript -->
+        <p id="player-turn" role="status"></p>
+        <div id="gote-captured-pieces" class="captured-pieces" role="group" aria-label="うえの ひとの もちごま"></div>
+        <div id="game-board-container"></div>
+        <div id="sente-captured-pieces" class="captured-pieces" role="group" aria-label="したの ひとの もちごま"></div>
+        <p id="piece-info" role="status">こまを タッチすると、うごける ところが ひかるよ！</p>
+    </main>
+
+    <dialog id="promote" class="celebrate">
+        <h2>うらがえして つよく する？</h2>
+        <p id="promote-text"></p>
+        <div class="choice-row">
+            <button id="promote-yes" class="kids-button">する！</button>
+            <button id="promote-no" class="choice">しない</button>
         </div>
-        <div id="gote-captured-area" class="captured-pieces-area">
-            <p>Gote's Captured Pieces:</p>
-            <div id="gote-captured-pieces" class="captured-pieces"></div>
-        </div>
-        <div id="sente-captured-area" class="captured-pieces-area">
-            <p>Sente's Captured Pieces:</p>
-            <div id="sente-captured-pieces" class="captured-pieces"></div>
-        </div>
-        <div id="game-controls">
-            <button id="new-game-btn">New Game</button>
-            <label style="margin-left: 15px;">
-                <input type="checkbox" id="single-player-checkbox"> Play vs AI (Gote)
-            </label>
-            <label style="margin-left: 15px;">
-                <input type="checkbox" id="toggle-highlight-mode-checkbox" name="highlight-mode" checked> Show Valid Moves (候補手表示)
-            </label>
-        </div>
-    </div>
+    </dialog>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
     <script src="logic.js"></script>
     <script src="script.js"></script>
 </body>

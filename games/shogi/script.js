@@ -1,19 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
   // DOM Elements
   const boardContainer = document.getElementById('game-board-container');
-  const homeButton = document.getElementById('homeButton');
   const playerTurnElement = document.getElementById('player-turn');
   const newGameButton = document.getElementById('new-game-btn');
   const senteCapturedContainer = document.getElementById(
     'sente-captured-pieces',
   );
   const goteCapturedContainer = document.getElementById('gote-captured-pieces');
-  const singlePlayerCheckbox = document.getElementById(
-    'single-player-checkbox',
-  );
-  const highlightModeCheckbox = document.getElementById(
-    'toggle-highlight-mode-checkbox',
-  );
+  const aloneButton = document.getElementById('alone');
+  const togetherButton = document.getElementById('together');
+  const pieceInfoElement = document.getElementById('piece-info');
+  const promoteDialog = document.getElementById('promote');
+  const { sound, tune } = window.Kids.setup();
 
   // --- Piece Definitions from ShogiLogic ---
   const {
@@ -35,6 +33,25 @@ document.addEventListener('DOMContentLoaded', () => {
     positionKey,
     judgeRepetition,
   } = window.ShogiLogic;
+  // こまの よみかたと うごきかた
+  const PIECE_INFO = new Map([
+    ['KING', ['おう', 'まわりに ひとつ。とられたら まけ！']],
+    ['ROOK', ['ひしゃ', 'たてと よこに どこまでも！']],
+    ['BISHOP', ['かく', 'ななめに どこまでも！']],
+    ['GOLD', ['きん', 'まえ・よこ・うしろ・ななめまえに ひとつ。']],
+    ['SILVER', ['ぎん', 'まえと ななめに ひとつ。']],
+    ['KNIGHT', ['けいま', 'ぴょんと とびこえて、2つ まえの となりへ！']],
+    ['LANCE', ['きょうしゃ', 'まえに どこまでも！']],
+    ['PAWN', ['ふ', 'まえに ひとつ。']],
+    ['PROMOTED_ROOK', ['りゅう', 'たてと よこに どこまでも。ななめにも ひとつ！']],
+    ['PROMOTED_BISHOP', ['うま', 'ななめに どこまでも。たてと よこにも ひとつ！']],
+    ['PROMOTED_SILVER', ['なりぎん', 'きんと おなじ うごき。']],
+    ['PROMOTED_KNIGHT', ['なりけい', 'きんと おなじ うごき。']],
+    ['PROMOTED_LANCE', ['なりきょう', 'きんと おなじ うごき。']],
+    ['PROMOTED_PAWN', ['と', 'きんと おなじ うごき。']],
+  ]);
+  const START_TEXT = 'こまを タッチすると、うごける ところが ひかるよ！';
+
   let board = [];
   let currentPlayer = PLAYER_SENTE;
   let selectedPiece = null;
@@ -43,9 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let goteCapturedPieces = [];
   let isGameOver = false;
   let gameStatusMessage = '';
-  let isSinglePlayerMode = false;
+  let isSinglePlayerMode = true;
   let isAiThinking = false;
-  let isHighlightModeEnabled = true; // Initialized below from checkbox
+  let isAskingPromotion = false; // 成るか きいている間は、つぎの手を受けつけない
   let positionHistory = []; // 千日手の判定用 ({key, mover, check})
 
   // --- DOM Utility ---
@@ -57,28 +74,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Valid Move Highlighting ---
   function clearAllValidMoveHighlights() {
-    document.querySelectorAll('.square.valid-move-highlight').forEach((sq) => {
-      sq.classList.remove('valid-move-highlight');
+    document.querySelectorAll('.valid-move-highlight, .selected-piece-square').forEach((sq) => {
+      sq.classList.remove('valid-move-highlight', 'selected-piece-square');
     });
+    pieceInfoElement.textContent = START_TEXT;
+  }
+
+  function showPieceInfo(key) {
+    const [name, howTo] = PIECE_INFO.get(key);
+    pieceInfoElement.textContent = `「${name}」 ${howTo}`;
+  }
+
+  /** 動かしたあとに 自分の王が とられる手は、光らせない */
+  function isSafeMove(piece, fromRow, fromCol, toRow, toCol) {
+    const tempBoard = deepCopyBoard(board);
+    tempBoard[toRow][toCol] = {...piece};
+    tempBoard[fromRow][fromCol] = null;
+    return !isInCheck(piece.player, tempBoard);
   }
 
   function showValidMoveHighlights(piece, fromRow, fromCol) {
     clearAllValidMoveHighlights();
-    if (!isHighlightModeEnabled || !piece) return;
+    if (!piece) return;
 
-    const validMoves = getValidMoves(piece, fromRow, fromCol, board);
-    validMoves.forEach(([r, c]) => {
-      const squareEl = getSquareElement(r, c);
-      if (squareEl) {
-        squareEl.classList.add('valid-move-highlight');
+    sound(520, 620, 0.08);
+    showPieceInfo(piece.promoted ? PROMOTION_MAP[piece.type] : piece.type);
+    getSquareElement(fromRow, fromCol).classList.add('selected-piece-square');
+    getValidMoves(piece, fromRow, fromCol, board)
+      .filter(([r, c]) => isSafeMove(piece, fromRow, fromCol, r, c))
+      .forEach(([r, c]) => getSquareElement(r, c).classList.add('valid-move-highlight'));
+  }
+
+  /** もちごまを 打てる所を光らせる */
+  function showDropHighlights(key) {
+    sound(520, 620, 0.08);
+    showPieceInfo(key);
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (isLegalDrop(key, r, c, currentPlayer, board, senteCapturedPieces, goteCapturedPieces)) {
+          getSquareElement(r, c).classList.add('valid-move-highlight');
+        }
       }
-    });
+    }
   }
 
   // --- Game Initialization & Rendering ---
   function initializeBoard() {
-    isSinglePlayerMode = singlePlayerCheckbox.checked;
-    isHighlightModeEnabled = highlightModeCheckbox.checked;
     board = Array(9)
       .fill(null)
       .map(() => Array(9).fill(null));
@@ -87,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     isGameOver = false;
     gameStatusMessage = '';
     isAiThinking = false;
+    clearTimeout(aiTimer); // 前の対局の コンピューターの手を止める
     const place = (k, p, r, c) => {
       board[r][c] = {type: k, player: p, promoted: false};
     };
@@ -171,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const counts = {};
       list.forEach((p) => (counts[p.type] = (counts[p.type] || 0) + 1));
       Object.entries(counts).forEach(([key, count]) => {
-        const disp = document.createElement('div');
+        const disp = document.createElement('button');
         disp.classList.add('captured-piece-display');
         if (
           selectedPieceForDrop &&
@@ -179,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
           currentPlayer === owner
         )
           disp.classList.add('selected-for-drop');
-        disp.textContent = `${PIECES[key]} (${count})`;
+        disp.textContent = count > 1 ? `${PIECES[key]}×${count}` : PIECES[key];
         disp.dataset.pieceTypeKey = key;
         if (
           currentPlayer === owner &&
@@ -195,28 +237,24 @@ document.addEventListener('DOMContentLoaded', () => {
     setup(senteCapturedContainer, senteCapturedPieces, PLAYER_SENTE);
     setup(goteCapturedContainer, goteCapturedPieces, PLAYER_GOTE);
   }
+  function playerName(player) {
+    if (isSinglePlayerMode) return player === PLAYER_SENTE ? 'きみ' : 'コンピューター';
+    return player === PLAYER_SENTE ? 'したの ひと' : 'うえの ひと';
+  }
   function updatePlayerTurnDisplay() {
-    let turnText = isGameOver
-      ? gameStatusMessage
-      : `${currentPlayer === PLAYER_SENTE ? "Sente's" : "Gote's"} Turn`;
-    if (isAiThinking) turnText = 'AI is thinking...';
-    else if (selectedPieceForDrop && !isGameOver)
-      turnText += ` (Dropping ${PIECES[selectedPieceForDrop.type]})`;
-    if (
-      gameStatusMessage &&
-      !isGameOver &&
-      isInCheck(currentPlayer, board) &&
-      !isAiThinking
-    )
-      turnText += ` - ${gameStatusMessage}`;
+    let turnText = `${playerName(currentPlayer)}の ばん`;
+    if (isGameOver) turnText = gameStatusMessage;
+    else if (isAiThinking) turnText = 'コンピューターが かんがえているよ…';
+    else if (gameStatusMessage) turnText = `${gameStatusMessage} ${turnText}`;
     playerTurnElement.textContent = turnText;
   }
 
   // --- AI Logic --- (Same as before)
+  let aiTimer = null;
   function makeAiMove() {
     isAiThinking = true;
     updatePlayerTurnDisplay();
-    setTimeout(() => {
+    aiTimer = setTimeout(() => {
       let allLegalActions = [];
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
@@ -234,9 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 canPromote(pieceCopy, mr, r, PLAYER_GOTE) &&
                 !pieceCopy.promoted
               ) {
-                if (mustPromote(pieceCopy, mr, PLAYER_GOTE)) {
-                  isPromotion = true;
-                }
+                isPromotion = true;
               }
               const pieceForCheckTest = {...pieceCopy};
               if (isPromotion) pieceForCheckTest.promoted = true;
@@ -296,7 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       if (allLegalActions.length === 0) {
-        console.log('AI has no legal moves!');
         isAiThinking = false;
         updatePlayerTurnDisplay();
         return;
@@ -306,7 +341,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const bestMoves = allLegalActions.filter((m) => m.score === bestScore);
       const chosenAction =
         bestMoves[Math.floor(Math.random() * bestMoves.length)];
-      console.log('AI Chose: ', chosenAction);
       if (chosenAction.action === 'move') {
         const pieceToMove = board[chosenAction.fromR][chosenAction.fromC];
         const targetPiece = board[chosenAction.toR][chosenAction.toC];
@@ -319,7 +353,8 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         }
         board[chosenAction.fromR][chosenAction.fromC] = null;
-        pieceToMove.promoted = chosenAction.promotion;
+        // すでに成っている こまは、動いても成ったまま
+        pieceToMove.promoted = pieceToMove.promoted || chosenAction.promotion;
         board[chosenAction.toR][chosenAction.toC] = pieceToMove;
       } else if (chosenAction.action === 'drop') {
         board[chosenAction.toR][chosenAction.toC] = {
@@ -338,9 +373,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Click Handlers & Game Flow ---
+  function warn(text) {
+    sound(330, 300, 0.1);
+    pieceInfoElement.textContent = text;
+  }
   function handleCapturedPieceClick(typeKey, owner) {
     if (
       isGameOver ||
+      isAskingPromotion ||
       currentPlayer !== owner ||
       (isSinglePlayerMode && currentPlayer === PLAYER_GOTE)
     )
@@ -351,14 +391,34 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       selectedPieceForDrop = {type: typeKey, originalPlayer: owner};
       selectedPiece = null;
+      showDropHighlights(typeKey);
     }
     renderCapturedPieces();
     updatePlayerTurnDisplay();
   }
-  function handleSquareClick(event) {
+  /** こまを成るか きいて、答えを返す。画面を閉じただけなら「しない」 */
+  function askPromotion(type) {
+    isAskingPromotion = true;
+    return new Promise((resolve) => {
+      const [before] = PIECE_INFO.get(type);
+      const [after, howTo] = PIECE_INFO.get(PROMOTION_MAP[type]);
+      document.getElementById('promote-text').textContent = `「${before}」が「${after}」に なるよ！\n${howTo}`;
+      promoteDialog.returnValue = '';
+      promoteDialog.addEventListener('close', () => {
+        isAskingPromotion = false;
+        resolve(promoteDialog.returnValue === 'yes');
+      }, {once: true});
+      promoteDialog.showModal();
+    });
+  }
+  document.getElementById('promote-yes').addEventListener('click', () => promoteDialog.close('yes'));
+  document.getElementById('promote-no').addEventListener('click', () => promoteDialog.close('no'));
+
+  async function handleSquareClick(event) {
     if (
       isGameOver ||
       isAiThinking ||
+      isAskingPromotion ||
       (isSinglePlayerMode && currentPlayer === PLAYER_GOTE && !isAiThinking)
     )
       return;
@@ -379,11 +439,8 @@ document.addEventListener('DOMContentLoaded', () => {
           );
           renderCapturedPieces();
           updatePlayerTurnDisplay();
-          console.log(
-            `Switched to move mode. Selected ${PIECES[selectedPiece.piece.type]}`,
-          );
         } else {
-          console.log('Cannot drop onto an occupied square.');
+          warn('そこには おけないよ。ひかっている ところに おいてね！');
         }
         return;
       }
@@ -395,13 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
           promoted: false,
         };
         if (isInCheck(currentPlayer, tempBoard)) {
-          console.log('Illegal drop: cannot put own king in check.');
-          gameStatusMessage = 'Illegal: Puts King in Check';
-          updatePlayerTurnDisplay();
-          setTimeout(() => {
-            gameStatusMessage = '';
-            updatePlayerTurnDisplay();
-          }, 2000);
+          warn('そこだと おうさまが とられちゃうよ！');
           return;
         }
         if (
@@ -415,13 +466,7 @@ document.addEventListener('DOMContentLoaded', () => {
             goteCapturedPieces,
           )
         ) {
-          console.log('Illegal drop: pawn-drop checkmate (uchifuzume).');
-          gameStatusMessage = 'Illegal: Pawn-drop checkmate (打ち歩詰め)';
-          updatePlayerTurnDisplay();
-          setTimeout(() => {
-            gameStatusMessage = '';
-            updatePlayerTurnDisplay();
-          }, 2000);
+          warn('もちごまの 「ふ」で とどめは させない きまりだよ！');
           return;
         }
         board[toR][toC] = tempBoard[toR][toC];
@@ -431,23 +476,17 @@ document.addEventListener('DOMContentLoaded', () => {
             : goteCapturedPieces;
         const idx = hand.findIndex((p) => p.type === pieceToDropKey);
         if (idx > -1) hand.splice(idx, 1);
-        console.log(
-          `${currentPlayer} dropped ${PIECES[pieceToDropKey]} at (${toR},${toC})`,
-        );
         selectedPieceForDrop = null;
         clearAllValidMoveHighlights();
         switchPlayerAndCheckGameEnd();
       } else {
-        console.log(
-          `Invalid drop for ${PIECES[pieceToDropKey]} at (${toR},${toC})`,
-        );
+        warn('そこには おけないよ。ひかっている ところに おいてね！');
       }
     } else if (selectedPiece) {
       const {piece, fromRow, fromCol} = selectedPiece;
       if (fromRow === toR && fromCol === toC) {
         selectedPiece = null;
         clearAllValidMoveHighlights();
-        console.log('Deselected.');
         return;
       }
       const targetPiece = board[toR][toC];
@@ -458,35 +497,22 @@ document.addEventListener('DOMContentLoaded', () => {
           selectedPiece.fromRow,
           selectedPiece.fromCol,
         );
-        console.log(`Reselected: ${PIECES[targetPiece.type]}`);
         return;
       }
       const validMoves = getValidMoves(piece, fromRow, fromCol, board);
       if (validMoves.some(([r, c]) => r === toR && c === toC)) {
-        const tempBoard = deepCopyBoard(board);
         let pieceToMoveCopy = {...piece};
-        tempBoard[toR][toC] = pieceToMoveCopy;
-        tempBoard[fromRow][fromCol] = null;
+        if (!isSafeMove(piece, fromRow, fromCol, toR, toC)) {
+          warn('そこだと おうさまが とられちゃうよ！');
+          return;
+        }
         if (canPromote(pieceToMoveCopy, toR, fromRow, currentPlayer)) {
           if (
             mustPromote(pieceToMoveCopy, toR, currentPlayer) ||
-            window.confirm(
-              `Promote ${PIECES[pieceToMoveCopy.type]} to ${PIECES[PROMOTION_MAP[pieceToMoveCopy.type]] || PIECES[pieceToMoveCopy.type]}?`,
-            )
+            (await askPromotion(pieceToMoveCopy.type))
           ) {
             pieceToMoveCopy.promoted = true;
           }
-        }
-        tempBoard[toR][toC] = pieceToMoveCopy;
-        if (isInCheck(currentPlayer, tempBoard)) {
-          console.log('Illegal move: cannot put own king in check.');
-          gameStatusMessage = 'Illegal: Puts King in Check';
-          updatePlayerTurnDisplay();
-          setTimeout(() => {
-            gameStatusMessage = '';
-            updatePlayerTurnDisplay();
-          }, 2000);
-          return;
         }
         let actualMovedPiece = {...piece};
         if (targetPiece && targetPiece.player !== currentPlayer) {
@@ -497,7 +523,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ? senteCapturedPieces
             : goteCapturedPieces
           ).push({type: unpromotedTypeKey, originalPlayer: captured.player});
-          console.log(`${currentPlayer} captured ${PIECES[captured.type]}`);
         }
         board[fromRow][fromCol] = null;
         if (canPromote(actualMovedPiece, toR, fromRow, currentPlayer)) {
@@ -506,18 +531,14 @@ document.addEventListener('DOMContentLoaded', () => {
             pieceToMoveCopy.promoted
           ) {
             actualMovedPiece.promoted = true;
-            console.log(`Piece ${PIECES[piece.type]} promoted.`);
           }
         }
         board[toR][toC] = actualMovedPiece;
-        console.log(
-          `${currentPlayer} moved ${PIECES[piece.type]} from (${fromRow},${fromCol}) to (${toR},${toC})`,
-        );
         selectedPiece = null;
         clearAllValidMoveHighlights();
         switchPlayerAndCheckGameEnd();
       } else {
-        console.log(`Invalid move for ${PIECES[piece.type]}`);
+        warn('そこには うごけないよ。ひかっている ところに うごかしてね！');
       }
     } else {
       const pieceOnSq = board[toR][toC];
@@ -529,27 +550,25 @@ document.addEventListener('DOMContentLoaded', () => {
           selectedPiece.fromRow,
           selectedPiece.fromCol,
         );
-        console.log(`Selected: ${PIECES[pieceOnSq.type]} at (${toR}, ${toC})`);
         renderCapturedPieces();
         updatePlayerTurnDisplay();
-      } else if (pieceOnSq) {
-        console.log("Opponent's piece.");
-      } else {
+      } else if (!pieceOnSq) {
         clearAllValidMoveHighlights();
-        console.log('Empty square.');
       }
     }
   }
   function switchPlayerAndCheckGameEnd() {
     const prevPlayer = currentPlayer;
+    let winner = null;
+    sound(440, 330, 0.08);
     currentPlayer = currentPlayer === PLAYER_SENTE ? PLAYER_GOTE : PLAYER_SENTE;
     gameStatusMessage = '';
     if (
       isCheckmate(currentPlayer, board, senteCapturedPieces, goteCapturedPieces)
     ) {
-      gameStatusMessage = `Checkmate! ${prevPlayer} wins!`;
+      gameStatusMessage = `つみ！ ${playerName(prevPlayer)}の かち！`;
+      winner = prevPlayer;
       isGameOver = true;
-      console.log(gameStatusMessage);
     } else {
       const givesCheck = isInCheck(currentPlayer, board);
       positionHistory.push({
@@ -559,24 +578,34 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const repetition = judgeRepetition(positionHistory);
       if (repetition && repetition.result === 'loss') {
-        const winner = repetition.loser === PLAYER_SENTE ? PLAYER_GOTE : PLAYER_SENTE;
-        gameStatusMessage = `Perpetual check (連続王手の千日手)! ${winner} wins!`;
+        winner = repetition.loser === PLAYER_SENTE ? PLAYER_GOTE : PLAYER_SENTE;
+        gameStatusMessage = `おなじ おうてを くりかえしたよ。${playerName(winner)}の かち！`;
         isGameOver = true;
-        console.log(gameStatusMessage);
       } else if (repetition) {
-        gameStatusMessage = 'Draw by repetition (千日手)';
+        gameStatusMessage = 'おなじ かたちが 4かい でたから、ひきわけ！';
         isGameOver = true;
-        console.log(gameStatusMessage);
       } else if (givesCheck) {
-        gameStatusMessage = 'Check!';
-        console.log('Player is in Check!');
+        gameStatusMessage = 'おうて！';
       }
     }
     clearAllValidMoveHighlights();
     renderBoard();
-    if (isSinglePlayerMode && currentPlayer === PLAYER_GOTE && !isGameOver) {
+    if (isGameOver) {
+      celebrate(winner);
+    } else if (isSinglePlayerMode && currentPlayer === PLAYER_GOTE) {
       makeAiMove();
     }
+  }
+  function celebrate(winner) {
+    tune(523, 659, 784);
+    const lost = isSinglePlayerMode && winner === PLAYER_GOTE;
+    window.Kids.celebrate({
+      emoji: lost ? '💪' : '🏆',
+      title: winner ? `${playerName(winner)}の かち！` : 'ひきわけ！',
+      text: lost ? 'さいごまで よく がんばったね！' : 'すごい しょうぶ だったね！',
+      button: 'もういちど ▶',
+      onNext: startGame,
+    });
   }
   function addSquareClickListeners() {
     const squares = document.querySelectorAll('.square');
@@ -588,34 +617,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event Listeners for Controls
   newGameButton.addEventListener('click', startGame);
-  singlePlayerCheckbox.addEventListener('change', startGame);
-  highlightModeCheckbox.addEventListener('change', () => {
-    isHighlightModeEnabled = highlightModeCheckbox.checked;
-    if (!isHighlightModeEnabled) {
-      clearAllValidMoveHighlights();
-    } else {
-      // If a piece is already selected, show its highlights
-      if (selectedPiece) {
-        showValidMoveHighlights(
-          selectedPiece.piece,
-          selectedPiece.fromRow,
-          selectedPiece.fromCol,
-        );
-      }
-    }
-  });
+  const setMode = (alone) => {
+    isSinglePlayerMode = alone;
+    aloneButton.setAttribute('aria-pressed', String(alone));
+    togetherButton.setAttribute('aria-pressed', String(!alone));
+    startGame();
+  };
+  aloneButton.addEventListener('click', () => setMode(true));
+  togetherButton.addEventListener('click', () => setMode(false));
 
   function startGame() {
-    console.log('New Game started');
     initializeBoard();
   }
-  // Initial call to set mode from checkbox state
-  // Home button event listener
-  homeButton.addEventListener('click', () => {
-    window.location.href = '../../index.html';
-  });
-
-  isHighlightModeEnabled = highlightModeCheckbox.checked;
   startGame();
 });
-console.log('Shogi game script (with highlight toggle logic) loaded.');
