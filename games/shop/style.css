@@ -213,6 +213,14 @@ main button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 1px; }
     border-radius: 26px;
 }
 
+/* たての スマホで お金が多いとき。最大（さいふ20まい・トレイ24まい）でも 1画面に おさめる */
+@media (orientation: portrait) and (max-width: 699px) {
+    #tray.many { padding: 3px; }
+    #tray.many .money { width: 32px; }
+    .coins.many { gap: 4px; }
+    .coins.many .money { width: 44px; }
+}
+
 /* 小さい スマホ */
 @media (orientation: portrait) and (max-height: 680px) {
     #bag { min-height: 46px; }
@@ -224,6 +232,11 @@ main button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 1px; }
     #tray .money { width: 40px; }
     .coins { gap: 4px; }
     .coins .money { width: 50px; }
+    #counter { gap: 4px; padding: 5px 8px; }
+    #tray.many .money { width: 28px; }
+    [data-screen="play"] #play { grid-template-rows: auto minmax(96px, 1fr) auto auto; gap: 5px; }
+    #panel { gap: 5px; }
+    #bubble { padding: 6px 10px; }
 }
 
 /* タブレットでは、ぜんたいを 大きく */
@@ -256,6 +269,7 @@ main button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 1px; }
 @media (orientation: landscape) and (max-height: 480px) {
     .shelf-good span { font-size: 1.7rem; }
     #tray .money { width: 38px; }
+    #tray.many .money { width: 26px; }
     .coins .money { width: 48px; }
     .paid svg { height: 32px; }
     #speech { font-size: 1rem; }
