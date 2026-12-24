@@ -101,6 +101,10 @@
       "title": "Play a Song",
       "description": "Tap to play the melody!"
     },
+    "robot": {
+      "title": "Robot Commands",
+      "description": "Line up the cards to move the robot!"
+    },
     "learningQuiz": {
       "title": "Learning Quiz",
       "description": "Quizzes in Japanese. Find an egg, and see who hatches tomorrow!"
