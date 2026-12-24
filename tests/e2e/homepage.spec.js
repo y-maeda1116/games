@@ -7,8 +7,8 @@ test.describe('トップページ', () => {
     await page.goto('/');
   });
 
-  test('12このゲームが、漢字も英語もない文でならぶ', async ({ page }) => {
-    await expect(page.locator('a[href*="games/"]')).toHaveCount(12);
+  test('13このゲームが、漢字も英語もない文でならぶ', async ({ page }) => {
+    await expect(page.locator('a[href*="games/"]')).toHaveCount(13);
     await expect(page.locator('.language-switcher')).toBeVisible(); // 翻訳が終わったしるし
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(/[一-龠A-Za-z]/);
@@ -21,12 +21,12 @@ test.describe('トップページ', () => {
   });
 
   test('あそんだゲームに スタンプがつく', async ({ page }) => {
-    await expect(page.locator('#stamp-count')).toHaveText('0 / 12');
+    await expect(page.locator('#stamp-count')).toHaveText('0 / 13');
     const card = page.locator('.game-card').nth(1);
     await card.tap();
     await page.waitForURL('**/games/**');
     await page.goBack();
-    await expect(page.locator('#stamp-count')).toHaveText('1 / 12');
+    await expect(page.locator('#stamp-count')).toHaveText('1 / 13');
     await expect(card).toHaveClass(/played/);
     await expect(page.locator('#all-stamps')).toBeHidden();
   });

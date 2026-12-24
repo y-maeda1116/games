@@ -33,6 +33,7 @@ A modern collection of interactive browser-based games designed specifically for
 - **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow
 
 ### 🎲 **Strategy Games**
+- **🤖 Robot Commands (めいれいロボット)** - Line up cards to bring the robot home. Teaches sequencing, fixing mistakes and loops
 - **⚫ Othello (オセロ)** - The squares where you can play light up
 - **♟️ Shogi (しょうぎ)** - Tap a piece to see its reading and how it moves
 
@@ -69,7 +70,7 @@ games/
     │   └── script.js           # - Game logic
     ├── puzzle/
     ├── matching/
-    └── ... (12 games total)
+    └── ... (13 games total)
 ```
 
 ## 🛠️ Technology Stack

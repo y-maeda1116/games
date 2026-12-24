@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>めいれいロボット</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="menu">
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <button id="backButton" class="bar-button">⬅️ もどる</button>
+        <h1 id="title">めいれいロボット</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main id="menu">
+        <p class="how-to">ふだを ならべて、ロボットを<br>おうちへ つれていこう！</p>
+        <div class="hero">
+            <div id="heroRobot" aria-hidden="true"></div>
+            <button id="continueButton" class="kids-button">スタート ▶</button>
+        </div>
+        <h2>ロボットの なかま</h2>
+        <div id="looks" role="group" aria-label="ロボットの なかま"></div>
+        <p id="nextLook"></p>
+        <div id="worlds"></div>
+        <button id="randomButton">🎲 おまかせの みち<span id="randomCount"></span></button>
+    </main>
+
+    <main id="play">
+        <p id="message" role="status"></p>
+        <div id="boardArea"><div id="board" role="img"></div></div>
+        <div id="controls">
+            <div id="program">
+                <p id="times" hidden></p>
+                <div id="slots" role="group" aria-label="ならべた ふだ"></div>
+            </div>
+            <div id="palette" role="group" aria-label="ふだ"></div>
+            <div id="actions" class="actions">
+                <button id="eraseButton" class="bar-button">🧽 けす</button>
+                <button id="goButton" class="kids-button">▶ うごけ！</button>
+                <button id="hintButton" class="bar-button">💡 ヒント</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="stages.js"></script>
+    <script src="logic.js"></script>
+    <script src="art.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

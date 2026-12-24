@@ -13,11 +13,12 @@ const GAMES = [
   'learning_quiz',
   'hole',
   'snake',
+  'robot',
 ];
 
 test.describe('Offline (Service Worker)', () => {
   // Service Worker は Playwright のコンテキスト単位で独立させる
-  test('全 12 ゲームが機内モード（オフライン）で起動できる', async ({ page, context }) => {
+  test('全 13 ゲームが機内モード（オフライン）で起動できる', async ({ page, context }) => {
     await page.goto('/');
 
     // Service Worker の事前キャッシュ完了（install 完了）と制御開始を待つ
