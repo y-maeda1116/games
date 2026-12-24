@@ -32,18 +32,29 @@
     "matching": {
       "title": "Matching Game",
       "description": "Find the matching pictures!",
-      "easy": "Easy",
-      "medium": "Medium",
-      "hard": "Hard",
-      "resetGame": "Reset Game"
+      "easy": "🐣 Easy",
+      "medium": "🐰 Medium",
+      "hard": "🐆 Hard",
+      "resetGame": "🔄 Restart",
+      "howTo": "Find two that go together!",
+      "animals": "🐱 Animals",
+      "letters": "あア Kana",
+      "sums": "1+2 Sums",
+      "done": "You found them all!",
+      "turns": "You did it in {{count}} turns!",
+      "record": "New record! 🎊",
+      "again": "Play again ▶"
     },
     "puzzle": {
       "title": "Jigsaw Puzzle",
       "description": "Put the pieces together!",
-      "piecesArea": "Puzzle Pieces",
-      "boardArea": "Place Pieces Here",
-      "shuffle": "Shuffle Pieces",
-      "reset": "Reset Game"
+      "shuffle": "🔀 Shuffle",
+      "reset": "🖼️ Next picture",
+      "howTo": "Drag the pieces into place!",
+      "done": "Finished!",
+      "count": "You have made {{count}} pictures!",
+      "sample": "Finished picture",
+      "nextButton": "Next picture ▶"
     },
     "drawing": {
       "title": "Drawing Game",

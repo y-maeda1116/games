@@ -119,3 +119,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .confetti { display: none; }
 }
+
+/* 言葉の切りかえは おとな用なので、題名に重ねず ページの下に置く（i18n.js の指定より強くする） */
+body > .language-switcher {
+    position: static;
+    justify-content: center;
+    padding: 24px 0;
+}

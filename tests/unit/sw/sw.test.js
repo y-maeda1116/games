@@ -147,7 +147,7 @@ describe('事前キャッシュ一覧', () => {
     expect(urls).toContain('./assets/lang/ja.json');
     expect(urls).toContain('./assets/lang/en.json');
     expect(urls).toContain('./assets/css/common.css');
-    expect(urls).toContain('./assets/images/puzzle_game/puzzle_image_1.svg');
+    expect(urls).toContain('./assets/images/puzzle_game/sea.svg');
     expect(urls).toContain('./assets/js/kids.js');
   });
 
@@ -316,8 +316,8 @@ describe('fetch', () => {
   test('クエリ付き（?v=...）の画像もキャッシュにヒットする', async () => {
     const sw = loadSw({ online: false });
     const cache = await sw.caches.open(cacheName());
-    await cache.put(new Request(`${ORIGIN}/assets/images/puzzle_game/puzzle_image_1.svg`), new Response('<svg/>'));
-    const d = await sw.fetchEvent(`${ORIGIN}/assets/images/puzzle_game/puzzle_image_1.svg?v=20260421`, { destination: 'image' });
+    await cache.put(new Request(`${ORIGIN}/assets/images/puzzle_game/sea.svg`), new Response('<svg/>'));
+    const d = await sw.fetchEvent(`${ORIGIN}/assets/images/puzzle_game/sea.svg?v=20260421`, { destination: 'image' });
     expect(await (await d.responded()).text()).toBe('<svg/>');
   });
 
