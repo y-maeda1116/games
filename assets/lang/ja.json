@@ -56,6 +56,10 @@
       "sample": "みほん",
       "nextButton": "つぎの え ▶"
     },
+    "animalExplorer": {
+      "title": "いきもの たんけん",
+      "description": "かくれた いきものを さがそう！"
+    },
     "shapePuzzle": {
       "title": "かたちパズル",
       "description": "さんかくや しかくで いろんな ものを つくろう！"

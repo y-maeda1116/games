@@ -1,0 +1,214 @@
+/* いきものたんけん */
+
+body { background: #f1f8e4; }
+#play, #found, #backButton { display: none; }
+[data-screen="play"] #play { display: flex; }
+[data-screen="found"] #found { display: flex; }
+[data-screen="play"] #backButton, [data-screen="found"] #backButton { display: block; }
+[data-screen="play"] #menu, [data-screen="found"] #menu,
+[data-screen="play"] #homeButton, [data-screen="found"] #homeButton { display: none; }
+[hidden] { display: none !important; }
+
+button { touch-action: manipulation; }
+p { margin: 0; }
+svg { display: block; width: 100%; }
+.shadow svg { filter: brightness(0); opacity: 0.28; }
+
+/* ---- 場所を えらぶ ---- */
+#menu { max-width: 720px; margin: 0 auto; padding: 0 12px 24px; text-align: center; }
+.how-to { margin-bottom: 8px; font-size: 1.05rem; font-weight: 700; line-height: 1.45; }
+#places { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.place {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 132px;
+    padding: 8px 6px 4px;
+    font: inherit;
+    color: inherit;
+    background: white;
+    border: 4px solid white;
+    border-radius: 22px;
+    box-shadow: 0 4px 0 #c5d8a8;
+    overflow: hidden;
+    cursor: pointer;
+}
+.place:last-child { grid-column: 1 / 3; }
+.place:active { transform: translateY(3px); box-shadow: 0 1px 0 #c5d8a8; }
+.view { position: absolute; inset: 0; }
+.view svg { height: 100%; }
+.place-name {
+    position: relative;
+    align-self: center;
+    padding: 2px 14px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    background: white;
+    border-radius: 999px;
+}
+.who { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; width: 100%; max-width: 280px; margin: 0 auto; }
+#rank { margin-top: 14px; padding: 10px; background: white; border: 3px solid #ffd66b; border-radius: 20px; }
+#rankName { font-size: 1.15rem; font-weight: 800; }
+#rankNext { margin-bottom: 8px; font-weight: 700; }
+
+/* ---- さがす ---- */
+#play { flex-direction: column; align-items: center; gap: 8px; padding: 0 10px 10px; }
+#clue {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    align-items: center;
+    width: 100%;
+    max-width: 520px;
+    min-height: 92px; /* 3ぎょうに なっても けしきが うごかない */
+    padding: 6px 10px;
+    background: white;
+    border: 3px solid #ffd66b;
+    border-radius: 20px;
+}
+#clueIcon { display: grid; place-items: center; font-size: 2.3rem; line-height: 1; }
+#clueIcon svg { width: 52px; }
+#message { font-size: 1.02rem; font-weight: 700; line-height: 1.4; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+
+#scene {
+    position: relative;
+    container-type: inline-size;
+    width: min(100%, calc((100dvh - 242px) * 400 / 440), 760px);
+    aspect-ratio: 400 / 440;
+    border-radius: 24px;
+    overflow: hidden;
+    touch-action: none;
+}
+#background, #prints, #spots, #dark { position: absolute; inset: 0; }
+#background svg { height: 100%; }
+.spot, .print, .pop { position: absolute; translate: -50% -50%; }
+.spot { width: 23%; padding: 0; background: none; border: none; border-radius: 30%; cursor: pointer; touch-action: none; }
+.print { width: 8%; opacity: 0.75; pointer-events: none; transition: opacity 0.3s; }
+.print.pressed { opacity: 1; scale: 1.25; }
+.print.faded { opacity: 0.2; }
+[data-way="camo"] .spot { width: 21%; }
+[data-way="camo"]:not([data-level="0"]) .spot { width: 18%; }
+[data-way="track"] .spot { width: 22%; }
+.checked { opacity: 0.55; }
+.shake svg { animation: shake 0.4s; }
+.gone { visibility: hidden; }
+.pop { width: 40%; pointer-events: none; animation: pop 0.6s; filter: drop-shadow(0 4px 6px rgba(59, 48, 84, 0.4)); }
+.glow { background: rgba(255, 214, 60, 0.6); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.75); animation: call 0.9s infinite; }
+.print.glow { background: none; box-shadow: none; scale: 1.35; opacity: 1; }
+@keyframes shake { 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
+@keyframes pop { 0% { scale: 0.2; } 60% { scale: 1.2; } }
+@keyframes call { 50% { opacity: 0.65; } }
+
+/* ときどき ちいさく うごく。よく見ている子が 気づける 手がかり */
+.hider { transform-box: fill-box; transform-origin: 50% 90%; animation: twitch 5s 2s infinite; }
+[data-level="1"] .hider { animation-duration: 8s; animation-delay: 6s; }
+[data-level="2"] .hider { animation-duration: 12s; animation-delay: 10s; }
+@keyframes twitch { 0%, 8%, 100% { transform: none; } 2%, 6% { transform: rotate(-5deg); } 4% { transform: rotate(5deg); } }
+
+#dark { display: none; pointer-events: none; background: radial-gradient(circle var(--radius) at var(--x) var(--y), rgba(255, 236, 150, 0.12) 0 70%, rgba(20, 22, 54, 0.95) 100%); }
+[data-way="light"] #dark { display: block; }
+.open #dark { opacity: 0; transition: opacity 0.3s; }
+#voice {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 0.15em 0.6em;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+    background: white;
+    border: 3px solid #ff9cc6;
+    border-radius: 999px;
+    pointer-events: none;
+}
+
+#tools { display: flex; align-items: center; justify-content: center; gap: 24px; }
+#progress { font-size: 1.5rem; letter-spacing: 4px; line-height: 1; }
+
+/* ---- 見つけた ---- */
+#found { flex-direction: column; align-items: center; gap: 6px; max-width: 620px; margin: 0 auto; padding: 0 12px 16px; text-align: center; }
+#portrait { width: min(56vw, 34dvh, 320px); padding: 12px; background: white; border: 5px solid #ffd66b; border-radius: 32px; animation: pop 0.5s; }
+#talk { width: 100%; }
+#foundName { min-height: 1.5em; font-size: 1.4rem; font-weight: 800; color: #4c3a8f; word-break: keep-all; }
+#question, #fact { margin: 4px 0 12px; font-size: 1.15rem; font-weight: 700; line-height: 1.45; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+#options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 116px;
+    padding: 6px 4px;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: inherit;
+    background: white;
+    border: 3px solid #b9dc8f;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 #b9dc8f;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.option span { font-size: 2.4rem; line-height: 1.25; }
+.option:disabled { opacity: 0.35; box-shadow: none; }
+
+/* ---- ずかん ---- */
+#book { width: min(620px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 12px; text-align: center; color: inherit; background: #fffdf3; border: 5px solid #ffd66b; border-radius: 26px; }
+#book::backdrop { background: rgba(59, 48, 84, 0.45); }
+#book h2 { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.3; color: #4c3a8f; }
+#page { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 10px; min-height: 146px; padding: 8px; text-align: left; background: white; border-radius: 18px; }
+#page h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+#page p { font-size: 0.95rem; font-weight: 700; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+#pages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px; }
+.tile { padding: 3px; background: white; border: 3px solid #e3dcc0; border-radius: 14px; cursor: pointer; }
+.tile.complete { background: #fff3c9; border-color: #ffd66b; }
+.tile[aria-pressed="true"] { border-color: #6d4bd1; }
+
+.place:focus-visible, .spot:focus-visible, .option:focus-visible, .tile:focus-visible { outline: 4px solid #f59e0b; outline-offset: 2px; }
+.celebrate-emoji { display: flex; justify-content: center; gap: 6px; }
+.celebrate-emoji svg { width: 84px; }
+.celebrate p { word-break: keep-all; overflow-wrap: anywhere; }
+
+@media (min-width: 700px) {
+    #places { grid-template-columns: repeat(6, 1fr); }
+    .place { grid-column: span 2; min-height: 160px; }
+    .place:nth-child(n + 4), .place:last-child { grid-column: span 3; }
+    #page { grid-template-columns: 170px 1fr; }
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+    .how-to, #message, #question, #fact, .option { font-size: 1.4rem; }
+    #clue { max-width: 680px; }
+    #foundName { font-size: 1.8rem; }
+    .option { min-height: 160px; }
+    .option span { font-size: 3.4rem; }
+    #page p { font-size: 1.15rem; }
+}
+
+/* よこ長の画面では、けしきの右に てがかりを置く */
+@media (orientation: landscape) {
+    #play { display: none; }
+    [data-screen="play"] #play { display: grid; grid-template-columns: auto minmax(0, 380px); grid-template-rows: 1fr auto; justify-content: center; column-gap: 18px; }
+    #scene { grid-column: 1; grid-row: 1 / 3; width: calc((100dvh - 78px) * 400 / 440); max-width: 58vw; }
+    #clue { grid-column: 2; grid-row: 1; align-self: center; }
+    #tools { grid-column: 2; grid-row: 2; }
+    #found { flex-direction: row; gap: 20px; max-width: 900px; }
+    #portrait { flex: none; width: min(34vw, calc(100dvh - 90px), 340px); }
+    #page { min-height: 0; }
+    #pages { grid-template-columns: repeat(10, 1fr); }
+}
+
+/* よこ向きの スマホ */
+@media (max-height: 480px) {
+    .celebrate { padding: 8px 16px 14px; }
+    .celebrate-emoji svg { width: 60px; }
+    .celebrate p { margin-bottom: 10px; font-size: 1rem; }
+    #page { grid-template-columns: 90px 1fr; padding: 4px 8px; }
+    #pages { margin: 6px 0; gap: 4px; }
+    .tile svg { max-width: 44px; margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hider, .pop, #portrait, .shake svg, .glow { animation: none; }
+}
