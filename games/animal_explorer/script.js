@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('scene').dataset.level = round.level;
     $('background').innerHTML = Art.backgroundFor(animal);
     $('prints').replaceChildren(...round.spots.flatMap((spot) => (spot.prints ?? []).map((mark) => {
-      const e = element('span', 'print', Art.print(spot.print));
+      const e = element('span', `print ${spot.print}`, Art.print(spot.print));
       e.style.rotate = `${mark.angle}deg`;
       spot.marks = [...(spot.marks ?? []), e];
       mark.element = e;

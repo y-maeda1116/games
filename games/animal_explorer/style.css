@@ -84,6 +84,7 @@ svg { display: block; width: 100%; }
 .spot, .print, .pop { position: absolute; translate: -50% -50%; }
 .spot { width: 23%; padding: 0; background: none; border: none; border-radius: 30%; cursor: pointer; touch-action: none; }
 .print { width: 8%; opacity: 0.75; pointer-events: none; transition: opacity 0.3s; }
+.print.umigame { width: 11%; }
 .print.pressed { opacity: 1; scale: 1.25; }
 .print.faded { opacity: 0.2; }
 [data-way="camo"] .spot { width: 21%; }
