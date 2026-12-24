@@ -35,13 +35,6 @@ const createCaches = () => {
         }
         return undefined;
       },
-      addAll: async (reqs) => {
-        for (const r of reqs) {
-          const res = await globalThis.__fetch(r);
-          if (!res.ok) throw new TypeError(`addAll failed: ${r.url}`);
-          store.set(keyOf(r), res);
-        }
-      },
       keys: async () => [...store.keys()],
     };
   };
@@ -76,7 +69,6 @@ const loadSw = ({ online = true, responses = {}, statuses = {} } = {}) => {
     if (key in responses) return new Response(responses[key], { status: 200 });
     return new Response('ok:' + key, { status: 200 });
   };
-  globalThis.__fetch = fetchFn;
 
   const sandbox = {
     self: {
@@ -215,6 +207,20 @@ describe('install / activate', () => {
     expect(sw.sandbox.self.skipWaiting).toHaveBeenCalled();
   });
 
+  test('install は、CDN に残った古いファイルを控えないよう、すべてビルドID 付きの URL で取り、付けない URL で控える', async () => {
+    const sw = loadSw();
+    await (await sw.dispatch('install')).settle();
+    expect(sw.state.fetched).toHaveLength(manifest.buildUrls().length);
+    sw.state.fetched.forEach((url) => expect(new URL(url).search).toBe(`?v=${manifest.computeBuildId()}`));
+    const cache = await sw.caches.open(cacheName());
+    (await cache.keys()).forEach((key) => expect(key).not.toContain('?'));
+  });
+
+  test('サーバーエラーのファイルが 1件でもあれば install は失敗する', async () => {
+    const sw = loadSw({ statuses: { '/games/shop/script.js': 500 } });
+    await expect((await sw.dispatch('install')).settle()).rejects.toThrow('500');
+  });
+
   test('1件でも取得に失敗したら install は失敗する（握りつぶさない）', async () => {
     const sw = loadSw({ online: false });
     const d = await sw.dispatch('install');
@@ -311,6 +317,28 @@ describe('fetch', () => {
     // 次回アクセスでは更新後の内容が返る
     const d2 = await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js`, { destination: 'script' });
     expect(await (await d2.responded()).text()).toBe('NEW JS');
+  });
+
+  test('別のビルドの ?v= が付いたファイルは、控えより先に 最新を返す。取れないときは控えを返す', async () => {
+    const ask = async (options, version) => {
+      const sw = loadSw(options);
+      const cache = await sw.caches.open(cacheName());
+      await cache.put(new Request(`${ORIGIN}/games/shop/script.js`), new Response('OLD JS'));
+      const d = await sw.fetchEvent(`${ORIGIN}/games/shop/script.js?v=${version}`, { destination: 'script' });
+      return (await d.responded()).text();
+    };
+    const fresh = { responses: { '/games/shop/script.js': 'NEW JS' } };
+    expect(await ask(fresh, 'another')).toBe('NEW JS');
+    expect(await ask(fresh, manifest.computeBuildId())).toBe('OLD JS');
+    expect(await ask({ online: false }, 'another')).toBe('OLD JS');
+    expect(await ask({ statuses: { '/games/shop/script.js': 500 } }, 'another')).toBe('OLD JS');
+  });
+
+  test('?v= のない画像を裏で更新するときは、ビルドID 付きの URL で取る', async () => {
+    const sw = loadSw();
+    const d = await sw.fetchEvent(`${ORIGIN}/assets/images/puzzle_game/sea.svg`, { destination: 'image' });
+    await d.settle();
+    expect(sw.state.fetched).toEqual([`${ORIGIN}/assets/images/puzzle_game/sea.svg?v=${manifest.computeBuildId()}`]);
   });
 
   test('クエリ付き（?v=...）の画像もキャッシュにヒットする', async () => {

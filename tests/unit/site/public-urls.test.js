@@ -6,10 +6,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { SITE_FILES } = require('../../../scripts/build-site.js');
+
 const ROOT = path.resolve(__dirname, '../../..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SITE = `https://${read('CNAME').trim()}/`;
-const deployed = read('.github/workflows/deploy.yml');
 
 describe('公開URL', () => {
   test('sitemap.xml にトップと全ゲームが過不足なく載っている', () => {
@@ -29,7 +30,7 @@ describe('公開URL', () => {
       expect(url.startsWith(SITE)).toBe(true);
       const file = url.slice(SITE.length);
       expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
-      expect(deployed).toContain(` ${file} `);
+      expect(SITE_FILES).toContain(file);
     });
   });
 });

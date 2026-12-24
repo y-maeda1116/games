@@ -5,7 +5,7 @@ import globals from 'globals';
 export default [
   ...securityBase,
   {
-    ignores: ['test-results/', 'playwright-report/'],
+    ignores: ['test-results/', 'playwright-report/', '_site/'],
   },
   {
     // ゲーム本体は <script> で読み込む素の JS（ビルドなし）。

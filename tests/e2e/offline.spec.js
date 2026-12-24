@@ -6,6 +6,8 @@ const { test, expect } = require('@playwright/test');
 const GAMES = fs.readdirSync(path.resolve(__dirname, '../../games'));
 
 test.describe('Offline (Service Worker)', () => {
+  test.use({ baseURL: 'http://localhost:3001' }); // 公開するときと同じ形のサイト
+
   // Service Worker は Playwright のコンテキスト単位で独立させる
   test('すべてのゲームが機内モード（オフライン）で起動できる', async ({ page, context }) => {
     await page.goto('/');
@@ -26,7 +28,7 @@ test.describe('Offline (Service Worker)', () => {
       const failedRequests = [];
       const onPageError = (e) => errors.push(e.message);
       const onResponse = (res) => {
-        if (res.url().endsWith(`/games/${game}/script.js`)) scriptResponses.push(res.status());
+        if (new URL(res.url()).pathname === `/games/${game}/script.js`) scriptResponses.push(res.status());
       };
       // Google Fonts など他オリジンはオフラインで失敗して当然なので、同一オリジンだけ見る
       const onRequestFailed = (req) => {
@@ -45,7 +47,8 @@ test.describe('Offline (Service Worker)', () => {
         const scripts = await page.evaluate(() =>
           Array.from(document.scripts).map((s) => s.src).filter(Boolean)
         );
-        expect(scripts.some((src) => src.endsWith('/script.js')), `${game}: script.js`).toBe(true);
+        expect(scripts.some((src) => new URL(src).pathname.endsWith('/script.js')), `${game}: script.js`).toBe(true);
+        scripts.forEach((src) => expect(src, `${game}: ビルドID`).toMatch(/\?v=[0-9a-f]{12}$/));
         expect(scriptResponses, `${game}: script.js response`).toEqual([200]);
         expect(failedRequests, `${game}: failed same-origin requests`).toEqual([]);
 
