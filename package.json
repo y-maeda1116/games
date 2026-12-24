@@ -11,6 +11,7 @@
     "test:e2e:headed": "playwright test --headed",
     "sw:update": "node scripts/sw-manifest.js",
     "sw:check": "node scripts/sw-manifest.js --check",
+    "site:build": "node scripts/build-site.js",
     "serve": "npx http-server . -p 3000 -c-1 --silent"
   },
   "devDependencies": {

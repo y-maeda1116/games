@@ -80,7 +80,7 @@ games/
 - **Styling**: CSS Custom Properties, Flexbox, Grid
 - **Fonts**: Inter (Google Fonts)
 - **Icons**: Unicode Emojis
-- **Hosting**: GitHub Pages (deployed by `.github/workflows/deploy.yml`, which regenerates the Service Worker precache list with `npm run sw:update` on every push to `main`)
+- **Hosting**: GitHub Pages (deployed by `.github/workflows/deploy.yml`, which builds `_site/` with `npm run site:build` on every push to `main`)
 
 ## 🎨 Design System
 

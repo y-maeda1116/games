@@ -99,12 +99,19 @@ const CACHE_PREFIX = 'kids-games-';
 const CACHE_NAME = `${CACHE_PREFIX}${BUILD_ID}`;
 const FALLBACK_DOCUMENT = './index.html';
 
+// CDN が数時間おぼえている古いファイルを控えないように、ビルドID 付きの URL で取りにいく。
+// 控えるときのキーには付けない（取り出すときは ignoreSearch で照合する）
+const fetchForInstall = (url) => fetch(new Request(`${url}?v=${BUILD_ID}`, { cache: 'reload' })).then((response) => {
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+  return response;
+});
+
 // Install: 事前キャッシュ。1件でも失敗したら install 自体を失敗させ、次回アクセスで再試行する
 // （古い Service Worker が動き続けるため、中途半端なキャッシュで有効化されない）
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then((cache) => Promise.all(PRECACHE_URLS.map((url) => fetchForInstall(url).then((response) => cache.put(url, response)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -178,16 +185,21 @@ const handleTranslation = (event) => {
       .then((cached) => cached || offlineResponse()));
 };
 
-// 静的アセット: stale-while-revalidate（キャッシュを即返し、裏で最新を取得して更新）
+// 静的アセット: stale-while-revalidate（キャッシュを即返し、裏で最新を取得して更新）。
+// ただし、新しい HTML が別のビルドのファイル（?v= が ちがう）を求めたときは、控えより先に取りにいく。
+// 新しい HTML に古い .js や .css を組み合わせないため
 const handleAsset = (event) => {
   const { request } = event;
   return caches.match(request, { ignoreSearch: true }).then((cached) => {
-    const refresh = fetch(request)
+    const version = new URL(request.url).searchParams.get('v');
+    // ?v= のない参照（JS が読む画像など）は、CDN の古い応答で控えを上書きしないよう ビルドID を付けて取る
+    const refresh = fetch(version === null ? `${cacheKeyFor(request).url}?v=${BUILD_ID}` : request)
       .then((response) => putIfOk(request, response).then(() => response))
       .catch(() => null);
     event.waitUntil(refresh);
-    if (cached) return cached;
-    return refresh.then((response) => response || offlineResponse());
+    const isOtherBuild = version !== null && version !== BUILD_ID;
+    if (cached && !isOtherBuild) return cached;
+    return refresh.then((response) => (response && (response.ok || !cached) ? response : cached || offlineResponse()));
   });
 };
 

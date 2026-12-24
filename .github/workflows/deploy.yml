@@ -1,6 +1,7 @@
 name: Deploy to GitHub Pages
 
-# main への push で sw.js の事前キャッシュ一覧とビルドID を生成し直してから公開する。
+# main への push で、scripts/build-site.js が公開用の _site/ を作って公開する。
+# sw.js の事前キャッシュ一覧とビルドID を生成し直し、HTML の中の .js・.css・画像の URL にビルドID を付ける。
 # リポジトリ内の sw.js が古くても、配信される sw.js は常に最新の内容になる。
 # 利用前に Settings → Pages → Source を「GitHub Actions」に切り替えること。
 
@@ -25,14 +26,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - name: Generate service worker manifest
-        run: npm run sw:update
       - name: Assemble site
-        run: |
-          mkdir _site
-          cp -r index.html manifest.json sw.js robots.txt sitemap.xml og-image.png CNAME \
-            favicon.svg favicon-simple.svg favicon-16x16.png apple-touch-icon.svg \
-            assets games _site/
+        run: npm run site:build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
