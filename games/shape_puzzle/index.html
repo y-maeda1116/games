@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>かたちパズル</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="menu">
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <button id="backButton" class="bar-button">⬅️ もどる</button>
+        <h1>かたちパズル</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main id="menu">
+        <p class="how-to">さんかくや しかくを くるっと まわして、<br>いろんな ものに へんしん させよう！</p>
+        <button id="continueButton" class="kids-button">スタート ▶</button>
+        <div class="choice-row" role="group" aria-label="むずかしさ">
+            <button class="choice" data-level="easy">🐣 せんを みる</button>
+            <button class="choice" data-level="hard">🐰 せんなし</button>
+        </div>
+        <div class="extras">
+            <button id="bookButton">📖 がったい ずかん<span id="bookCount"></span></button>
+            <button id="randomButton">🎲 なぞの いきもの<span id="randomCount"></span></button>
+        </div>
+        <div id="boxes"></div>
+    </main>
+
+    <main id="play">
+        <p id="message" role="status"></p>
+        <svg id="board" role="group" aria-label="えの かたち"></svg>
+        <div id="controls">
+            <div id="tray" role="group" aria-label="ピース"></div>
+            <button id="hintButton" class="bar-button">💡 ヒント</button>
+            <div id="win" hidden>
+                <div id="winRecipes"></div>
+                <button id="nextButton" class="kids-button"></button>
+            </div>
+        </div>
+    </main>
+
+    <main id="book">
+        <h2>📖 がったい ずかん</h2>
+        <p>ピースを 2つ くっつけて、べつの かたちを みつけよう！</p>
+        <div id="recipes"></div>
+        <h2>🎲 なぞの いきもの</h2>
+        <p id="creatureNote"></p>
+        <div id="creatures"></div>
+    </main>
+
+    <svg id="ghost" aria-hidden="true" hidden></svg>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="logic.js"></script>
+    <script src="pictures.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
