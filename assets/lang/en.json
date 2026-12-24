@@ -93,6 +93,10 @@
       "title": "Spot the Difference",
       "description": "What is different?"
     },
+    "wordTrain": {
+      "title": "Word Train",
+      "description": "Link Japanese words and grow the train!"
+    },
     "rhythm": {
       "title": "Play a Song",
       "description": "Tap to play the melody!"
