@@ -30,7 +30,7 @@ A modern collection of interactive browser-based games designed specifically for
 - **🔨 Whack-a-Mole** - Classic arcade game with quick reflexes
 - **🕳️ Hungry Hole** - Move the hole, swallow the town and outgrow the computer players
 - **🐍 Hungry Snake** - Eat fruit, grow long and don't bump into the other snakes
-- **📚 Learning Quiz** - Educational questions to learn while playing
+- **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow
 
 ### 🎲 **Strategy Games**
 - **⚫ Othello** - Classic board game with strategic thinking

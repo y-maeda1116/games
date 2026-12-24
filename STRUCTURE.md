@@ -59,10 +59,13 @@ games/
     │   ├── logic.js             # ルール（DOM に依存しない）
     │   └── script.js            # 描画と画面
     ├── snake/                   # もぐもぐスネーク（構成は hole と同じ）
-    └── learning_quiz/          # 学習クイズゲーム
+    └── learning_quiz/          # まいにち たまごクイズ
         ├── index.html
         ├── style.css
-        └── script.js
+        ├── questions.js         # 問題づくり（DOM に依存しない）
+        ├── logic.js             # 進みぐあい・保存（DOM に依存しない）
+        ├── friends.js           # ともだち・たまご・問題の絵（SVG / HTML の文字列）
+        └── script.js            # 画面
 ```
 
 ## 利点
