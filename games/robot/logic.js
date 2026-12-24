@@ -123,12 +123,14 @@ const RobotLogic = (() => {
 
   /**
    * つぎの1まい。いまの札を できるだけ活かし、at まいめの あとに card を入れるとよい。
+   * 「みぎ」の代わりに「ひだり」3回のような 遠まわりは すすめず、いちばん短い答えに そわせる。
    * card がなければ できあがり。くりかえしの面では うしろに余った札もじゃまになるので、extra で知らせる
    */
   function hint(stage, cards) {
-    for (let at = cards.length; at >= 0; at--) {
-      const answer = solve(stage, cards.slice(0, at), stage.slots);
-      if (answer) return { at, card: answer.at(at) ?? null, extra: answer.length === at && run(stage, cards).result !== 'home' };
+    if (cards.length && run(stage, cards).result === 'home') return { at: cards.length, card: null, extra: false };
+    for (let at = Math.min(cards.length, stage.best); at >= 0; at--) {
+      const answer = solve(stage, cards.slice(0, at), stage.best);
+      if (answer) return { at, card: answer.at(at) ?? null, extra: answer.length === at };
     }
     return null;
   }

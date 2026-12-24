@@ -104,6 +104,12 @@ describe('ヒント', () => {
     return null;
   }
 
+  test('「みぎ」が答えのときに「ひだり」を重ねる遠まわりは すすめない', () => {
+    const stage = make(['...', '^.G', '...'], ['left', 'go', 'right']);
+    expect(Logic.hint(stage, ['left'])).toMatchObject({ at: 0, card: 'right' });
+    expect(Logic.hint(stage, ['right'])).toMatchObject({ at: 1, card: 'go' });
+  });
+
   test.each(ALL)('%s: どんな ならびからでも、ヒントのとおりにすれば着ける', (_, stage) => {
     const random = seededRng(7);
     for (let n = 0; n < 5; n++) {
