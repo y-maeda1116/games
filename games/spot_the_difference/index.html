@@ -1,51 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spot the Difference</title>    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>まちがいさがし</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="alternate icon" href="../../favicon-simple.svg">
     <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
-    
-    <link rel="stylesheet" href="../../assets/css/common.css"><link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="header-container">
-        <button id="homeButton" class="home-button">🏠 Home</button>
-        <h1>Spot the Difference</h1>
-    </div>
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>まちがいさがし</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
 
-    <div id="game-container">
-        <div class="image-wrapper">
-            <div class="image-label">Image A</div>
-            <img src="../../assets/images/spot_the_difference/image_A.svg" id="imageA" alt="Image A">
-            <canvas id="canvasA"></canvas> <!-- Canvas for drawing highlights over image A -->
+    <main>
+        <p id="message" role="status"></p>
+        <div id="pictures">
+            <div id="pictureA" class="picture" role="group" aria-label="1まいめの え"></div>
+            <div id="pictureB" class="picture" role="group" aria-label="2まいめの え"></div>
         </div>
-        <div class="image-wrapper">
-            <div class="image-label">Image B</div>
-            <img src="../../assets/images/spot_the_difference/image_B.svg" id="imageB" alt="Image B">
-            <canvas id="canvasB"></canvas> <!-- Canvas for drawing highlights over image B -->
+        <div class="under">
+            <div id="found" role="img"></div>
+            <button id="hintButton" class="bar-button">💡 ヒント</button>
         </div>
-    </div>
+        <div class="choice-row" role="group" aria-label="むずかしさ">
+            <button class="choice" data-level="easy">🐣 3こ</button>
+            <button class="choice" data-level="medium">🐰 5こ</button>
+            <button class="choice" data-level="hard">🐆 7こ</button>
+        </div>
+    </main>
 
-    <div id="instructions">
-        <p>🔍 <strong>Find the differences between the two images!</strong> 🔍</p>
-        <p>👆 <strong>Click on ANY difference you find in EITHER image</strong> 👆</p>
-        <p>💡 Tip: Look for colors, shapes, or objects that are different between the images!</p>
-    </div>
-
-    <div id="message-area">
-        <p>Find <span id="differences-count">X</span> differences.</p>
-    </div>
-
-    <div class="game-controls">
-        <button id="resetButton" class="game-button">🔄 Reset Game</button>
-        <button id="hintButton" class="game-button">💡 Hint</button>
-        <button id="debugButton" class="game-button">🔧 Debug Mode</button>
-    </div>
-
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="logic.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

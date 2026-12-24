@@ -148,7 +148,7 @@ describe('事前キャッシュ一覧', () => {
     expect(urls).toContain('./assets/lang/en.json');
     expect(urls).toContain('./assets/css/common.css');
     expect(urls).toContain('./assets/images/puzzle_game/puzzle_image_1.svg');
-    expect(urls).toContain('./assets/images/spot_the_difference/image_A.svg');
+    expect(urls).toContain('./assets/js/kids.js');
   });
 
   test('一覧のファイルはすべて実在し、重複しない', () => {
