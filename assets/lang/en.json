@@ -1,6 +1,6 @@
 {
   "common": {
-    "home": "Home",
+    "home": "🏠 Home",
     "play": "Play",
     "reset": "Reset",
     "start": "Start",
@@ -21,14 +21,17 @@
     "language": "Language"
   },
   "homepage": {
-    "title": "Fun Games for Kids!",
-    "subtitle": "Choose your favorite game and have fun!",
-    "footer": "Made with ❤️ for amazing kids! © 2024 Fun Games Collection"
+    "title": "What shall we play?",
+    "subtitle": "Tap the game you like!",
+    "stamps": "Stamps",
+    "install": "📱 Install App",
+    "allStamps": "You tried every game! Amazing!",
+    "footer": "Made with ❤️ for amazing kids!"
   },
   "games": {
     "matching": {
       "title": "Matching Game",
-      "description": "Find matching pairs of cute animals and objects!",
+      "description": "Find the matching pictures!",
       "easy": "Easy",
       "medium": "Medium",
       "hard": "Hard",
@@ -36,7 +39,7 @@
     },
     "puzzle": {
       "title": "Jigsaw Puzzle",
-      "description": "Put the pieces together to complete beautiful pictures!",
+      "description": "Put the pieces together!",
       "piecesArea": "Puzzle Pieces",
       "boardArea": "Place Pieces Here",
       "shuffle": "Shuffle Pieces",
@@ -44,7 +47,7 @@
     },
     "drawing": {
       "title": "Drawing Game",
-      "description": "Create amazing artwork with colors, brushes, and stamps!",
+      "description": "Draw anything you like!",
       "brushSize": "Brush Size",
       "brush": "Brush",
       "eraser": "Eraser",
@@ -56,37 +59,35 @@
     },
     "dressUp": {
       "title": "Dress-Up Game",
-      "description": "Dress up your character with fun clothes and accessories!",
-      "chooseCharacter": "Choose Character",
-      "resetOutfit": "Reset Outfit"
+      "description": "Read the wish and dress up!"
     },
     "whackMole": {
       "title": "Whack-a-Mole",
-      "description": "Quick! Hit the moles as they pop up from their holes!",
+      "description": "Tap the moles as they pop up!",
       "timeLeft": "Time Left",
       "startGame": "Start Game"
     },
     "spotDifference": {
       "title": "Spot the Difference",
-      "description": "Find all the differences between two similar pictures!"
+      "description": "What is different?"
     },
     "rhythm": {
-      "title": "Rhythm Game",
-      "description": "Press the keys to the beat and make beautiful music!"
+      "title": "Play a Song",
+      "description": "Tap to play the melody!"
     },
     "learningQuiz": {
       "title": "Learning Quiz",
-      "description": "Solve puzzles in Japanese, find an egg, and see who hatches tomorrow!"
+      "description": "Quizzes in Japanese. Find an egg, and see who hatches tomorrow!"
     },
     "othello": {
       "title": "Othello Game",
-      "description": "Strategy game with black and white pieces!",
+      "description": "Flip the discs!",
       "playerVsPlayer": "Player vs Player",
       "playerVsAI": "Player vs AI"
     },
     "shogi": {
       "title": "Shogi (将棋)",
-      "description": "Japanese chess game for strategic thinking!"
+      "description": "Japanese chess!"
     },
     "arena": {
       "easy": "Easy",
@@ -100,14 +101,14 @@
     },
     "hole": {
       "title": "Hungry Hole",
-      "description": "Move the hole and swallow the town! The more you eat, the bigger you get!",
+      "description": "Swallow the whole town!",
       "goal": "Swallow the whole town! The more you eat, the bigger you get.",
       "howTo": "Move with the mouse, a finger drag, or the arrow keys. You can only swallow things smaller than you.",
       "result": "You scored {{score}} points!"
     },
     "snake": {
       "title": "Hungry Snake",
-      "description": "Eat fruit and grow into a long snake! Don't bump into the others!",
+      "description": "Eat fruit and grow long!",
       "goal": "Eat fruit and grow long! Watch out for the other snakes.",
       "howTo": "Steer with the mouse, a finger drag, or the arrow keys. Dash with the space key or the ⚡ button (you get a little shorter).",
       "result": "Your longest was {{score}}!"

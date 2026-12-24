@@ -1,14 +1,45 @@
 const { test, expect } = require('@playwright/test');
 
-test.describe('Homepage', () => {
-  test('loads and displays the title', async ({ page }) => {
+test.describe('トップページ', () => {
+  test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, locale: 'ja-JP' });
+
+  test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('h1')).toBeVisible();
   });
 
-  test('displays all 12 game links', async ({ page }) => {
-    await page.goto('/');
-    const gameLinks = page.locator('a[href*="games/"]');
-    await expect(gameLinks).toHaveCount(12);
+  test('12このゲームが、漢字も英語もない文でならぶ', async ({ page }) => {
+    await expect(page.locator('a[href*="games/"]')).toHaveCount(12);
+    await expect(page.locator('.language-switcher')).toBeVisible(); // 翻訳が終わったしるし
+    const text = await page.locator('main').innerText();
+    expect(text).not.toMatch(/[一-龠A-Za-z]/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+
+  test('ゲームのリンクは すべて開ける', async ({ page, request }) => {
+    const links = await page.locator('.game-card').evaluateAll((cards) => cards.map((c) => c.href));
+    for (const link of links) expect((await request.get(link)).status()).toBe(200);
+  });
+
+  test('あそんだゲームに スタンプがつく', async ({ page }) => {
+    await expect(page.locator('#stamp-count')).toHaveText('0 / 12');
+    const card = page.locator('.game-card').nth(1);
+    await card.tap();
+    await page.waitForURL('**/games/**');
+    await page.goBack();
+    await expect(page.locator('#stamp-count')).toHaveText('1 / 12');
+    await expect(card).toHaveClass(/played/);
+    await expect(page.locator('#all-stamps')).toBeHidden();
+  });
+
+  test('ぜんぶ あそぶと ほめてもらえる', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('playedGames',
+      JSON.stringify([...document.querySelectorAll('.game-card')].map((c) => c.getAttribute('href')))));
+    await page.reload();
+    await expect(page.locator('#all-stamps')).toBeVisible();
+  });
+
+  test('英語にも きりかえられる', async ({ page }) => {
+    await page.locator('.lang-btn[data-lang="en"]').tap();
+    await expect(page.locator('h1')).toHaveText('What shall we play?');
   });
 });
