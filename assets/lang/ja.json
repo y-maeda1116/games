@@ -56,6 +56,10 @@
       "sample": "みほん",
       "nextButton": "つぎの え ▶"
     },
+    "japanMap": {
+      "title": "にほんちずパズル",
+      "description": "けんを はめて にほんを つくろう！"
+    },
     "drawing": {
       "title": "おえかき",
       "description": "すきな えを かこう！",

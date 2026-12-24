@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>にほんちずパズル</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>にほんちずパズル</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <!-- ちほうを えらぶ -->
+    <main id="menu">
+        <div class="menu-top">
+            <p id="collected"></p>
+            <button id="bookButton" class="bar-button">📖 ずかん</button>
+            <button id="quizButton" class="bar-button">❓ クイズ</button>
+        </div>
+        <svg id="japan" class="map" role="img" aria-label="いままでに はめた けんの ちず"></svg>
+        <div class="menu-side">
+            <div class="choice-row" role="group" aria-label="むずかしさ">
+                <button class="choice" data-level="easy">🐣 やさしい</button>
+                <button class="choice" data-level="medium">🐰 ふつう</button>
+                <button class="choice" data-level="hard">🐆 せんなし</button>
+            </div>
+            <div id="regions"></div>
+            <p class="note">ちいさな しまは かいて いないよ。おきなわは わくの なかに おおきく かいて あるよ。</p>
+        </div>
+    </main>
+
+    <!-- パズルと クイズ -->
+    <main id="play" hidden>
+        <div id="message" role="status"></div>
+        <svg id="map" class="map" role="group" aria-label="ちず"></svg>
+        <div class="play-side">
+            <div id="tray"></div>
+            <div class="choice-row">
+                <button id="backButton" class="bar-button">◀ もどる</button>
+                <button id="hintButton" class="bar-button">💡 ヒント</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- あつめた ゆうめいな もの -->
+    <main id="book" hidden>
+        <p>パズルで はめると、ゆうめいな ものが ふえるよ！</p>
+        <div id="pages"></div>
+        <button id="closeBook" class="kids-button">◀ もどる</button>
+    </main>
+
+    <svg id="ghost" hidden aria-hidden="true"><path></path></svg>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="shapes.js"></script>
+    <script src="prefectures.js"></script>
+    <script src="art.js"></script>
+    <script src="logic.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
