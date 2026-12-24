@@ -71,6 +71,14 @@ games/
     │   ├── logic.js             # 注文・お金・お店の成長（DOM に依存しない）
     │   ├── art.js               # お金とお店の絵
     │   └── script.js            # 画面
+    ├── japan_map/               # にほんちずパズル
+    │   ├── index.html
+    │   ├── style.css
+    │   ├── shapes.js            # 都道府県の形（Natural Earth から作成）
+    │   ├── prefectures.js       # なまえ・ちほう・ゆうめいな もの
+    │   ├── art.js               # ゆうめいな ものの絵
+    │   ├── logic.js             # はめる判定とクイズ（DOM に依存しない）
+    │   └── script.js            # 画面
     └── learning_quiz/          # まいにち たまごクイズ
         ├── index.html
         ├── style.css
