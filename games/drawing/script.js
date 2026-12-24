@@ -1,30 +1,35 @@
 document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('drawingCanvas');
     const ctx = canvas.getContext('2d');
-    const colorPicker = document.getElementById('colorPicker');
     const brushSizeSlider = document.getElementById('brushSize');
-    const brushSizeValue = document.getElementById('brushSizeValue');
     const brushButton = document.getElementById('brush');
     const eraserButton = document.getElementById('eraser');
     const undoButton = document.getElementById('undo');
     const redoButton = document.getElementById('redo');
     const saveButton = document.getElementById('save');
     const clearButton = document.getElementById('clear');
-    const homeButton = document.getElementById('homeButton');
+    const stampsButton = document.getElementById('stamps');
+    const stampsPanel = document.getElementById('stampsPanel');
+    const topicText = document.getElementById('topic');
+    const letterGuide = document.getElementById('letter');
+    const { sound } = window.Kids.setup();
+    const t = (key, params) => window.i18n.t(`games.drawing.${key}`, params);
     
     // New elements
     const presetColors = document.querySelectorAll('.color-btn');
     const stampButtons = document.querySelectorAll('.stamp-btn');
 
-    // Set canvas dimensions (can be adjusted or made dynamic)
+    // かく所の大きさ。画面では CSS でちぢめる。たて長の画面では、たて長の紙にする
+    // （とちゅうで変えると絵が消えるので、開いたときの向きのまま使う）
     canvas.width = 800;
-    canvas.height = 600;
+    canvas.height = window.innerHeight > window.innerWidth ? 860 : 600;
+    canvas.parentElement.style.setProperty('--ratio', canvas.width / canvas.height);
 
     let isDrawing = false;
     let lastX = 0;
     let lastY = 0;
     let currentColor = '#000000'; // Default to black
-    let currentLineWidth = 5; // Default line width
+    let currentLineWidth = 16; // Default line width
     let isErasing = false;
     let selectedStamp = '';
 
@@ -53,8 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
         
         return {
-            x: clientX - rect.left,
-            y: clientY - rect.top
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
         };
     }
     
@@ -71,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             isDrawing = true;
             [lastX, lastY] = [pos.x, pos.y];
+            draw(pos.x + 0.1, pos.y); // ちょんと さわるだけでも 点がかける（長さ0の線は描かれない）
         }
     }
     
@@ -142,6 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function restoreCanvasState(dataURL) {
         const img = new Image();
         img.onload = () => {
+            // けしゴムの後だと、戻す絵まで消してしまうので、ふつうの描き方にもどす
+            ctx.globalCompositeOperation = 'source-over';
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0);
         };
@@ -155,10 +163,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Drawing Functions ---
     function placeStamp(x, y) {
-        ctx.font = '40px Arial';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#000';
+        ctx.font = '110px Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(selectedStamp, x, y);
+        sound(520, 780, 0.1);
         
         // Clear redo stack and update buttons
         redoStack = [];
@@ -179,9 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (matchingBtn) {
             matchingBtn.classList.add('selected');
         }
-        
-        // Update color picker
-        colorPicker.value = color;
     }
 
     function setTool(tool) {
@@ -190,6 +198,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Reset all tool buttons
         brushButton.classList.remove('active');
         eraserButton.classList.remove('active');
+        stampsButton.classList.remove('active');
+        stampsPanel.hidden = true;
+        document.querySelector('.preset-colors').hidden = false;
         
         // Clear stamp selection when switching to brush/eraser
         if (tool !== 'stamp') {
@@ -211,7 +222,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setBrushSize(size) {
         currentLineWidth = size;
-        brushSizeValue.textContent = size;
     }
 
     function saveDrawing() {
@@ -227,7 +237,15 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const link = document.createElement('a');
         link.download = filename;
-        link.href = canvas.toDataURL();
+        // 白い紙に かいた絵として保存する（とうめいのままだと、黒い画面で見えなくなる）
+        const paper = document.createElement('canvas');
+        paper.width = canvas.width;
+        paper.height = canvas.height;
+        const paperCtx = paper.getContext('2d');
+        paperCtx.fillStyle = 'white';
+        paperCtx.fillRect(0, 0, paper.width, paper.height);
+        paperCtx.drawImage(canvas, 0, 0);
+        link.href = paper.toDataURL();
         link.click();
     }
 
@@ -240,10 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Event Listeners for Toolbar ---
-    colorPicker.addEventListener('change', (e) => {
-        selectColor(e.target.value);
-    });
-
     // Preset color buttons
     presetColors.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -264,6 +278,15 @@ document.addEventListener('DOMContentLoaded', () => {
         setTool('eraser');
     });
 
+    // スタンプを えらぶ間は、色のかわりに スタンプを ならべる
+    stampsButton.addEventListener('click', () => {
+        setTool('stamp');
+        stampsButton.classList.add('active');
+        stampsPanel.hidden = false;
+        document.querySelector('.preset-colors').hidden = true;
+        stampButtons[0].click();
+    });
+
     // Stamp selection
     stampButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -272,12 +295,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Select current stamp
             btn.classList.add('selected');
             selectedStamp = btn.dataset.stamp;
-            
-            // Clear tool selection when stamp is selected
-            brushButton.classList.remove('active');
-            eraserButton.classList.remove('active');
-            isErasing = false;
-            ctx.globalCompositeOperation = 'source-over';
         });
     });
 
@@ -298,9 +315,34 @@ document.addEventListener('DOMContentLoaded', () => {
         clearCanvas();
     });
 
-    homeButton.addEventListener('click', () => {
-        window.location.href = '../../index.html';
+    // --- おだいと、もじの なぞりがき ---
+    const TOPICS = ['🐱 ねこ', '🚗 くるま', '🌻 ひまわり', '🍰 ケーキ', '🏠 いえ', '🐟 さかな', '🚀 ロケット', '👪 かぞく',
+        '🍎 りんご', '⛄ ゆきだるま', '🐘 ぞう', '🌈 にじ', '👻 おばけ', '🦖 きょうりゅう', '🍙 おにぎり', '🎂 すきな たべもの'];
+    const LETTERS = [...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'];
+    let topicIndex = Math.floor(Math.random() * TOPICS.length);
+    let letterIndex = -1;
+    let showTopic = () => { topicText.textContent = t('free'); };
+
+    function say(show) {
+        showTopic = show;
+        showTopic();
+        sound(520, 660, 0.1);
+    }
+
+    document.getElementById('topicButton').addEventListener('click', () => {
+        topicIndex = (topicIndex + 1) % TOPICS.length;
+        letterGuide.textContent = '';
+        say(() => { topicText.textContent = t('topic', { thing: TOPICS[topicIndex] }); });
     });
+
+    // おすたびに あ→い→う と すすむ。前の字の上に重ならないように、紙を新しくする（もどす で戻せる）
+    document.getElementById('letterButton').addEventListener('click', () => {
+        letterIndex = (letterIndex + 1) % LETTERS.length;
+        letterGuide.textContent = LETTERS[letterIndex];
+        clearCanvas();
+        say(() => { topicText.textContent = t('letter', { letter: LETTERS[letterIndex] }); });
+    });
+    window.addEventListener('languageChanged', () => showTopic());
 
     // --- Initial setup ---
     // Set default color and selection
@@ -315,7 +357,5 @@ document.addEventListener('DOMContentLoaded', () => {
     saveCanvasState();
 
     // 多言語対応を初期化
-    if (window.i18n) {
-        window.i18n.init();
-    }
+    window.i18n.init().then(() => showTopic());
 });

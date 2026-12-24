@@ -59,14 +59,17 @@
     "drawing": {
       "title": "おえかき",
       "description": "すきな えを かこう！",
-      "brushSize": "ふとさ",
       "brush": "🖌️ ふで",
-      "eraser": "🧽 けしゴム",
+      "eraser": "🧽 けす",
       "stamps": "⭐ スタンプ",
-      "chooseStamp": "スタンプを えらんでね",
       "undo": "↶ もどす",
-      "redo": "↷ やりなおす",
-      "clear": "🗑️ ぜんぶ けす"
+      "redo": "↷ すすむ",
+      "clear": "🗑️ ぜんぶ",
+      "topicButton": "🎲 おだい",
+      "letterButton": "✍️ もじ",
+      "free": "すきな えを かこう！",
+      "topic": "{{thing}}を かいてみよう！",
+      "letter": "「{{letter}}」を なぞってみよう！"
     },
     "dressUp": {
       "title": "きせかえ",

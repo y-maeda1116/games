@@ -1,215 +1,123 @@
-/* お絵描きゲーム専用スタイル */
+/* おえかき */
 
-.header-container {
-    margin-top: 0;
+main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
 }
 
-h1 {
-    color: var(--gray-900);
+.guide {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: min(100%, 700px);
+}
+
+.guide .bar-button { flex: none; padding: 0 10px; }
+
+#topic {
+    flex: 1;
     margin: 0;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
 }
 
-#toolbar {
-    margin-bottom: var(--space-6);
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    padding: var(--space-6);
-    background: white;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-lg);
-    flex-wrap: wrap;
-    justify-content: center;
-}
-
-.color-section, .tools-section, .actions-section {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-}
-
-#toolbar button {
-    padding: var(--space-3) var(--space-5);
-    border: 1px solid var(--gray-300);
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-    background: white;
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    color: var(--gray-700);
-}
-
-#toolbar button:hover {
-    background: var(--gray-50);
-    border-color: var(--gray-400);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-}
-
-#toolbar button:disabled {
-    background: var(--gray-100);
-    color: var(--gray-400);
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-#toolbar button.active {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-    box-shadow: var(--shadow-md);
-}
-
-/* プリセットカラー */
-.preset-colors {
-    display: flex;
-    gap: var(--space-2);
-    margin-right: var(--space-3);
-}
-
-.color-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 2px solid var(--gray-300);
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: var(--shadow-sm);
-}
-
-.color-btn:hover {
-    transform: scale(1.1);
-    box-shadow: var(--shadow-md);
-}
-
-.color-btn.selected {
-    border-width: 3px;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgb(99 102 241 / 0.2);
-}
-
-/* キャンバスコンテナ */
+/* かく所。どうぐと いっしょに1画面に入る大きさにする。--ratio は script.js が入れる */
 .canvas-container {
-    display: flex;
-    gap: var(--space-6);
-    align-items: flex-start;
-}
-
-/* スタンプパネル */
-.stamps-panel {
+    position: relative;
+    width: min(calc(100vw - 20px), calc((100dvh - 290px) * var(--ratio, 1.33)), 800px);
+    min-width: 260px;
+    aspect-ratio: var(--ratio, 1.33);
     background: white;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--radius-2xl);
-    padding: var(--space-6);
-    box-shadow: var(--shadow-lg);
-    text-align: center;
-    width: 280px;
-    flex-shrink: 0;
-}
-
-.stamps-panel h3 {
-    margin: 0 0 var(--space-4) 0;
-    color: var(--gray-900);
-    font-size: 1.125rem;
-    font-weight: 600;
-}
-
-.stamps-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-3);
-    margin: 0 auto;
-}
-
-.stamp-btn {
-    width: 5rem;
-    height: 5rem;
-    border: 2px solid var(--gray-300);
-    border-radius: var(--radius-lg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    cursor: pointer;
-    background: var(--gray-50);
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.stamp-btn:hover {
-    background: var(--gray-100);
-    border-color: var(--gray-400);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.stamp-btn.selected {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: white;
-    box-shadow: var(--shadow-md);
-}
-
-#colorPicker {
-    border: 2px solid var(--gray-300);
-    border-radius: var(--radius-md);
-    padding: var(--space-1);
-    cursor: pointer;
-    width: 3.5rem;
-    height: 2.5rem;
-    transition: all 0.2s;
-}
-
-#colorPicker:hover {
-    border-color: var(--gray-400);
-    box-shadow: var(--shadow-sm);
-}
-
-.brush-size-container {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    background: var(--gray-50);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--gray-200);
-}
-
-.brush-size-container label {
-    font-weight: 500;
-    font-size: 0.875rem;
-    color: var(--gray-700);
-}
-
-#brushSize {
-    width: 5rem;
-    accent-color: var(--primary);
-}
-
-#brushSizeValue {
-    font-weight: 600;
-    min-width: 1.25rem;
-    text-align: center;
-    color: var(--gray-900);
-    font-size: 0.875rem;
+    border: 4px solid #ffd66b;
+    border-radius: 18px;
+    overflow: hidden;
+    container-type: size;
 }
 
 #drawingCanvas {
-    border: 2px solid var(--gray-300, #d1d5db);
-    border-radius: var(--radius-lg, 0.75rem);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     cursor: crosshair;
-    background: white;
-    box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1));
-    transition: border-color 0.2s;
-    /* iOS対応 */
     touch-action: none;
     -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
 }
 
-#drawingCanvas:hover {
-    border-color: var(--gray-400, #9ca3af);
+#letter {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: 'YuKyokasho', 'YuKyokasho Yoko', 'UD Digi Kyokasho NK-R', 'Klee', 'Hiragino Maru Gothic ProN', sans-serif;
+    font-size: 82cqmin;
+    line-height: 1;
+    color: #dcd6ea;
+}
+
+#toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: min(100%, 560px); }
+
+.preset-colors {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    justify-items: center;
+}
+
+.stamps-panel { display: flex; gap: 4px; overflow-x: auto; }
+.preset-colors[hidden], .stamps-panel[hidden] { display: none; }
+
+.color-btn {
+    width: min(42px, 100%);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(59, 48, 84, 0.45);
+    cursor: pointer;
+}
+
+.color-btn.selected { outline: 4px solid #6d4bd1; }
+
+.stamp-btn {
+    flex: 0 0 48px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.6rem;
+    background: white;
+    border: 3px solid #ded3f5;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.stamp-btn.selected { background: #ece4ff; border-color: #6d4bd1; }
+
+.tools-section, .actions-section { display: flex; gap: 6px; }
+
+.tool {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 4px 2px;
+    font: inherit;
+    font-size: clamp(0.8rem, 3.7vw, 1rem);
+    font-weight: 800;
+    white-space: nowrap;
+    color: inherit;
+    background: white;
+    border: 3px solid #ded3f5;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.tool.active { background: #ece4ff; border-color: #6d4bd1; }
+.tool:disabled { opacity: 0.45; }
+
+#brushSize { flex: 1 1 60px; min-width: 60px; height: 44px; accent-color: #6d4bd1; }
+
+@media (orientation: landscape) {
+    main { padding-bottom: 8px; }
 }
