@@ -2,25 +2,37 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>オセロゲーム</title>    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>オセロ</title>
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="alternate icon" href="../../favicon-simple.svg">
     <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
-    
-    <link rel="stylesheet" href="../../assets/css/common.css"><link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="header-container">
-        <button id="homeButton" class="home-button">🏠 Home</button>
-        <h1>オセロゲーム</h1>
-    </div>
-    <div id="board"></div>
-    <button id="player-vs-player">二人対戦</button>
-    <button id="player-vs-ai">一人用</button>
-    <div id="game-info"></div>
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>オセロ</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main>
+        <div class="choice-row">
+            <button id="player-vs-ai" class="choice" aria-pressed="false">🤖 ひとりで</button>
+            <button id="player-vs-player" class="choice" aria-pressed="false">👫 ふたりで</button>
+        </div>
+        <p id="game-info" role="status"></p>
+        <div id="board"></div>
+        <p id="message" role="status">⚫と ⚪で はさむと、ひっくりかえるよ！</p>
+    </main>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
     <script src="logic.js"></script>
-    <script src="script.js" defer></script>
+    <script src="script.js"></script>
 </body>
 </html>

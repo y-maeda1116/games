@@ -1,9 +1,9 @@
-console.log("Othello game script loaded.");
-
 document.addEventListener('DOMContentLoaded', () => {
     const boardElement = document.getElementById('board');
     const gameInfoElement = document.getElementById('game-info');
-    const homeButton = document.getElementById('homeButton');
+    const messageElement = document.getElementById('message');
+    // 単体テストでは logic.js と script.js だけを読み込むので、なくても動くようにする
+    const kids = window.Kids ? window.Kids.setup() : null;
     const pvpButton = document.getElementById('player-vs-player');
     const pvaButton = document.getElementById('player-vs-ai');
 
@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let c = 0; c < BOARD_SIZE; c++) {
                 const cell = boardElement.children[r * BOARD_SIZE + c];
                 cell.innerHTML = ''; // Clear previous disc
+                cell.classList.toggle('can-put', isHumanTurn() && _getValidMoves(board, r, c, currentPlayer).length > 0);
                 if (board[r][c] !== EMPTY) {
                     const disc = document.createElement('div');
                     disc.classList.add('disc');
@@ -76,21 +77,19 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function updateGameInfo() {
         const scores = calculateScores(board);
-        let playerText;
-        if (currentPlayer === PLAYER_BLACK) {
-            playerText = 'Black';
-        } else if (currentPlayer === PLAYER_WHITE) {
-            playerText = 'White';
-        } else {
-            playerText = 'N/A'; // Should not happen during active game
-        }
-        gameInfoElement.textContent = `Mode: ${gameMode ? gameMode.toUpperCase() : 'N/A'} | Current Player: ${playerText} | Black: ${scores.black} - White: ${scores.white}`;
+        let turn = currentPlayer === PLAYER_BLACK ? '⚫ くろの ばん' : '⚪ しろの ばん';
+        if (gameMode === 'pva') turn = currentPlayer === PLAYER_BLACK ? '⚫ きみの ばん' : '⚪ コンピューターの ばん';
+        gameInfoElement.textContent = `${turn}（⚫${scores.black} ⚪${scores.white}）`;
+        renderBoard(); // 置ける所の しるしを、いまの番に合わせる
     }
 
-    /**
-     * Calculates the current scores for black and white.
-     * Delegates to OthelloLogic.calculateScores.
-     */
+    function say(text) {
+        messageElement.textContent = text;
+    }
+
+    function isHumanTurn() {
+        return !(gameMode === 'pva' && currentPlayer === PLAYER_WHITE);
+    }
 
     /**
      * Starts a new game with the selected mode.
@@ -103,42 +102,30 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeBoard(); // Initializes board data and HTML structure
         renderBoard();     // Renders the initial state
         updateGameInfo();  // Updates player info
-        if (gameMode === 'pvp') {
-            alert("Player vs Player mode selected. Black's turn.");
-        } else if (gameMode === 'pva') {
-            alert("Player vs AI mode selected. You are Black. Black's turn.");
-        }
+        pvpButton.setAttribute('aria-pressed', String(mode === 'pvp'));
+        pvaButton.setAttribute('aria-pressed', String(mode === 'pva'));
+        say('⚫と ⚪で はさむと、ひっくりかえるよ！ ひかっている ところに おけるよ。');
     }
 
-    // --- Event Handlers and Game Logic (to be expanded) ---
+    // --- Event Handlers and Game Logic ---
 
     function handleCellClick(row, col) {
         if (!gameMode) {
-            alert("Please select a game mode first!");
             return;
         }
-        console.log(`Cell clicked: (${row}, ${col}), Player: ${currentPlayer}`);
 
         // AI（白）の番は、人のクリックを受け付けない（AI が考えている 0.5 秒の間に、人が白を打てていた）
         if (gameMode === 'pva' && currentPlayer === PLAYER_WHITE) {
             return;
         }
 
-        // Placeholder for actual move validation and execution
         if (board[row][col] === EMPTY) {
-            // This is a simplified move for now, real logic will be complex
-            // _placeDiscInternal(row, col, currentPlayer);
-            // currentPlayer = (currentPlayer === PLAYER_BLACK) ? PLAYER_WHITE : PLAYER_BLACK;
-            // renderBoard();
-            // updateGameInfo();
-            // alert(`Placed a ${currentPlayer === PLAYER_BLACK ? 'White' : 'Black'} disc. Next player: ${currentPlayer === PLAYER_BLACK ? 'Black' : 'White'}`);
-
-            // For now, use the existing more complete (but still partial) logic
             const validMoves = _getValidMoves(board, row, col, currentPlayer);
             if (validMoves.length > 0) {
                 _placeDiscInternal(row, col, currentPlayer);
                 _flipDiscs(board, validMoves, currentPlayer);
-                renderBoard(); // Render after placing and flipping
+                if (kids) kids.sound(440, 660, 0.1);
+                say('');
 
                 // Switch player
                 currentPlayer = (currentPlayer === PLAYER_BLACK) ? PLAYER_WHITE : PLAYER_BLACK;
@@ -153,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (gameMode === 'pva' && currentPlayer === PLAYER_WHITE) {
                     setTimeout(aiMove, 500); // AI makes a move after a short delay
                 } else if (!hasAnyValidMoves(board, currentPlayer)) {
-                    alert(`Player ${currentPlayer === PLAYER_BLACK ? 'Black' : 'White'} has no valid moves. Turn passes.`);
+                    say(`${currentPlayer === PLAYER_BLACK ? '⚫' : '⚪'}は おける ところが ないから、おやすみ！`);
                     currentPlayer = (currentPlayer === PLAYER_BLACK) ? PLAYER_WHITE : PLAYER_BLACK; // Pass turn
                     updateGameInfo();
                      if (gameMode === 'pva' && currentPlayer === PLAYER_WHITE) { // If AI's turn again after pass
@@ -168,29 +155,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
             } else {
-                alert("Invalid move!");
+                say('そこは はさめないよ。ひかっている ところに おいてね！');
             }
 
         } else {
-            alert("Cell is already occupied!");
+            say('もう いしが あるよ。ひかっている ところに おいてね！');
         }
     }
 
     function endGame() {
         const scores = calculateScores(board);
-        let message = "Game Over!\n";
-        if (scores.black > scores.white) {
-            message += "Black wins!";
-        } else if (scores.white > scores.black) {
-            message += "White wins!";
-        } else {
-            message += "It's a draw!";
-        }
-        message += `\nFinal Score: Black ${scores.black} - White ${scores.white}`;
-        gameInfoElement.textContent = message; // Update game info with final result
-        alert(message);
+        let result = 'ひきわけ！';
+        if (scores.black > scores.white) result = '⚫の かち！';
+        if (scores.white > scores.black) result = '⚪の かち！';
+        gameInfoElement.textContent = `おしまい！ ${result}（⚫${scores.black} ⚪${scores.white}）`;
+        say('もういちど あそぶ ときは、うえの ボタンを おしてね！');
+        if (kids) celebrate(scores, result);
         // Optionally disable board clicks here
         boardElement.style.pointerEvents = 'none';
+    }
+
+    function celebrate(scores, result) {
+        const alone = gameMode === 'pva';
+        const won = scores.black > scores.white;
+        const count = `⚫${scores.black}こ ⚪${scores.white}こ`;
+        kids.tune(523, 659, 784);
+        window.Kids.celebrate({
+            emoji: alone && !won ? '💪' : '🏆',
+            title: alone && won ? 'きみの かち！' : result,
+            text: alone && !won ? `${count}\nさいごまで よく がんばったね！` : count,
+            button: 'もういちど ▶',
+            onNext: () => startGame(gameMode),
+        });
     }
 
     function aiMove() {
@@ -215,8 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bestMove && bestMove.flips.length > 0) {
             _placeDiscInternal(bestMove.r, bestMove.c, PLAYER_WHITE);
             _flipDiscs(board, bestMove.flips, PLAYER_WHITE);
-                                       // which should be PLAYER_WHITE here.
-            renderBoard();
+            if (kids) kids.sound(330, 440, 0.1);
 
             currentPlayer = PLAYER_BLACK; // Switch to human player
             updateGameInfo();
@@ -224,20 +219,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (checkGameOver(board)) {
                 endGame();
             } else if (!hasAnyValidMoves(board, PLAYER_BLACK)) {
-                alert("Black has no valid moves. White (AI) plays again.");
+                say('おける ところが ないから、⚫は おやすみ！');
                 currentPlayer = PLAYER_WHITE; // AI's turn again
                 updateGameInfo(); // Reflect AI is playing again
                 setTimeout(aiMove, 500);
             }
         } else {
             // AI has no valid moves, pass turn to human
-            alert("White (AI) has no valid moves. Black's turn.");
+            say('⚪は おける ところが ないから、おやすみ！ もういちど ⚫の ばん！');
             currentPlayer = PLAYER_BLACK;
             updateGameInfo();
             if (checkGameOver(board)) { // Check if game ends after AI passes
                 endGame();
             } else if (!hasAnyValidMoves(board, PLAYER_BLACK)) {
-                alert("Black also has no valid moves. Game Over.");
                 endGame();
             }
         }
@@ -247,12 +241,5 @@ document.addEventListener('DOMContentLoaded', () => {
     pvpButton.addEventListener('click', () => startGame('pvp'));
     pvaButton.addEventListener('click', () => startGame('pva'));
 
-    // Initial message before game starts
-    // Home button event listener
-    homeButton.addEventListener('click', () => {
-        window.location.href = '../../index.html';
-    });
-
-    gameInfoElement.textContent = "Select a game mode to start.";
-    // No board is rendered initially until a mode is selected.
+    gameInfoElement.textContent = 'ひとりか ふたりか えらんでね！';
 });

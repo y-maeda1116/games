@@ -33,8 +33,8 @@ A modern collection of interactive browser-based games designed specifically for
 - **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow
 
 ### 🎲 **Strategy Games**
-- **⚫ Othello** - Classic board game with strategic thinking
-- **♟️ Shogi (将棋)** - Japanese chess for advanced players
+- **⚫ Othello (オセロ)** - The squares where you can play light up
+- **♟️ Shogi (しょうぎ)** - Tap a piece to see its reading and how it moves
 
 ## 🚀 Quick Start
 
