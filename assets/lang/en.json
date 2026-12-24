@@ -71,6 +71,10 @@
       "topic": "Try drawing this: {{thing}}",
       "letter": "Trace this: {{letter}}"
     },
+    "shop": {
+      "title": "My Little Shop",
+      "description": "Count the coins and grow your shop!"
+    },
     "dressUp": {
       "title": "Dress-Up Game",
       "description": "Read the wish and dress up!"
