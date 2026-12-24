@@ -1,23 +1,13 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
-const GAMES = [
-  'drawing',
-  'puzzle',
-  'matching',
-  'dress_up',
-  'othello',
-  'shogi',
-  'spot_the_difference',
-  'rhythm',
-  'whack_a_mole',
-  'learning_quiz',
-  'hole',
-  'snake',
-];
+// games/ のフォルダ すべて。ゲームを足しても、このテストは書きかえなくてよい
+const GAMES = fs.readdirSync(path.resolve(__dirname, '../../games'));
 
 test.describe('Offline (Service Worker)', () => {
   // Service Worker は Playwright のコンテキスト単位で独立させる
-  test('全 12 ゲームが機内モード（オフライン）で起動できる', async ({ page, context }) => {
+  test('すべてのゲームが機内モード（オフライン）で起動できる', async ({ page, context }) => {
     await page.goto('/');
 
     // Service Worker の事前キャッシュ完了（install 完了）と制御開始を待つ
