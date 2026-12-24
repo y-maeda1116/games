@@ -59,6 +59,7 @@ games/
     │   └── script.js            # 描画と画面
     ├── snake/                   # もぐもぐスネーク（構成は hole と同じ）
     ├── robot/                   # めいれいロボット（stages.js が面、logic.js がルールと解き方、art.js が絵）
+    ├── story/                   # おはなしづくり（words.js がことば、logic.js が文のきまり、scenes.js が動き、art.js が絵）
     ├── word_train/              # ことばつなぎ（しりとり）
     │   ├── index.html
     │   ├── style.css
