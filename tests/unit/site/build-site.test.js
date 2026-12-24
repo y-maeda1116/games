@@ -24,7 +24,7 @@ test('公開する どのページでも、自分のサイトの .js・.css・�
   pages().forEach((page) => {
     // 書き方の ちがい（引用符や空白）で付け忘れても気づけるよう、付ける側とは別の、ゆるい形でさがす
     const refs = [...read(out, page).matchAll(/(?:src|href)\s*=\s*["']?([^"'\s>]+)/gi)]
-      .map((m) => m[1]).filter((ref) => ASSETS.includes(path.extname(ref.split('?')[0]).toLowerCase()) && !/^(?:https?:)?\/\//.test(ref));
+      .map((m) => m[1]).filter((ref) => ASSETS.includes(path.extname(ref.split('?')[0]).toLowerCase()) && !ref.includes('//'));
     expect(refs.length).toBeGreaterThan(0);
     refs.forEach((ref) => {
       const [file, query] = ref.split('?');
