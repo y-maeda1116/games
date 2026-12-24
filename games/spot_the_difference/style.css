@@ -1,125 +1,108 @@
-body {
-    font-family: Arial, sans-serif;
+/* まちがいさがし */
+
+main {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8px;
+    padding: 0 12px 16px;
+}
+
+#message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8em;
     margin: 0;
-    background-color: #f4f4f4;
-    padding: 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
 }
 
-h1 {
-    color: #333;
-    margin-bottom: 20px;
-}
-
-#game-container {
+/* たて長の画面では上下、よこ長の画面では左右にならべる。2まいとも いちどに見える大きさにする */
+#pictures {
+    --w: min(calc(100vw - 24px), calc((100dvh - 260px) / 2 * 4 / 3), 620px);
     display: flex;
-    justify-content: center;
-    align-items: flex-start; /* Align items to the top */
-    gap: 20px; /* Space between the two image wrappers */
-    margin-bottom: 20px;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.image-wrapper {
-    position: relative; /* For positioning the canvas overlay */
-    border: 3px solid #007bff;
-    border-radius: 10px;
+@media (orientation: landscape) {
+    #pictures {
+        --w: min(calc((100vw - 32px) / 2), calc((100dvh - 230px) * 4 / 3));
+        flex-direction: row;
+    }
+}
+
+.picture {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: max(var(--w), 220px);
+    aspect-ratio: 4 / 3;
+    border: 4px solid white;
+    border-radius: 20px;
+    box-shadow: 0 3px 10px rgba(59, 48, 84, 0.25);
+    background: linear-gradient(var(--sky) 0 36%, var(--land) 36%);
     overflow: hidden;
-    background-color: #fff;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
-.image-label {
-    background-color: #007bff;
-    color: white;
-    text-align: center;
-    padding: 8px;
-    font-weight: bold;
-    font-size: 1.1em;
-}
-
-.image-wrapper img {
-    display: block; /* Remove extra space below image */
-    max-width: 100%; /* Ensure images are responsive if they are larger than container */
-    height: auto;
-}
-
-.image-wrapper canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%; /* Make canvas same size as image via JS later */
-    height: 100%;/* Make canvas same size as image via JS later */
-    pointer-events: auto; /* Clicks should go to canvas to detect differences */
-    /* border: 1px dashed red; */ /* For debugging canvas position */
-}
-
-
-#instructions {
-    margin: 20px 0;
-    padding: 15px;
-    background-color: #e3f2fd;
-    border-radius: 10px;
-    border-left: 4px solid #2196f3;
-    text-align: center;
-    max-width: 600px;
-}
-
-#instructions p {
-    margin: 5px 0;
-    color: #1976d2;
-    font-weight: 600;
-}
-
-#message-area {
-    margin-top: 20px;
-    font-size: 1.2em;
-    color: #555;
-    text-align: center;
-}
-
-#message-area p {
-    margin: 5px 0;
-}
-
-/* Styles for highlighting differences (will be drawn by JS on canvas) */
-/* Example: .difference-highlight (if using CSS classes on dynamically added elements) */
-/* For canvas drawing, these are conceptual: */
-/* - strokeStyle = 'red' */
-/* - lineWidth = 2 */
-/* - noFill() for circles */
-
-.found-difference-circle { /* This class is conceptual for JS, not directly applied to canvas elements */
-    border: 3px solid red;
-    border-radius: 50%;
-    position: absolute; /* If we were to use HTML elements for highlights */
-    pointer-events: none; /* So it doesn't interfere with image clicks */
-}
-
-.game-controls {
-    display: flex;
-    gap: 15px;
-    margin-top: 20px;
-    justify-content: center;
-}
-
-.game-button {
-    padding: 12px 20px;
-    border: 2px solid #333;
-    border-radius: 8px;
+.cell {
+    position: relative;
+    padding: 0;
+    font: inherit;
+    font-size: calc(max(var(--w), 220px) * 0.145);
+    line-height: 1;
+    background: none;
+    border: none;
     cursor: pointer;
-    background-color: #fff;
-    font-size: 16px;
-    font-weight: bold;
-    transition: all 0.2s;
+    touch-action: manipulation;
 }
 
-.game-button:hover {
-    background-color: #f0f0f0;
-    transform: scale(1.05);
+.cell:focus-visible { outline: 4px solid #f59e0b; outline-offset: -4px; }
+
+.thing {
+    display: inline-block;
+    transform: translate(calc(var(--x) * 12%), calc(var(--y) * 12%)) scale(var(--size, 1)) scaleX(var(--turn, 1));
 }
 
-.game-button:active {
-    transform: scale(0.95);
+.thing.small { --size: 0.55; }
+.thing.turn { --turn: -1; }
+
+/* みつけた まちがいの まる */
+.cell.found::after {
+    content: '';
+    position: absolute;
+    inset: 3%;
+    border: 5px solid #ff4d6d;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px white, inset 0 0 0 2px white;
+    animation: pop 0.35s ease-out;
 }
+
+.cell.same .thing { animation: nod 0.3s; }
+.cell.hint { animation: glow 0.7s ease-in-out 3; border-radius: 50%; }
+
+@keyframes pop {
+    0% { transform: scale(0.2); }
+    70% { transform: scale(1.15); }
+}
+
+@keyframes nod {
+    50% { rotate: 12deg; }
+}
+
+@keyframes glow {
+    50% { background: rgba(255, 235, 90, 0.9); box-shadow: 0 0 16px 8px rgba(255, 235, 90, 0.9); }
+}
+
+.under {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+#found { font-size: 1.5rem; letter-spacing: 2px; }

@@ -19,7 +19,7 @@ A modern collection of interactive browser-based games designed specifically for
 ### 🧩 **Puzzle & Memory Games**
 - **🧩 Matching Game** - Find pairs of matching cards to test your memory
 - **🧩 Jigsaw Puzzle** - Drag and drop pieces to complete beautiful pictures
-- **🔍 Spot the Difference** - Find all differences between two similar images
+- **🔍 Spot the Difference (まちがいさがし)** - Find what changed between two pictures. The pictures are different every time
 
 ### 🎨 **Creative Games**
 - **🎨 Drawing Game** - Digital canvas with brushes, colors, and fun stamps
