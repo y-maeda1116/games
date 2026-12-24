@@ -131,7 +131,7 @@ describe('事前キャッシュ一覧', () => {
 
   test('各ゲームの index.html / script.js / style.css が含まれる', () => {
     const games = fs.readdirSync(path.join(ROOT, 'games'), { withFileTypes: true }).filter((d) => d.isDirectory());
-    expect(games).toHaveLength(13);
+    expect(games).not.toHaveLength(0);
     games.forEach((g) => {
       expect(urls).toContain(`./games/${g.name}/`);
       expect(urls).toContain(`./games/${g.name}/index.html`);

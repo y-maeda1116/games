@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ことばつなぎ</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>ことばつなぎ</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main>
+        <p id="ask" role="status"></p>
+        <div id="scene">
+            <div id="scenery" aria-hidden="true"></div>
+            <p id="left"></p>
+            <div id="rails" tabindex="0" role="group" aria-label="でんしゃ">
+                <div id="train"></div>
+            </div>
+        </div>
+        <div id="cards" role="group" aria-label="えを えらぶ"></div>
+        <div class="choice-row">
+            <button class="choice" data-level="easy">やさしい</button>
+            <button class="choice" data-level="hard">むずかしい</button>
+            <button id="bookButton" class="choice">📖 <span id="book-count"></span></button>
+        </div>
+    </main>
+
+    <dialog id="book" aria-labelledby="book-title">
+        <h2 id="book-title">ことばずかん</h2>
+        <p id="record"></p>
+        <div id="book-words"></div>
+        <button id="closeBook" class="kids-button">とじる</button>
+    </dialog>
+
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <script src="words.js"></script>
+    <script src="logic.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
