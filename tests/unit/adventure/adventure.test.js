@@ -29,12 +29,12 @@ describe('きょうの3つの えらび方', () => {
     }
   });
 
-  test('2日続けて同じゲームは出ず、なかまの数の2倍の日があれば どのゲームも出る', () => {
+  test('2日続けて同じゲームは出ず、いちばん大きい なかまの数の2ばいの日数で どのゲームも出る', () => {
+    const span = Math.max(...GROUPS.map((group) => group.length)) * 2;
     const picks = DAYS.map(Adventure.pickGames);
     picks.slice(1).forEach((games, i) => games.forEach((game) => expect(picks.at(i)).not.toContain(game)));
-    const enough = 2 * Math.max(...GROUPS.map((group) => group.length));
-    for (let i = 0; i + enough <= picks.length; i++) {
-      expect(new Set(picks.slice(i, i + enough).flat()).size).toBe(GROUPS.flat().length);
+    for (let i = 0; i + span <= picks.length; i++) {
+      expect(new Set(picks.slice(i, i + span).flat()).size).toBe(GROUPS.flat().length);
     }
   });
 });
