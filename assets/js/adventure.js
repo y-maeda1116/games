@@ -5,6 +5,7 @@
  * 3つ遊ぶと たからばこが1つ もらえる。あけるまで何日でも待ち、休んでも へるものはない。
  * まいにち たまごクイズは、それだけで毎日のお楽しみがあるので入れない。
  * 新しいゲームを足したら GROUPS のどれかに入れる（入れ忘れると adventure.test.js が落ちる）。
+ * 保存は players.js を通し、子供ごとに分かれる。
  * 日付は 'YYYY-MM-DD' の文字列で受け取る。
  */
 const Adventure = (() => {
@@ -113,8 +114,8 @@ const Adventure = (() => {
     }));
   }
 
-  const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
-  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 保存できなくても遊べる */ } };
+  const read = (key) => { try { return window.Players.getItem(key); } catch { return null; } };
+  const write = (key, value) => { try { window.Players.setItem(key, JSON.stringify(value)); } catch { /* 保存できなくても遊べる */ } };
 
   const load = () => restore(read(SAVE_KEY), dayOf(new Date()));
   const save = (state) => write(SAVE_KEY, state);

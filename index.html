@@ -40,6 +40,7 @@
     <!-- i18n Script（描画をブロックしないよう defer。DOMContentLoaded の前に実行される） -->
     <script src="assets/js/i18n.js" defer></script>
     <link rel="stylesheet" href="assets/css/adventure.css">
+    <link rel="stylesheet" href="assets/css/players.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -157,6 +158,7 @@
     <main class="container">
         <header>
             <h1 data-i18n="homepage.title">なにして あそぶ？</h1>
+            <button type="button" class="player-button" id="player-button" hidden><span id="player-name"></span> <small data-i18n="players.change">かわる</small></button>
         </header>
 
         <section class="adventure" aria-labelledby="adventure-title">
@@ -299,9 +301,12 @@
 
     <footer>
         <p data-i18n="homepage.footer">げんきな こどもたちへ ❤️</p>
+        <button type="button" class="players-setup" id="players-setup">👪 <span data-i18n="players.setup">なんにんかで つかう（おとなの ひと）</span></button>
     </footer>
 
+    <script src="assets/js/players.js"></script>
     <script src="assets/js/adventure.js"></script>
+    <script src="assets/js/player-picker.js"></script>
     <script src="assets/js/home.js"></script>
     <script>
         // Register Service Worker for PWA functionality

@@ -17,10 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const load = () => {
-    try { return localStorage.getItem(SAVE_KEY); } catch { return null; }
+    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
   };
   const save = () => {
-    try { localStorage.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても続ける */ }
+    try { window.Players.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても続ける */ }
   };
 
   const state = Logic.restore(load());
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 走っている とちゅうで とじても、きろくは のこる
     const next = { ...state };
     const friend = Logic.arrive(next);
-    try { localStorage.setItem(SAVE_KEY, Logic.serialize(next)); } catch { /* 保存できなくても続ける */ }
+    try { window.Players.setItem(SAVE_KEY, Logic.serialize(next)); } catch { /* 保存できなくても続ける */ }
     await parading;
     Object.assign(state, next);
     tune(523, 659, 784, 1047);

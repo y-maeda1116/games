@@ -37,10 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /** 保存できない設定（プライベートモードなど）でも、そのまま遊べるようにする */
   function load() {
-    try { return Logic.restore(localStorage.getItem(SAVE_KEY)); } catch { return Logic.createState(); }
+    try { return Logic.restore(window.Players.getItem(SAVE_KEY)); } catch { return Logic.createState(); }
   }
   function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
+    try { window.Players.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
   }
 
   let state = load();

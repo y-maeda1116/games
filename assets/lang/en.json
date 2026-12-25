@@ -175,6 +175,31 @@
       }
     }
   },
+  "players": {
+    "who": "Who is playing?",
+    "change": "Change",
+    "setup": "Share with siblings (for grown-ups)",
+    "adult": "For grown-ups",
+    "gate": "Please enter the answer",
+    "gateAgain": "Please try once more",
+    "next": "Next",
+    "back": "Back",
+    "ok": "OK",
+    "nickname": "Nickname (optional)",
+    "nicknameNote": "Please do not use a real name. If you leave this empty, the animal's name is used.",
+    "saveError": "Could not save. Please check your browser settings.",
+    "firstTitle": "Who has been playing so far?",
+    "firstLead": "All progress so far will belong to this child.",
+    "addTitle": "New player",
+    "addLead": "This child starts from the beginning.",
+    "manage": "Players",
+    "edit": "Edit",
+    "rest": "Rest",
+    "wake": "Bring back",
+    "add": "Add a player",
+    "manageNote": "Resting players keep their progress. Progress is stored only on this device and is lost if you clear the browser's data.",
+    "close": "Done"
+  },
   "games": {
     "matching": {
       "title": "Matching Game",

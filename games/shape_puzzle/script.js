@@ -21,12 +21,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const read = (key) => {
     try {
-      const value = JSON.parse(localStorage.getItem(key));
+      const value = JSON.parse(window.Players.getItem(key));
       return Array.isArray(value) ? value : [];
     } catch { return []; }
   };
   const write = (key, values) => {
-    try { localStorage.setItem(key, JSON.stringify(values)); } catch { /* 保存できなくても遊べる */ }
+    try { window.Players.setItem(key, JSON.stringify(values)); } catch { /* 保存できなくても遊べる */ }
   };
   const cleared = new Set(read('shapePuzzleCleared')); // 'heart:easy' のような文字
   const recipes = new Set(read('shapePuzzleRecipes')); // 'small+small+square' のような文字

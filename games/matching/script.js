@@ -149,8 +149,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function saveRecord() {
         const key = `matchingTurns-${currentDeck}-${currentDifficulty}`;
         try {
-            const best = Number(localStorage.getItem(key)) || Infinity;
-            if (turns < best) localStorage.setItem(key, String(turns));
+            const best = Number(window.Players.getItem(key)) || Infinity;
+            if (turns < best) window.Players.setItem(key, String(turns));
             return best !== Infinity && turns < best;
         } catch {
             return false; // 保存できなくても続ける

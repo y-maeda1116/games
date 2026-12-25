@@ -1,8 +1,9 @@
 /**
- * 「あそんだ」を見つけて、スタンプと きょうの ぼうけんに しるしをつける。adventure.js を先に読み込むこと。
+ * 「あそんだ」を見つけて、スタンプと きょうの ぼうけんに しるしをつける。players.js と adventure.js を先に読み込むこと。
  *
  * ゲームを さいごまで やったとき（finish）か、さわりながら PLAY_SECONDS 秒あそんだとき、1回だけ しるしがつく。
  * 開いただけでは つかない。
+ * 2人以上で使っているときは、だれの記録で遊ぶかを はじめに少しの間だけ見せる。
  */
 const PlayLog = (() => {
   const Adventure = window.Adventure;
@@ -10,11 +11,13 @@ const PlayLog = (() => {
   const THINK_SECONDS = 15; // さいごに さわってから これだけの間は、かんがえている時間として数える
   const TEXTS = {
     ja: {
+      who: (player) => `${player}\nの ばんだよ！`,
       stamp: '💮 スタンプを おしたよ！',
       step: (done, all) => `💮 きょうの ぼうけん\n${done} / ${all} できたよ！`,
       chest: '🎁 たからばこが あくよ！\n🏠 で もどって タッチしてね',
     },
     en: {
+      who: (player) => `${player}\nis playing!`,
       stamp: '💮 You got a stamp!',
       step: (done, all) => `💮 Today's adventure\n${done} / ${all} done!`,
       chest: '🎁 Your treasure chest is ready!\nTap 🏠 to go and open it',
@@ -40,18 +43,19 @@ const PlayLog = (() => {
     setTimeout(() => box.remove(), 4000);
   }
 
+  const texts = () => (window.Players.isEnglish() ? TEXTS.en : TEXTS.ja);
+
   function finish() {
     if (logged || !game) return;
     logged = true;
     clearInterval(timer);
     const newStamp = Adventure.addStamp(game);
     const state = Adventure.load();
-    const texts = document.documentElement.lang === 'en' ? TEXTS.en : TEXTS.ja;
     if (Adventure.play(state, game)) {
       Adventure.save(state);
-      toast(Adventure.isComplete(state) ? texts.chest : texts.step(state.done.length, state.games.length));
+      toast(Adventure.isComplete(state) ? texts().chest : texts().step(state.done.length, state.games.length));
     } else if (newStamp) {
-      toast(texts.stamp);
+      toast(texts().stamp);
     }
   }
 
@@ -62,6 +66,8 @@ const PlayLog = (() => {
     seconds += 1;
     if (seconds >= PLAY_SECONDS) finish();
   }, 1000);
+
+  if (game && window.Players.active().length > 1) toast(texts().who(window.Players.labelOf(window.Players.current())));
 
   return { finish };
 })();
