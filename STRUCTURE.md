@@ -16,11 +16,13 @@ games/
 │   ├── js/
 │   │   ├── adventure.js         # きょうの ぼうけん（3つの えらび方・たから・保存。DOM に依存しない）
 │   │   ├── play-log.js          # ゲームで「あそんだ」を見つけて、スタンプと ぼうけんに しるしをつける
+│   │   ├── play-history.js      # 遊んだ時間と、問題が1回でできたかの記録（書くのは play-log.js）
 │   │   ├── players.js           # 子供ごとの記録。ゲームの保存は ここを通す
 │   │   ├── player-picker.js     # トップページの「だれが あそぶ？」（見た目は css/players.css）
 │   │   └── home.js              # トップページの画面（見た目は css/adventure.css）
 │   └── images/                  # 画像ファイル
 │       └── puzzle_game/         # パズルゲーム画像
+├── parents/                      # おうちのひとページ（logic.js がまとめ方、script.js が画面。記録は読むだけ）
 └── games/                       # ゲームフォルダ
     ├── drawing/                 # お絵描きゲーム
     │   ├── index.html

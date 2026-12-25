@@ -226,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     turn.phase = 'thanks';
     if (turn.misses === 0) day.clean += 1;
+    window.PlayLog?.answer(`shop.${order.kind}`, turn.misses === 0);
     day.index += 1;
     state.sales += 1;
     save();

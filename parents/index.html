@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>おうちのひとページ</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <a class="back" href="../index.html">← ゲームにもどる</a>
+        <h1>おうちのひとページ</h1>
+        <div class="children" id="children" role="group" aria-label="見る子供" hidden></div>
+
+        <section aria-labelledby="week-title">
+            <h2 id="week-title">この7日間に遊んだ時間</h2>
+            <p id="week-total" class="total"></p>
+            <ol id="week" class="week"></ol>
+            <p id="week-note" class="note"></p>
+        </section>
+
+        <section aria-labelledby="skills-title">
+            <h2 id="skills-title">得意なこと・苦戦していること</h2>
+            <div id="skills"></div>
+        </section>
+
+        <section id="plans-section" aria-labelledby="plans-title">
+            <h2 id="plans-title">次に一緒に遊ぶなら</h2>
+            <ul id="plans" class="plans"></ul>
+        </section>
+
+        <section id="reviews-section" aria-labelledby="reviews-title">
+            <h2 id="reviews-title">もう一度ためすとよい問題</h2>
+            <p class="note">「まいにち たまごクイズ」でまちがえて、まだできなおしていない問題です。次に遊ぶと、また少しずつ出てきます。</p>
+            <ul id="reviews" class="reviews"></ul>
+        </section>
+
+        <section aria-labelledby="games-title">
+            <h2 id="games-title">ゲームごとの記録</h2>
+            <ul id="games" class="games"></ul>
+            <p id="unplayed" class="note"></p>
+        </section>
+
+        <section aria-labelledby="about-title">
+            <h2 id="about-title">この記録について</h2>
+            <ul class="about">
+                <li>記録はこの端末のブラウザの中だけにあり、どこにも送りません。ブラウザのデータを消すと、記録も消えます。</li>
+                <li>時間は、画面にさわって遊んでいた分だけを数えます。開いたまま置いていた時間は入りません。</li>
+                <li>得意・苦戦は、最近の問題を1回でできた割合から出しています。8割以上を「得意」、5割以下を「苦戦中」としています。</li>
+                <li>問題はできぐあいに合わせて難しくなるので、学校のテストの点数とは違います。大人が代わりに遊んだ分も混ざります。</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="../assets/js/players.js"></script>
+    <script src="../assets/js/adventure.js"></script>
+    <script src="../assets/js/play-history.js"></script>
+    <script src="../games/learning_quiz/questions.js"></script>
+    <script src="../games/learning_quiz/logic.js"></script>
+    <script src="../games/shop/logic.js"></script>
+    <script src="logic.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

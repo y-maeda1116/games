@@ -16,7 +16,7 @@ beforeAll(() => { buildId = buildSite(out); });
 afterAll(() => fs.rmSync(path.dirname(out), { recursive: true, force: true }));
 
 const ASSETS = ['.js', '.css', '.svg', '.png', '.webp', '.jpg', '.gif'];
-const pages = () => ['index.html', ...fs.readdirSync(path.join(out, 'games')).map((game) => `games/${game}/index.html`)];
+const pages = () => ['index.html', 'parents/index.html', ...fs.readdirSync(path.join(out, 'games')).map((game) => `games/${game}/index.html`)];
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
 
 test('公開する どのページでも、自分のサイトの .js・.css・画像に いまのビルドID が付き、ファイルが実在する', () => {

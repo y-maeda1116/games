@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const state = Logic.restore(load());
+  let missed = false; // いまの ことばの つぎを、まちがえたか
   let running = false; // えきに ついて 走っている とちゅう
 
   function make(tag, className, content = '') {
@@ -142,9 +143,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const result = Logic.choose(state, name);
     say(name);
     if (result === 'ok') {
+      window.PlayLog?.answer('train.link', !missed);
+      missed = false;
       link(name);
       return;
     }
+    missed = true;
     // まちがえた絵は 名前を見せて おやすみ。のこりから えらびなおせる
     element.classList.add('rest');
     element.disabled = true;

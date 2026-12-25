@@ -69,6 +69,15 @@ test.describe('Offline (Service Worker)', () => {
     }
   });
 
+  test('おうちのひとページも オフラインで見られる', async ({ page, context }) => {
+    await page.goto('/');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await context.setOffline(true);
+    await page.goto('/parents/');
+    await expect(page.locator('#week li')).toHaveCount(7);
+  });
+
   test('i18n を使うゲームは翻訳 JSON もオフラインで読み込める', async ({ page, context }) => {
     await page.goto('/');
     await page.evaluate(() => navigator.serviceWorker.ready);

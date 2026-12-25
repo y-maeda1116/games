@@ -298,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { source, question } = round.items.at(round.index);
     [...$('options').children].forEach((button) => { button.disabled = true; });
     const { levelUp } = Logic.solve(state, source, !round.missed);
+    if (!source.review) window.PlayLog?.answer(`quiz.${question.kind}`, !round.missed); // 出しなおした問題は 数えない
     if (levelUp) round.levelUps.add(source.area);
     if (!round.missed) round.stars += 1;
     save();

@@ -121,6 +121,8 @@ test.describe('おはなしづくり', () => {
     await expect(page.locator('.celebrate')).toContainText('あたらしい ことば');
     await page.locator('.celebrate button').tap();
     await expect(page.locator('.celebrate')).toContainText('ぜんぶ できた');
+    // おうちのひとページのための記録。1もんめだけ まちがえた
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('playHistory')).skills['story.match'])).toBe('01111');
   });
 
   test('じゆうに もどれて、ホームにも もどれる', async ({ page }) => {
