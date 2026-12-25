@@ -14,6 +14,10 @@ A modern collection of interactive browser-based games designed specifically for
 
 **Play now:** [https://game.maeda.coffee/](https://game.maeda.coffee/)
 
+## 🚩 Today's Adventure
+
+The home page picks three games a day, one of each kind. Playing all three opens a treasure chest, and the treasures fill a map. Nothing is ever lost by skipping a day, and progress stays on the device.
+
 ## 🎯 Games Collection
 
 ### 🧩 **Puzzle & Memory Games**

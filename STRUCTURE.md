@@ -13,6 +13,10 @@ games/
 │   ├── css/
 │   │   ├── common.css           # 共通スタイル（ホームボタンなど）
 │   │   └── kids.css             # ひらがなのゲームの共通スタイル（kids.js と組）
+│   ├── js/
+│   │   ├── adventure.js         # きょうの ぼうけん（3つの えらび方・たから・保存。DOM に依存しない）
+│   │   ├── play-log.js          # ゲームで「あそんだ」を見つけて、スタンプと ぼうけんに しるしをつける
+│   │   └── home.js              # トップページの画面（見た目は css/adventure.css）
 │   └── images/                  # 画像ファイル
 │       └── puzzle_game/         # パズルゲーム画像
 └── games/                       # ゲームフォルダ

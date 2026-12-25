@@ -328,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
     round = null;
     tune(523, 659, 784, 1047, 1319);
     show('result');
+    window.PlayLog?.finish();
   }
 
   // ---- たまご ----

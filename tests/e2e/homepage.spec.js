@@ -13,7 +13,7 @@ test.describe('トップページ', () => {
   });
 
   test('すべてのゲームが、漢字も英語もない文でならぶ', async ({ page }) => {
-    await expect(page.locator('a[href*="games/"]')).toHaveCount(GAMES);
+    await expect(page.locator('.game-card')).toHaveCount(GAMES);
     await expect(page.locator('.language-switcher')).toBeVisible(); // 翻訳が終わったしるし
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(/[一-龠A-Za-z]/);
@@ -30,6 +30,7 @@ test.describe('トップページ', () => {
     const card = page.locator('.game-card').nth(1);
     await card.tap();
     await page.waitForURL('**/games/**');
+    await page.evaluate(() => window.PlayLog.finish()); // さいごまで遊んだときに呼ばれる
     await page.goBack();
     await expect(page.locator('#stamp-count')).toHaveText(`1 / ${GAMES}`);
     await expect(card).toHaveClass(/played/);

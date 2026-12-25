@@ -39,6 +39,7 @@
 
     <!-- i18n Script（描画をブロックしないよう defer。DOMContentLoaded の前に実行される） -->
     <script src="assets/js/i18n.js" defer></script>
+    <link rel="stylesheet" href="assets/css/adventure.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -58,13 +59,17 @@
 
         .stamps {
             display: inline-block;
-            margin: 8px 0 12px;
+            margin: 8px 0 0;
             padding: 4px 16px;
             font-weight: 800;
             background: white;
             border: 3px solid #ffd66b;
             border-radius: 999px;
         }
+
+        .featured { margin-top: 16px; }
+        .all-games { margin-top: 26px; text-align: center; }
+        .all-games h2 { font-size: 1.45rem; color: #4c3a8f; }
 
         .games-grid {
             display: grid;
@@ -152,10 +157,38 @@
     <main class="container">
         <header>
             <h1 data-i18n="homepage.title">なにして あそぶ？</h1>
-            <p class="subtitle" data-i18n="homepage.subtitle">すきな ゲームを タッチしてね！</p>
-            <p class="stamps">💮 <span data-i18n="homepage.stamps">スタンプ</span> <span id="stamp-count"></span>
-                <span id="all-stamps" data-i18n="homepage.allStamps" hidden>ぜんぶ あそんだよ！ すごい！</span></p>
         </header>
+
+        <section class="adventure" aria-labelledby="adventure-title">
+            <h2 id="adventure-title">🚩 <span data-i18n="adventure.title">きょうの ぼうけん</span></h2>
+            <div class="adventure-games" id="adventure-games"></div>
+            <div class="adventure-goal">
+                <button type="button" class="chest" id="chest" aria-label="たからばこ">
+                    <svg viewBox="0 0 100 84" aria-hidden="true" stroke="#5f3513" stroke-width="4" stroke-linejoin="round">
+                        <g class="chest-inside">
+                            <path d="M14 42 L20 26 H80 L86 42 Z" fill="#4a2a10"/>
+                            <circle cx="34" cy="34" r="9" fill="#ffd84d" stroke-width="3"/>
+                            <circle cx="66" cy="34" r="9" fill="#ffd84d" stroke-width="3"/>
+                            <circle cx="50" cy="29" r="10" fill="#ffe88a" stroke-width="3"/>
+                        </g>
+                        <rect x="10" y="40" width="80" height="40" rx="6" fill="#c47a35"/>
+                        <path d="M24 40 V80 M76 40 V80" stroke="#ffc93c" stroke-width="7"/>
+                        <g class="chest-lid">
+                            <path d="M10 40 V30 Q10 8 32 8 H68 Q90 8 90 30 V40 Z" fill="#dc9248"/>
+                            <path d="M24 38 V12 M76 38 V12" stroke="#ffc93c" stroke-width="7"/>
+                        </g>
+                        <g class="chest-lock">
+                            <rect x="40" y="32" width="20" height="22" rx="5" fill="#ffd84d"/>
+                            <path d="M50 41 V46"/>
+                        </g>
+                    </svg>
+                </button>
+                <div>
+                    <p id="adventure-message" role="status" data-i18n="adventure.start">3つ あそんで たからばこを あけよう！</p>
+                    <button type="button" class="map-button" id="map-button">🗺️ <span data-i18n="adventure.map">たからの ちず</span></button>
+                </div>
+            </div>
+        </section>
 
         <a href="games/learning_quiz/" class="game-card featured" style="--color: #ffd66b">
             <span class="game-icon" aria-hidden="true">🥚</span>
@@ -163,10 +196,17 @@
             <span class="game-description" data-i18n="games.learningQuiz.description">きょうの たまごを みつけよう！ あしたは だれが うまれるかな？</span>
         </a>
 
+        <div class="all-games">
+            <h2 data-i18n="homepage.allGames">ぜんぶの ゲーム</h2>
+            <p class="subtitle" data-i18n="homepage.subtitle">すきな ゲームを タッチしてね！</p>
+            <p class="stamps">💮 <span data-i18n="homepage.stamps">スタンプ</span> <span id="stamp-count"></span>
+                <span id="all-stamps" data-i18n="homepage.allStamps" hidden>ぜんぶ あそんだよ！ すごい！</span></p>
+        </div>
+
         <div class="games-grid">
             <a href="games/shop/" class="game-card" style="--color: #8fdcd3">
                 <span class="game-icon" aria-hidden="true">🏪</span>
-                <span class="game-title" data-i18n="games.shop.title">おみせやさん</span>
+                <span class="game-title" data-i18n="games.shop.title">おみせ&#8203;やさん</span>
                 <span class="game-description" data-i18n="games.shop.description">おかねを かぞえて おみせを おおきく しよう！</span>
             </a>
             <a href="games/dress_up/" class="game-card" style="--color: #ffb9dc">
@@ -176,12 +216,12 @@
             </a>
             <a href="games/word_train/" class="game-card" style="--color: #a3d8f4">
                 <span class="game-icon" aria-hidden="true">🚂</span>
-                <span class="game-title" data-i18n="games.wordTrain.title">ことばつなぎ</span>
+                <span class="game-title" data-i18n="games.wordTrain.title">ことば&#8203;つなぎ</span>
                 <span class="game-description" data-i18n="games.wordTrain.description">しりとりで でんしゃを のばそう！</span>
             </a>
             <a href="games/story/" class="game-card" style="--color: #ffc48a">
                 <span class="game-icon" aria-hidden="true">🎬</span>
-                <span class="game-title" data-i18n="games.story.title">おはなしづくり</span>
+                <span class="game-title" data-i18n="games.story.title">おはなし&#8203;づくり</span>
                 <span class="game-description" data-i18n="games.story.description">ことばを えらぶと えが うごくよ！</span>
             </a>
             <a href="games/rhythm/" class="game-card" style="--color: #c9b6ff">
@@ -191,27 +231,27 @@
             </a>
             <a href="games/spot_the_difference/" class="game-card" style="--color: #ffb3a7">
                 <span class="game-icon" aria-hidden="true">🔍</span>
-                <span class="game-title" data-i18n="games.spotDifference.title">まちがいさがし</span>
+                <span class="game-title" data-i18n="games.spotDifference.title">まちがい&#8203;さがし</span>
                 <span class="game-description" data-i18n="games.spotDifference.description">ちがう ところは どこかな？</span>
             </a>
             <a href="games/whack_a_mole/" class="game-card" style="--color: #ffd0a1">
                 <span class="game-icon" aria-hidden="true">🔨</span>
-                <span class="game-title" data-i18n="games.whackMole.title">もぐらたたき</span>
+                <span class="game-title" data-i18n="games.whackMole.title">もぐら&#8203;たたき</span>
                 <span class="game-description" data-i18n="games.whackMole.description">でてきた もぐらを タッチ！</span>
             </a>
             <a href="games/hole/" class="game-card" style="--color: #b9c6dd">
                 <span class="game-icon" aria-hidden="true">🕳️</span>
-                <span class="game-title" data-i18n="games.hole.title">もぐもぐホール</span>
+                <span class="game-title" data-i18n="games.hole.title">もぐもぐ&#8203;ホール</span>
                 <span class="game-description" data-i18n="games.hole.description">あなで まちを のみこもう！</span>
             </a>
             <a href="games/snake/" class="game-card" style="--color: #c5e88a">
                 <span class="game-icon" aria-hidden="true">🐍</span>
-                <span class="game-title" data-i18n="games.snake.title">もぐもぐスネーク</span>
+                <span class="game-title" data-i18n="games.snake.title">もぐもぐ&#8203;スネーク</span>
                 <span class="game-description" data-i18n="games.snake.description">くだものを たべて のびよう！</span>
             </a>
             <a href="games/puzzle/" class="game-card" style="--color: #ffd166">
                 <span class="game-icon" aria-hidden="true">🧩</span>
-                <span class="game-title" data-i18n="games.puzzle.title">ジグソーパズル</span>
+                <span class="game-title" data-i18n="games.puzzle.title">ジグソー&#8203;パズル</span>
                 <span class="game-description" data-i18n="games.puzzle.description">ピースを はめて えを つくろう！</span>
             </a>
             <a href="games/robot/" class="game-card" style="--color: #9fded0">
@@ -221,12 +261,12 @@
             </a>
             <a href="games/shape_puzzle/" class="game-card" style="--color: #ffb8a8">
                 <span class="game-icon" aria-hidden="true">🔺</span>
-                <span class="game-title" data-i18n="games.shapePuzzle.title">かたちパズル</span>
+                <span class="game-title" data-i18n="games.shapePuzzle.title">かたち&#8203;パズル</span>
                 <span class="game-description" data-i18n="games.shapePuzzle.description">さんかくや しかくで いろんな ものを つくろう！</span>
             </a>
             <a href="games/japan_map/" class="game-card" style="--color: #a9d8f5">
                 <span class="game-icon" aria-hidden="true">🗾</span>
-                <span class="game-title" data-i18n="games.japanMap.title">にほんちずパズル</span>
+                <span class="game-title" data-i18n="games.japanMap.title">にほんちず&#8203;パズル</span>
                 <span class="game-description" data-i18n="games.japanMap.description">けんを はめて にほんを つくろう！</span>
             </a>
             <a href="games/animal_explorer/" class="game-card" style="--color: #c3dc8c">
@@ -261,6 +301,8 @@
         <p data-i18n="homepage.footer">げんきな こどもたちへ ❤️</p>
     </footer>
 
+    <script src="assets/js/adventure.js"></script>
+    <script src="assets/js/home.js"></script>
     <script>
         // Register Service Worker for PWA functionality
         if ('serviceWorker' in navigator) {
@@ -298,30 +340,6 @@
             });
             
             document.querySelector('footer').prepend(installButton);
-        });
-
-        // あそんだ ゲームに スタンプを おす。この端末の中だけに残る
-        const STAMP_KEY = 'playedGames';
-        const cards = [...document.querySelectorAll('.game-card')];
-        const readStamps = () => {
-            try { return new Set(JSON.parse(localStorage.getItem(STAMP_KEY)) || []); } catch { return new Set(); }
-        };
-        function showStamps() {
-            const played = readStamps();
-            const done = cards.filter((card) => played.has(card.getAttribute('href')));
-            cards.forEach((card) => card.classList.toggle('played', done.includes(card)));
-            document.getElementById('stamp-count').textContent = `${done.length} / ${cards.length}`;
-            document.getElementById('all-stamps').hidden = done.length < cards.length;
-        }
-        cards.forEach((card) => card.addEventListener('click', () => {
-            const played = readStamps().add(card.getAttribute('href'));
-            try { localStorage.setItem(STAMP_KEY, JSON.stringify([...played])); } catch { /* 保存できなくても遊べる */ }
-        }));
-        window.addEventListener('pageshow', showStamps); // もどるボタンで帰ってきたときも
-
-        // 多言語対応を初期化
-        document.addEventListener('DOMContentLoaded', async () => {
-            await window.i18n.init();
         });
     </script>
 </body>
