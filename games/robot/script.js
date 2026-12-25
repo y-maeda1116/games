@@ -26,14 +26,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const count = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
   function load() {
     let data = null;
-    try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
+    try { data = JSON.parse(window.Players.getItem(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
     const cleared = new Map(Object.entries(data?.cleared ?? {}).filter(([, n]) => count(n)));
     return { cleared, random: count(data?.random), look: count(data?.look) };
   }
   const save = load();
   function store() {
     const data = { ...save, cleared: Object.fromEntries(save.cleared) };
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* 保存できなくても遊べる */ }
+    try { window.Players.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* 保存できなくても遊べる */ }
   }
   const points = () => STAGES.filter((s) => save.cleared.has(s.id)).length + save.random;
   const look = () => {

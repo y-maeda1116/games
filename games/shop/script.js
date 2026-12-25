@@ -17,10 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const yen = (n) => `${n}えん`;
 
   function load() {
-    try { return localStorage.getItem(SAVE_KEY); } catch { return null; }
+    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
   }
   function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
+    try { window.Players.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
   }
 
   const state = Logic.restore(load());

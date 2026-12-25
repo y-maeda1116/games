@@ -150,10 +150,12 @@
   window.addEventListener('pageshow', refresh); // もどるボタンで帰ってきたときも
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); // 開いたまま つぎの日になったときも
   window.addEventListener('languageChanged', refresh);
+  window.addEventListener('playerChanged', refresh);
   document.addEventListener('DOMContentLoaded', async () => {
     showGames(); // 翻訳される前に ならべておく
     await window.i18n.init();
     ready = true;
     refresh();
+    window.PlayerPicker.start();
   });
 })();

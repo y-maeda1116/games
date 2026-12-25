@@ -23,14 +23,14 @@ document.addEventListener('DOMContentLoaded', () => {
   /** この端末の中だけに残す記録（例: はめた県、できた ちほう） */
   function savedSet(key) {
     let values = [];
-    try { values = JSON.parse(localStorage.getItem(key)) || []; } catch { /* 読めなくても遊べる */ }
+    try { values = JSON.parse(window.Players.getItem(key)) || []; } catch { /* 読めなくても遊べる */ }
     const set = new Set(values);
     return {
       has: (value) => set.has(value),
       size: () => set.size,
       add(value) {
         set.add(value);
-        try { localStorage.setItem(key, JSON.stringify([...set])); } catch { /* 保存できなくても遊べる */ }
+        try { window.Players.setItem(key, JSON.stringify([...set])); } catch { /* 保存できなくても遊べる */ }
       },
     };
   }

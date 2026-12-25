@@ -18,9 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
 
   let state = Logic.createState();
-  try { state = Logic.restore(localStorage.getItem(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
+  try { state = Logic.restore(window.Players.getItem(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
   function store() {
-    try { localStorage.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても遊べる */ }
+    try { window.Players.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても遊べる */ }
   }
 
   const element = (tag, className, html = '') => {
