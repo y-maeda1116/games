@@ -45,6 +45,7 @@ const Kids = (() => {
     });
     document.body.append(dialog);
     dialog.showModal();
+    window.PlayLog?.finish(); // さいごまで あそんだ しるし
   }
 
   return { setup, celebrate };

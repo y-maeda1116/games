@@ -26,7 +26,154 @@
     "stamps": "Stamps",
     "install": "📱 Install App",
     "allStamps": "You tried every game! Amazing!",
-    "footer": "Made with ❤️ for amazing kids!"
+    "footer": "Made with ❤️ for amazing kids!",
+    "allGames": "All games"
+  },
+  "adventure": {
+    "title": "Today's adventure",
+    "chest": "Treasure chest",
+    "start": "Play all 3 to open the treasure chest!",
+    "left": "{{count}} more to open the treasure chest!",
+    "ready": "Tap the treasure chest!",
+    "tomorrow": "Adventure complete! What will you find tomorrow?",
+    "map": "Treasure map",
+    "mapHint": "Tap a treasure you found",
+    "locked": "Next place",
+    "hidden": "A treasure you have not found yet",
+    "found": "You found a treasure!",
+    "foundShiny": "✨ A shiny treasure! ✨",
+    "placeDone": "🎉 You found every treasure in: {{place}}!",
+    "toMap": "Put it on the map ▶",
+    "close": "Close",
+    "places": {
+      "sea": "Sea",
+      "forest": "Forest",
+      "ancient": "Ancient land",
+      "snow": "Snowy mountain",
+      "space": "Sky and space"
+    },
+    "treasures": {
+      "shell": {
+        "name": "Seashell",
+        "text": "Hold it to your ear and listen!"
+      },
+      "yacht": {
+        "name": "Sailboat",
+        "text": "The wind pushes it along."
+      },
+      "anchor": {
+        "name": "Anchor",
+        "text": "It keeps a ship from drifting away."
+      },
+      "compass": {
+        "name": "Compass",
+        "text": "The needle shows which way is north."
+      },
+      "telescope": {
+        "name": "Telescope",
+        "text": "It makes faraway things look big."
+      },
+      "key": {
+        "name": "Treasure key",
+        "text": "It opens the way to the next place!"
+      },
+      "chestnut": {
+        "name": "Chestnut",
+        "text": "It hides inside a prickly shell."
+      },
+      "maple": {
+        "name": "Maple leaf",
+        "text": "It turns red in autumn."
+      },
+      "clover": {
+        "name": "Four-leaf clover",
+        "text": "These are hard to find!"
+      },
+      "honey": {
+        "name": "Honey",
+        "text": "Bees make it from flower nectar."
+      },
+      "flashlight": {
+        "name": "Flashlight",
+        "text": "It lights up dark paths."
+      },
+      "bell": {
+        "name": "Forest bell",
+        "text": "Ring it to hear a lovely sound."
+      },
+      "bone": {
+        "name": "Old bone",
+        "text": "A bone that slowly turned to stone is called a fossil."
+      },
+      "pot": {
+        "name": "Pot",
+        "text": "It is made of clay and baked hard."
+      },
+      "scroll": {
+        "name": "Scroll",
+        "text": "You roll it up to put it away."
+      },
+      "hourglass": {
+        "name": "Hourglass",
+        "text": "Falling sand measures the time."
+      },
+      "crystal": {
+        "name": "Crystal ball",
+        "text": "A round ball that sparkles."
+      },
+      "crown": {
+        "name": "Royal crown",
+        "text": "Kings and queens wear it."
+      },
+      "snowflake": {
+        "name": "Snowflake",
+        "text": "Look closely and you can see six sides."
+      },
+      "scarf": {
+        "name": "Scarf",
+        "text": "Wrap it around your neck to stay warm."
+      },
+      "gloves": {
+        "name": "Gloves",
+        "text": "They protect your hands in the snow."
+      },
+      "skates": {
+        "name": "Ice skates",
+        "text": "They glide over the ice."
+      },
+      "sled": {
+        "name": "Sled",
+        "text": "It slides down snowy hills."
+      },
+      "diamond": {
+        "name": "Diamond",
+        "text": "A sparkling stone that is very hard."
+      },
+      "cloud": {
+        "name": "Cloud",
+        "text": "It is made of tiny drops of water and ice."
+      },
+      "kite": {
+        "name": "Kite",
+        "text": "It rides the wind up into the sky."
+      },
+      "moon": {
+        "name": "Moon",
+        "text": "It travels around the Earth."
+      },
+      "comet": {
+        "name": "Comet",
+        "text": "It grows a long tail near the Sun."
+      },
+      "saturn": {
+        "name": "Saturn",
+        "text": "A planet with big rings."
+      },
+      "rocket": {
+        "name": "Rocket",
+        "text": "It flies all the way to space!"
+      }
+    }
   },
   "games": {
     "matching": {

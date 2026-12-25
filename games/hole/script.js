@@ -42,6 +42,7 @@
     $('best').textContent = Arena.readBest(BEST_KEY);
     document.body.classList.remove('playing');
     sound(440, 880, 0.4);
+    window.PlayLog?.finish();
   }
 
   function updateHud() {

@@ -40,6 +40,7 @@
     $('result').hidden = false;
     $('best').textContent = Arena.readBest(BEST_KEY);
     document.body.classList.remove('playing');
+    window.PlayLog?.finish();
   }
 
   function updateHud() {
