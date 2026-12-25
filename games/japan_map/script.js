@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let level = 'easy';
   let game = null; // { region, left, tray, placed, selected, misses } パズルの とちゅう
-  let quiz = null; // { questions, index, done }
+  let quiz = null; // { questions, index, missed }
   let drag = null; // { code, id, x, y, moved }
 
   function show(screen) {
@@ -319,6 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function ask() {
     const { type, answer, choices } = quiz.questions.at(quiz.index);
     const p = prefecture(answer);
+    quiz.missed = false;
     stopGlow();
     $('map').querySelectorAll('.mark').forEach((mark) => mark.remove());
     if (type === 'famous') {
@@ -336,6 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function reply(code, node) {
     const { type, answer } = quiz.questions.at(quiz.index);
     if (code !== answer) {
+      quiz.missed = true;
       node.disabled = true;
       sound(330, 300, 0.1);
       const other = prefecture(code);
@@ -343,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else say(`${other.name}は ${Logic.direction(code, prefecture(answer).center)}の ほうだよ。もういちど！`);
       return;
     }
+    window.PlayLog?.answer(`map.${type}`, !quiz.missed);
     tune(660, 880);
     shapeOf(answer).classList.add('target');
     putPicture(answer);

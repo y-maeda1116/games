@@ -150,17 +150,16 @@ describe('事前キャッシュ一覧', () => {
     });
   });
 
-  test('各ゲームの HTML が参照する script/link（相対パス）がすべて一覧に含まれる', () => {
+  test('各ゲームと おうちのひとページの HTML が参照する script/link（相対パス）がすべて一覧に含まれる', () => {
     const refPattern = /(?:src|href)="([^"#?]+)"/g;
-    const gamesDir = path.join(ROOT, 'games');
-    fs.readdirSync(gamesDir).forEach((game) => {
-      const htmlPath = path.join(gamesDir, game, 'index.html');
+    [...fs.readdirSync(path.join(ROOT, 'games')).map((game) => `games/${game}`), 'parents'].forEach((page) => {
+      const htmlPath = path.join(ROOT, page, 'index.html');
       const html = fs.readFileSync(htmlPath, 'utf8');
       let m;
       while ((m = refPattern.exec(html)) !== null) {
         const ref = m[1];
         if (/^(https?:|data:|mailto:)/.test(ref) || !/\.(js|css)$/.test(ref)) continue;
-        const resolved = path.posix.normalize(`games/${game}/${ref}`);
+        const resolved = path.posix.normalize(`${page}/${ref}`);
         expect(urls).toContain(`./${resolved}`);
       }
     });

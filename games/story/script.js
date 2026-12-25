@@ -341,6 +341,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function checkAnswer(event) {
     const { question, number } = match;
     const result = Logic.compare(event, question.event);
+    if (!match.checked) window.PlayLog?.answer('story.match', result === 'same');
+    match.checked = true;
     if (result === 'same') {
       const { words } = Logic.record(state, event);
       const last = number + 1 === Logic.QUESTIONS;

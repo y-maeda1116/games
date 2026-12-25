@@ -44,17 +44,18 @@ const collectFiles = (root = ROOT) => {
         .filter((name) => GAME_FILE_PATTERN.test(name))
         .forEach((name) => files.push(`games/${d.name}/${name}`));
     });
+  walk(path.join(root, 'parents')).forEach((f) => files.push(toPosix(path.relative(root, f))));
   walk(path.join(root, 'assets')).forEach((f) => files.push(toPosix(path.relative(root, f))));
   return [...new Set(files)].sort();
 };
 
-/** 各ゲームのフォルダ URL（./games/xxx/）。ナビゲーションで index.html を省略されても一致させる */
-const collectGameDirs = (root = ROOT) => fs.readdirSync(path.join(root, 'games'), { withFileTypes: true })
+/** 各ゲームと おうちのひとページの フォルダ URL（./games/xxx/ と ./parents/）。ナビゲーションで index.html を省略されても一致させる */
+const collectPageDirs = (root = ROOT) => [...fs.readdirSync(path.join(root, 'games'), { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => `./games/${d.name}/`)
-  .sort();
+  .sort(), './parents/'];
 
-const buildUrls = (root = ROOT) => ['./', ...collectGameDirs(root), ...collectFiles(root).map((f) => `./${f}`)];
+const buildUrls = (root = ROOT) => ['./', ...collectPageDirs(root), ...collectFiles(root).map((f) => `./${f}`)];
 
 const splitSw = (source) => {
   const start = source.indexOf(BEGIN);
@@ -99,7 +100,7 @@ const update = (root = ROOT) => {
   fs.writeFileSync(path.join(root, SW_FILENAME), renderSw(root));
 };
 
-module.exports = { collectFiles, collectGameDirs, buildUrls, computeBuildId, renderSw, isUpToDate, update, BEGIN, END };
+module.exports = { collectFiles, collectPageDirs, buildUrls, computeBuildId, renderSw, isUpToDate, update, BEGIN, END };
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {

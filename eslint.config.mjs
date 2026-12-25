@@ -11,7 +11,7 @@ export default [
     // ゲーム本体は <script> で読み込む素の JS（ビルドなし）。
     // 関数・定数は HTML のインラインハンドラや別ファイルから使われるため、
     // トップレベルの未使用は対象外（vars: 'local'）にし、関数内の未使用は引き続き検査する。
-    files: ['games/**/*.js', 'assets/**/*.js'],
+    files: ['games/**/*.js', 'assets/**/*.js', 'parents/**/*.js'],
     languageOptions: {
       sourceType: 'script',
       globals: { ...globals.browser, module: 'readonly' },

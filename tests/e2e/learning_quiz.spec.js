@@ -51,6 +51,10 @@ test.describe('まいにち たまごクイズ', () => {
     await begin(page);
     await page.locator('#daily-button').click();
     await playRound(page);
+    // おうちのひとページのための記録。8もんぶん
+    const skills = await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('playHistory')).skills));
+    expect(skills.every(([id]) => id.startsWith('quiz.'))).toBe(true);
+    expect(skills.map(([, answers]) => answers).join('')).toMatch(/^[01]{8}$/);
     await page.locator('#result-button').click();
     await hatch(page);
     await page.locator('.egg-choice').nth(1).click();

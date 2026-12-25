@@ -77,6 +77,8 @@ test.describe('おみせやさん', () => {
     await page.reload();
     await expect(page.locator('#sales')).toHaveText('うりあげ 💰5');
     await expect(page.locator('.decoration')).toHaveCount(1);
+    // おうちのひとページのための記録
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('playHistory')).skills)).toEqual({ 'shop.exact': '11111' });
   });
 
   for (const level of [4, 6, 8]) {

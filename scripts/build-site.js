@@ -13,12 +13,12 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { computeBuildId, collectGameDirs, renderSw } = require('./sw-manifest.js');
+const { computeBuildId, collectPageDirs, renderSw } = require('./sw-manifest.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE_FILES = [
   'index.html', 'manifest.json', 'robots.txt', 'sitemap.xml', 'og-image.png', 'CNAME',
-  'favicon.svg', 'favicon-simple.svg', 'favicon-16x16.png', 'apple-touch-icon.svg', 'assets', 'games',
+  'favicon.svg', 'favicon-simple.svg', 'favicon-16x16.png', 'apple-touch-icon.svg', 'assets', 'games', 'parents',
 ];
 
 /** 自分のサイトの .js・.css・画像への参照（src・href と、Service Worker の登録）に ?v= を付ける */
@@ -32,7 +32,7 @@ const buildSite = (out = path.join(ROOT, '_site'), root = ROOT) => {
   fs.mkdirSync(out, { recursive: true });
   SITE_FILES.forEach((f) => fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true }));
   fs.writeFileSync(path.join(out, 'sw.js'), renderSw(root));
-  ['./', ...collectGameDirs(root)].forEach((dir) => {
+  ['./', ...collectPageDirs(root)].forEach((dir) => {
     const file = path.join(out, dir, 'index.html');
     fs.writeFileSync(file, stampHtml(fs.readFileSync(file, 'utf8'), buildId));
   });

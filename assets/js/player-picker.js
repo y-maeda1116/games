@@ -71,7 +71,8 @@
 
   // ---- おとなの ひと ----
 
-  function openGate() {
+  /** かけざんに答えたら onPass へ */
+  function openGate(onPass) {
     const box = open('gate', t('adult'));
     const a = 12 + Math.floor(Math.random() * 8);
     const b = 6 + Math.floor(Math.random() * 4);
@@ -88,7 +89,7 @@
       e.preventDefault();
       // 全角の数字でも答えられるようにする
       if (Number(input.value.normalize('NFKC')) === a * b) {
-        openManage();
+        onPass();
         return;
       }
       input.value = '';
@@ -216,7 +217,11 @@
 
   showCurrent();
   $('player-button').addEventListener('click', openPicker);
-  $('players-setup').addEventListener('click', openGate);
+  $('players-setup').addEventListener('click', () => openGate(openManage));
+  $('parents-button').addEventListener('click', () => openGate(() => {
+    close(); // もどってきたときに、計算の画面が のこらないように
+    window.location.href = 'parents/';
+  }));
   window.addEventListener('languageChanged', showCurrent);
   // 翻訳の用意ができたら home.js が呼ぶ。そのあとは もどってきたときにも たしかめる
   window.PlayerPicker = {
