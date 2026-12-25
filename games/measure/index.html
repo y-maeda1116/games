@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>はかりやさん</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="start">
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>はかりやさん</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main>
+        <section id="start">
+            <h2>どの むずかしさに する？</h2>
+            <div id="levels"></div>
+            <p>あとで いつでも かえられるよ</p>
+        </section>
+
+        <section id="room">
+            <p class="count"><b>📖 びっくりずかん</b> <span id="found"></span><small id="served"></small></p>
+            <div id="book"></div>
+            <button id="openButton" class="kids-button">⚖️ おみせを あける</button>
+            <button id="levelButton" class="bar-button">🐣 むずかしさ</button>
+        </section>
+
+        <section id="play">
+            <div id="queue" role="img"></div>
+            <div id="front">
+                <div id="customer"></div>
+                <div id="bubble"><p id="speech" role="status"></p><button id="speakButton" class="bar-button" aria-label="よみあげる" hidden>👂</button></div>
+            </div>
+            <div id="scene"></div>
+            <div id="panel">
+                <p id="guide"></p>
+                <div id="choices" role="group"></div>
+                <button id="doneButton" class="kids-button"></button>
+            </div>
+        </section>
+    </main>
+
+    <script src="../../assets/js/players.js"></script>
+    <script src="../../assets/js/adventure.js"></script>
+    <script src="../../assets/js/play-history.js"></script>
+    <script src="../../assets/js/play-log.js"></script>
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <!-- お客さんは、きせかえの ともだち -->
+    <script src="../dress_up/art.js"></script>
+    <script src="art.js"></script>
+    <script src="cards.js"></script>
+    <script src="logic.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

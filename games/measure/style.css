@@ -1,0 +1,246 @@
+/* はかりやさん */
+
+main {
+    max-width: 640px;
+    height: calc(100dvh - 66px - env(safe-area-inset-top));
+    min-height: 500px;
+    margin: 0 auto;
+    padding: 0 12px 10px;
+}
+
+section { display: none; height: 100%; }
+[data-screen="start"] #start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+[data-screen="room"] #room { display: grid; grid-template-rows: auto 1fr auto auto; gap: 10px; justify-items: center; }
+[data-screen="play"] #play { display: grid; grid-template-rows: auto auto minmax(120px, 1fr) auto; gap: 6px; }
+
+h2, main p { margin: 0; }
+h2 { font-size: 1.5rem; color: #4c3a8f; }
+main button { font: inherit; font-weight: 800; color: inherit; cursor: pointer; touch-action: manipulation; }
+main .kids-button { font-size: 1.25rem; color: white; }
+main button:focus-visible, #scene:focus-visible { outline: 4px solid #f59e0b; outline-offset: 1px; }
+.kids-button:disabled { background: #bdb3d6; box-shadow: 0 5px 0 #a095bd; cursor: default; }
+[hidden] { display: none !important; }
+
+/* はじめ */
+#levels { display: grid; gap: 12px; width: 100%; max-width: 420px; }
+
+.level-card {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+    padding: 12px 16px;
+    text-align: left;
+    background: white;
+    border: 4px solid #ded3f5;
+    border-radius: 24px;
+}
+
+.level-card[aria-pressed="true"] { background: #ece4ff; border-color: #6d4bd1; }
+.level-card span { grid-row: 1 / 3; font-size: 2.6rem; }
+.level-card b { font-size: 1.3rem; }
+.level-card small { font-size: 0.95rem; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ずかん */
+.count {
+    padding: 6px 18px;
+    font-weight: 700;
+    text-align: center;
+    background: white;
+    border: 3px solid #ffd66b;
+    border-radius: 18px;
+}
+
+.count small { display: block; font-size: 0.95rem; }
+
+#book {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 7px;
+    width: 100%;
+    min-height: 0;
+    padding: 10px;
+    background: #c79a6b;
+    border-radius: 24px;
+}
+
+.card {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 2px;
+    line-height: 1.2;
+    background: #fffdf5;
+    border: 3px solid #ffd66b;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.card span { font-size: clamp(1.4rem, 4.6vh, 2.6rem); line-height: 1.15; }
+.card small { font-size: 0.72rem; word-break: keep-all; }
+.card.unknown { font-size: 1.6rem; font-weight: 800; color: #8a6238; background: #e0bd95; border: 3px dashed #a8744a; }
+.card.shiny { background: linear-gradient(135deg, #fff6c9, #ffe0f0, #dff3ff); }
+.card.new { animation: pop 0.7s; }
+.celebrate p { word-break: keep-all; overflow-wrap: anywhere; }
+.card-size { font-size: 1.35rem; color: #b3261e; }
+
+@keyframes pop { 0% { transform: scale(0.3); } 60% { transform: scale(1.15); } }
+
+/* お客さん */
+#queue { font-size: 1.05rem; line-height: 1.3; text-align: center; }
+
+#front {
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    align-items: center;
+    height: 104px;
+    padding: 0 10px 0 4px;
+    background: linear-gradient(#ffe9c7, #fff4de);
+    border-radius: 22px;
+    overflow: hidden;
+}
+
+#customer { height: 104px; }
+#customer svg { display: block; width: 100%; height: 100%; }
+#customer.walk-in { animation: walk-in 0.5s ease-out; }
+#customer.hop { animation: hop 0.35s 3; }
+#customer.nod { animation: nod 0.3s 2; }
+
+@keyframes walk-in { from { transform: translateX(-120%); } }
+@keyframes hop { 50% { transform: translateY(-8%); } }
+@keyframes nod { 50% { transform: rotate(4deg); } }
+
+#bubble {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: white;
+    border: 3px solid #ffd66b;
+    border-radius: 18px;
+}
+
+#speech { flex: 1; font-size: 1.1rem; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+
+#speech.long { font-size: 1rem; line-height: 1.3; }
+
+/* はかる ところ */
+#scene {
+    min-height: 0;
+    background: linear-gradient(#e6f6ff, #f7fcff 78%, #e2c39d 78%);
+    border-radius: 22px;
+    overflow: hidden;
+    -webkit-touch-callout: none;
+}
+
+#scene svg { display: block; width: 100%; height: 100%; }
+[data-kind="ruler"] #scene { touch-action: none; cursor: grab; }
+[data-kind="ruler"] #scene, [data-kind="line"] #scene { background: #eef9ea; }
+[data-kind="compare"][data-phase="touch"] [data-pan], [data-kind="blocks"][data-phase="touch"] [data-pan="right"], [data-weight] { cursor: pointer; }
+.number { font-weight: 800; fill: #3b3054; text-anchor: middle; }
+text[fill].number { fill: #d6453d; }
+.on-dial text { paint-order: stroke; stroke: #fffdf5; stroke-width: 4px; stroke-linejoin: round; }
+.pouring [data-load] { animation: shake 0.16s infinite; }
+
+@keyframes shake { 50% { transform: translateY(1.5px); } }
+
+/* えらぶ ところ */
+#panel { display: grid; align-content: start; gap: 8px; justify-items: center; min-height: 178px; }
+#guide { font-weight: 700; text-align: center; word-break: keep-all; }
+[data-phase="thanks"] #panel { visibility: hidden; }
+#choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+
+.answers:not(.compare) { display: grid !important; grid-template-columns: 1fr 1fr; }
+.answers.blocks, .answers.line { grid-template-columns: repeat(3, 1fr); }
+.answer { min-height: 58px; padding: 4px 6px; font-size: 1.2rem; background: white; border: 4px solid #c9b6ff; border-radius: 20px; }
+.answer:disabled, .thing:disabled { opacity: 0.35; cursor: default; }
+
+.thing {
+    display: grid;
+    flex: 1 1 0;
+    justify-items: center;
+    min-width: 0;
+    max-width: 160px;
+    padding: 6px 4px;
+    line-height: 1.2;
+    background: white;
+    border: 4px solid #ded3f5;
+    border-radius: 20px;
+}
+
+.thing svg { width: 100%; height: 62px; }
+.thing em { font-size: 0.9rem; font-style: normal; word-break: keep-all; }
+.thing.on { background: #fff3cc; border-color: #f59e0b; }
+.thing.on svg { opacity: 0.35; }
+.thing.empty { background: #f1eef7; border-style: dashed; }
+.answers .thing { border-color: #c9b6ff; }
+
+.tool { display: grid; justify-items: center; align-content: center; min-height: 84px; padding: 4px 10px; font-size: 1.5rem; line-height: 1.25; background: white; border: 4px solid #9ed8f5; border-radius: 20px; }
+.tool em { font-size: 1.1rem; font-style: normal; }
+.tool.add { flex: 2; max-width: 240px; background: #e3f5ff; }
+.tool.back { flex: 1; max-width: 120px; border-color: #ded3f5; }
+.tool.coin { flex: 1; min-width: 0; padding: 4px 2px; }
+.tool.coin svg { width: 100%; max-width: 58px; }
+.tool:active { transform: scale(0.95); }
+.tool:disabled { opacity: 0.4; cursor: default; }
+.pour .tool { touch-action: none; -webkit-touch-callout: none; }
+.tools.weights .back { flex: 1.1; padding: 4px 2px; }
+
+/* 小さい スマホ */
+@media (orientation: portrait) and (max-height: 680px) {
+    #front, #customer { height: 84px; }
+    #speech { font-size: 1rem; }
+    #speech.long { font-size: 0.9rem; }
+    #bubble { padding: 5px 10px; }
+    #panel { gap: 5px; min-height: 164px; }
+    .thing svg { height: 50px; }
+    .tool { min-height: 72px; }
+    .answer { min-height: 54px; }
+}
+
+/* タブレットでは、ぜんたいを 大きく */
+@media (min-width: 700px) and (min-height: 700px) {
+    :root { font-size: 21px; }
+    main { max-width: 760px; height: calc(100dvh - 76px - env(safe-area-inset-top)); }
+    #front, #customer { height: 150px; }
+    .thing svg { height: 90px; }
+    .tool { min-height: 110px; }
+    .tool.coin svg { max-width: 80px; }
+    #panel { min-height: 240px; }
+    .card small { font-size: 0.85rem; }
+}
+
+/* よこ長の画面では、左に お客さんと えらぶところ、右に はかるところ */
+@media (orientation: landscape) {
+    main { max-width: 1100px; min-height: 290px; }
+    #levels { grid-template-columns: repeat(3, 1fr); max-width: none; }
+    [data-screen="start"] #start { gap: 8px; }
+    [data-screen="play"] #play { grid-template: auto auto 1fr / 1fr 1.1fr; column-gap: 14px; }
+    #scene { grid-area: 1 / 2 / 4 / 3; }
+    #book { grid-template-columns: repeat(5, 1fr); }
+    [data-screen="room"] #room { grid-template: auto 1fr auto / 1fr 1fr; gap: 8px; }
+    .count, #book { grid-column: 1 / 3; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    main { height: calc(100dvh - 66px - env(safe-area-inset-top)); }
+    #front, #customer { height: 74px; }
+    #speech { font-size: 0.95rem; line-height: 1.3; }
+    #speech.long { font-size: 0.85rem; line-height: 1.25; }
+    #bubble { padding: 4px 10px; }
+    #panel { gap: 4px; min-height: 0; }
+    #guide { font-size: 0.9rem; }
+    .thing svg { height: 42px; }
+    .thing { padding: 2px 4px; }
+    .tool { min-height: 62px; padding: 2px 8px; font-size: 1.2rem; }
+    .answer { min-height: 48px; }
+    main .kids-button { min-height: 48px; padding: 4px 24px; }
+    .card small { display: none; }
+    #book { padding: 6px; gap: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #customer, .card.new, .pouring [data-load] { animation: none !important; }
+}

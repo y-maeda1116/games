@@ -15,7 +15,7 @@ const Adventure = (() => {
     // ことば・かず・ちずなど、しることが ふえる
     ['word_train', 'shop', 'story', 'japan_map', 'shape_puzzle', 'animal_explorer'],
     // じっくり かんがえる
-    ['robot', 'puzzle', 'othello', 'spot_the_difference', 'shogi', 'matching'],
+    ['robot', 'puzzle', 'othello', 'spot_the_difference', 'shogi', 'matching', 'measure'],
     // つくる・おと・うごき
     ['drawing', 'whack_a_mole', 'rhythm', 'hole', 'dress_up', 'snake'],
   ];
