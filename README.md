@@ -41,6 +41,7 @@ The home page picks three games a day, one of each kind. Playing all three opens
 - **🐾 Animal Explorer (いきものたんけん)** - Follow footprints, listen for calls, spot camouflage and light up the night to find 20 animals, then learn about them
 - **🥚 Learning Quiz (まいにち たまごクイズ)** - Hiragana, katakana, kanji, arithmetic and clocks in Japanese. Find one egg a day; it hatches tomorrow
 - **🏪 My Little Shop (おみせやさん)** - Read the order, count coins and give change in Japanese. The shop grows as you sell
+- **🌦️ Weather Trip (おてんきしらべ)** - Turn a forecast into a graph, read it to pack the right number of things, then see the trip happen. Also keeps a graph of the real weather outside
 
 ### 🎲 **Strategy Games**
 - **🤖 Robot Commands (めいれいロボット)** - Line up cards to bring the robot home. Teaches sequencing, fixing mistakes and loops
