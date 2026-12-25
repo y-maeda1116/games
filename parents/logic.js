@@ -9,6 +9,7 @@ const ParentReport = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
   const Questions = isNode ? require('../games/learning_quiz/questions.js') : window.QuizQuestions;
   const Quiz = isNode ? require('../games/learning_quiz/logic.js') : window.QuizLogic;
+  const Measure = isNode ? require('../games/measure/logic.js') : window.MeasureLogic;
   const Shop = isNode ? require('../games/shop/logic.js') : window.ShopLogic;
 
   const MIN = 10; // これより少ない回数では決めつけない
@@ -61,6 +62,11 @@ const ParentReport = (() => {
     const done = Object.keys(saved?.cleared ?? {}).length + countOf(saved?.random);
     return line(done, `解いた面 ${done}`);
   }
+  function measureProgress(read) {
+    const { level, served, cards } = Measure.restore(read('measureSave'));
+    if (!level) return [];
+    return [`いまの難しさ: ${level} / ${Measure.LEVELS.length}（${Measure.LEVELS.at(level - 1).note}）`, ...line(served, `はかった回数 ${served}回、カード ${cards}枚`)];
+  }
   const counter = (key, text) => (read) => line(countOf(read(key)), text(countOf(read(key))));
 
   // name は assets/lang/ja.json の題と同じ。learn は、そのゲームで触れられること
@@ -72,6 +78,7 @@ const ParentReport = (() => {
     { id: 'japan_map', icon: '🗾', name: 'にほんちずパズル', learn: '都道府県の形と場所', progress: mapProgress },
     { id: 'animal_explorer', icon: '🐾', name: 'いきもの たんけん', learn: '生き物のくらしや足あと', progress: animalProgress },
     { id: 'shape_puzzle', icon: '🔺', name: 'かたちパズル', learn: '形の組み合わせ', progress: shapeProgress },
+    { id: 'measure', icon: '⚖️', name: 'はかりやさん', learn: '重さ・長さのくらべ方と目盛りの読み方', progress: measureProgress },
     { id: 'robot', icon: '🤖', name: 'めいれい ロボット', learn: '順番に考える力', progress: robotProgress },
     { id: 'puzzle', icon: '🧩', name: 'ジグソーパズル', learn: '形と絵を見くらべる力', progress: counter('puzzleCount', (n) => `完成 ${n}回`) },
     { id: 'spot_the_difference', icon: '🔍', name: 'まちがいさがし', learn: 'よく見る力', progress: counter('spotPictures', (n) => `できた絵 ${n}枚`) },
@@ -106,6 +113,10 @@ const ParentReport = (() => {
     { name: 'しりとり', game: 'word_train', ids: ['train.link'], tip: 'ことばの最後の文字を、ゆっくり言ってあげると見つけやすくなります。' },
     { name: '文づくり（が・を・に）', game: 'story', ids: ['story.match'], tip: '絵を見ながら「だれが、なにをしている？」と聞いてあげてください。' },
     { name: '都道府県', game: 'japan_map', ids: ['map.famous', 'map.place'], tip: '天気予報の地図で、住んでいる所や行った所を探してみてください。' },
+    { name: '重さをくらべる', game: 'measure', ids: ['measure.compare'], tip: '2つの物を両手に持って「どっちが重い？」と聞いてみてください。大きくても軽い物があると盛り上がります。' },
+    { name: 'いくつ分で考える', game: 'measure', ids: ['measure.count', 'measure.weights'], tip: '「この机は鉛筆何本分？」のように、身近な物を並べて数えてみてください。' },
+    { name: 'ものさし（長さ）', game: 'measure', ids: ['measure.ruler'], tip: '定規の0を物の端に合わせるところから、一緒にやってみてください。' },
+    { name: 'はかりの目盛り（重さ）', game: 'measure', ids: ['measure.dial', 'measure.pour'], tip: '料理のとき、はかりの目盛りを読む係を任せてみてください。1目盛りがいくつかを先に確かめるのがこつです。' },
   ];
 
   /** 分野ごとの、できぐあい。いくつかの問題をまとめた分野では、それぞれの最近の分を合わせる */

@@ -88,6 +88,7 @@ games/
     │   ├── art.js               # いきもの・あしあと・けしきの絵
     │   └── script.js            # 画面
     ├── shape_puzzle/            # かたちパズル（pictures.js が えのデータ、logic.js が形の判定と解き方）
+    ├── measure/                 # はかりやさん（logic.js が問題と てんびんの きまり、art.js が目もりの絵、cards.js が ずかんと その資料）
     ├── japan_map/               # にほんちずパズル
     │   ├── index.html
     │   ├── style.css

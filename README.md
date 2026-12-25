@@ -24,6 +24,7 @@ The home page picks three games a day, one of each kind. Playing all three opens
 - **🃏 Matching Game (えあわせ)** - Find pairs: animals, hiragana with katakana, or sums with their answers
 - **🧩 Jigsaw Puzzle** - Drag and drop pieces to complete beautiful pictures
 - **🔺 Shape Puzzle (かたちパズル)** - Turn and join triangles and squares. The same pieces become a fish, a cat, a house and more
+- **⚖️ Measuring Shop (はかりやさん)** - Compare weights on a balance, line up blocks, slide a ruler and read a dial scale to help the customers
 - **🗾 Japan Map Puzzle (にほんちずパズル)** - Put the 47 prefectures in place, region by region, and collect what each is famous for
 - **🔍 Spot the Difference (まちがいさがし)** - Find what changed between two pictures. The pictures are different every time
 
