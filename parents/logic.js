@@ -11,6 +11,7 @@ const ParentReport = (() => {
   const Quiz = isNode ? require('../games/learning_quiz/logic.js') : window.QuizLogic;
   const Measure = isNode ? require('../games/measure/logic.js') : window.MeasureLogic;
   const Shop = isNode ? require('../games/shop/logic.js') : window.ShopLogic;
+  const Weather = isNode ? require('../games/weather/logic.js') : window.WeatherLogic;
 
   const MIN = 10; // これより少ない回数では決めつけない
   const GOOD = 0.8;
@@ -33,6 +34,15 @@ const ParentReport = (() => {
     const { level, sales } = Shop.restore(read('shopSave'));
     if (!level) return [];
     return [`いまの難しさ: ${level} / ${Shop.LEVELS.length}（${Shop.LEVELS.at(level - 1).note}）`, ...line(sales, `お客さん ${sales}人`)];
+  }
+  function weatherProgress(read) {
+    const { level, trips, finds, diary } = Weather.restore(read('weatherSave'));
+    const { name, note } = Weather.levelOf(level);
+    const days = Object.keys(diary).length;
+    return [
+      ...(trips > 0 ? [`いまの難しさ: ${name}（${note}）`, `旅 ${trips}回、見つけたもの ${finds.length} / ${Weather.FINDS.length}`] : []),
+      ...line(days, `外の天気を記録した日 ${days}日`),
+    ];
   }
   function trainProgress(read) {
     const saved = parse(read('wordTrainSave'));
@@ -73,6 +83,7 @@ const ParentReport = (() => {
   const GAMES = [
     { id: 'learning_quiz', icon: '🥚', name: 'まいにち たまごクイズ', learn: 'ひらがな・漢字・計算・時計', progress: quizProgress },
     { id: 'shop', icon: '🏪', name: 'おみせやさん', learn: 'お金の数え方・おつり', progress: shopProgress },
+    { id: 'weather', icon: '🌦️', name: 'おてんきしらべ', learn: '表やグラフの作り方と読み方', progress: weatherProgress },
     { id: 'word_train', icon: '🚂', name: 'ことばつなぎ', learn: 'しりとり・ことばの数', progress: trainProgress },
     { id: 'story', icon: '🎬', name: 'おはなしづくり', learn: '「が・を・に」の使い方', progress: storyProgress },
     { id: 'japan_map', icon: '🗾', name: 'にほんちずパズル', learn: '都道府県の形と場所', progress: mapProgress },
@@ -110,6 +121,9 @@ const ParentReport = (() => {
     { name: '時計', game: 'learning_quiz', ids: ['quiz.clockRead', 'quiz.clockPick', 'quiz.clockLater'], tip: '「長い針が6になったら出かけよう」と、毎日の中で針を見るのが近道です。' },
     { name: 'お金をちょうど払う', game: 'shop', ids: ['shop.exact'], tip: '買い物のとき、小銭を選ぶのを任せてみてください。' },
     { name: 'おつり', game: 'shop', ids: ['shop.change'], tip: '値段から出したお金まで、数を足していく考え方を一緒にためしてください。' },
+    { name: 'グラフを作る', game: 'weather', ids: ['weather.record'], tip: 'おやつや車の色を数えて、数えたものに印をつけながら紙に○を並べてみてください。' },
+    { name: 'グラフや表を読む', game: 'weather', ids: ['weather.pack', 'weather.most', 'weather.least'], tip: '「いちばん高いのはどれ？」「それはいくつ？」と、順番に聞いてあげてください。' },
+    { name: 'グラフや表で、違いや合計を求める', game: 'weather', ids: ['weather.diff', 'weather.less', 'weather.sum'], tip: '2つを横に並べ、はみ出した所だけを指で数えると、違いが分かりやすくなります。' },
     { name: 'しりとり', game: 'word_train', ids: ['train.link'], tip: 'ことばの最後の文字を、ゆっくり言ってあげると見つけやすくなります。' },
     { name: '文づくり（が・を・に）', game: 'story', ids: ['story.match'], tip: '絵を見ながら「だれが、なにをしている？」と聞いてあげてください。' },
     { name: '都道府県', game: 'japan_map', ids: ['map.famous', 'map.place'], tip: '天気予報の地図で、住んでいる所や行った所を探してみてください。' },

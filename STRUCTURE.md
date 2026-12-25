@@ -80,6 +80,7 @@ games/
     │   ├── logic.js             # 注文・お金・お店の成長（DOM に依存しない）
     │   ├── art.js               # お金とお店の絵
     │   └── script.js            # 画面
+    ├── weather/                 # おてんきしらべ（logic.js が よほうと もんだい、art.js が おてんきと けしきの絵。ともだちは dress_up/art.js）
     ├── animal_explorer/         # いきものたんけん
     │   ├── index.html
     │   ├── style.css

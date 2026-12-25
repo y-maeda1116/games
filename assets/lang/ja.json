@@ -264,6 +264,10 @@
       "title": "おみせ\u200bやさん",
       "description": "おかねを かぞえて おみせを おおきく しよう！"
     },
+    "weather": {
+      "title": "おてんき\u200bしらべ",
+      "description": "グラフを つくって たびに でよう！"
+    },
     "dressUp": {
       "title": "きせかえ",
       "description": "おねがいを よんで おしゃれしよう！"

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>おてんきしらべ</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="alternate icon" href="../../favicon-simple.svg">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.svg">
+
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="../../assets/css/kids.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+    <header class="kids-bar">
+        <button id="homeButton" class="bar-button">🏠 ホーム</button>
+        <h1>おてんきしらべ</h1>
+        <button id="soundButton" class="bar-button" aria-label="おと">🔊</button>
+    </header>
+
+    <main>
+        <section id="home">
+            <div id="today">
+                <p id="todayText" role="status"></p>
+                <div id="todayButtons" role="group" aria-label="きょうの そとの おてんき"></div>
+                <button id="diaryButton" class="bar-button">📊 きろく</button>
+            </div>
+            <h2>どこへ たびに いく？</h2>
+            <div id="places"></div>
+            <div id="levels" class="choice-row" role="group" aria-label="むずかしさ"></div>
+        </section>
+
+        <section id="play">
+            <div id="front">
+                <div id="friend"></div>
+                <div id="bubble"><p id="speech" role="status"></p><button id="speakButton" class="bar-button" aria-label="よみあげる" hidden>👂</button></div>
+            </div>
+            <div id="calendar" role="group" aria-label="おてんき よほう"></div>
+            <div id="board"></div>
+            <div id="panel"></div>
+        </section>
+
+        <section id="trip">
+            <p id="tripText" role="status"></p>
+            <div id="scene">
+                <div id="sky"></div>
+                <span id="ride" aria-hidden="true"></span>
+                <div id="traveler"></div>
+                <span id="used" aria-hidden="true"></span>
+                <div id="met"></div>
+                <div id="flash"></div>
+            </div>
+            <div id="strip" aria-hidden="true"></div>
+            <button id="skipButton" class="bar-button">⏩ はやく すすむ</button>
+        </section>
+    </main>
+
+    <dialog id="diary" aria-labelledby="diary-title">
+        <h2 id="diary-title"></h2>
+        <p id="diary-text"></p>
+        <div id="diary-graph"></div>
+        <div id="diary-days"></div>
+        <button id="closeDiary" class="kids-button">とじる</button>
+    </dialog>
+
+    <script src="../../assets/js/players.js"></script>
+    <script src="../../assets/js/adventure.js"></script>
+    <script src="../../assets/js/play-history.js"></script>
+    <script src="../../assets/js/play-log.js"></script>
+    <script src="../../assets/js/arena.js"></script>
+    <script src="../../assets/js/kids.js"></script>
+    <!-- たびを するのは、きせかえの ともだち -->
+    <script src="../dress_up/art.js"></script>
+    <script src="art.js"></script>
+    <script src="logic.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

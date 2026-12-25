@@ -1,0 +1,401 @@
+/* おてんきしらべ */
+
+body { background: linear-gradient(#d8f1ff, #fff8e7 460px); }
+
+main {
+    max-width: 640px;
+    height: calc(100dvh - 66px - env(safe-area-inset-top));
+    min-height: 480px;
+    margin: 0 auto;
+    padding: 0 12px 10px;
+}
+
+section { display: none; height: 100%; }
+[data-screen="home"] #home { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; }
+[data-screen="play"] #play { display: grid; grid-template-rows: auto auto minmax(150px, 1fr) auto; gap: 8px; }
+[data-screen="trip"] #trip { display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px; justify-items: center; }
+
+h2, main p { margin: 0; }
+h2 { font-size: 1.3rem; line-height: 1.3; text-align: center; color: #4c3a8f; }
+main button { font: inherit; font-weight: 800; color: inherit; cursor: pointer; touch-action: manipulation; }
+main .kids-button { font-size: 1.25rem; color: white; }
+main button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 1px; }
+.kids-button:disabled { background: #bdb3d6; box-shadow: 0 5px 0 #a095bd; cursor: default; }
+.weather-icon { display: block; width: 100%; height: 100%; }
+
+/* はじめ */
+#today {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: white;
+    border: 4px solid #a9d8f5;
+    border-radius: 24px;
+}
+
+#todayText { font-weight: 800; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+#todayButtons { grid-column: 1 / 3; grid-row: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+.today-kind {
+    display: grid;
+    justify-items: center;
+    padding: 4px 0;
+    line-height: 1.2;
+    background: #f3faff;
+    border: 3px solid #cfe6f5;
+    border-radius: 16px;
+}
+
+.today-kind .weather-icon { width: 34px; height: 34px; }
+.today-kind b { font-size: 0.85rem; }
+.today-kind[aria-pressed="true"] { background: #fff3cc; border-color: #f59e0b; }
+
+#places { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; min-height: 0; }
+
+.place {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    align-items: center;
+    column-gap: 8px;
+    min-height: 88px;
+    padding: 6px 8px;
+    line-height: 1.25;
+    text-align: left;
+    background: white;
+    border: 4px solid #8fd0a6;
+    border-radius: 22px;
+}
+
+.place-icon { font-size: 2.1rem; }
+.place b { font-size: 1.1rem; }
+.place .found, .place small { grid-column: 1 / 3; }
+.found { display: grid; grid-template-columns: repeat(8, 1fr); font-size: 0.95rem; text-align: center; }
+.found i { font-style: normal; }
+.found .hidden { color: #8d83a5; }
+.place small { font-size: 0.8rem; word-break: keep-all; }
+.place:disabled { color: #6a6080; background: #f1eef6; border-color: #d5cee2; cursor: default; }
+.place:active:enabled { transform: scale(0.97); }
+#levels .choice { flex: 1; padding: 4px 2px; font-size: 0.95rem; line-height: 1.25; white-space: nowrap; }
+#levels small { display: block; font-size: 0.75rem; }
+
+/* ともだちと ふきだし */
+#front { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 12px; }
+#friend { height: 84px; overflow: hidden; }
+#friend svg { display: block; width: 100%; height: 130%; }
+
+#bubble {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 84px;
+    padding: 6px 12px;
+    background: white;
+    border: 3px solid #ffd66b;
+    border-radius: 20px;
+}
+
+#bubble::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border: solid #ffd66b;
+    border-width: 0 0 3px 3px;
+    rotate: 45deg;
+}
+
+#speech { flex: 1; font-size: 1.05rem; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* よほうの カレンダー */
+#calendar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+[data-phase="quiz"] #calendar { display: none; }
+[data-phase="quiz"]#play { grid-template-rows: auto minmax(150px, 1fr) auto; }
+
+.day {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 1px 0 3px;
+    line-height: 1.2;
+    background: white;
+    border: 3px solid #cfe6f5;
+    border-radius: 12px;
+}
+
+.day small { font-size: 0.75rem; font-weight: 700; }
+.day .weather-icon { width: 32px; height: 32px; }
+.day.now { background: #fff3cc; border-color: #f59e0b; animation: nudge 0.8s infinite; }
+.day.checked { background: #e3f5e6; border-color: #7cc48d; }
+.day.checked::after { content: '✓'; position: absolute; right: 2px; bottom: -2px; font-size: 1.1rem; font-weight: 800; color: #1f7a38; }
+
+@keyframes nudge { 50% { transform: translateY(-3px); } }
+
+/* グラフ */
+#board { min-height: 0; }
+.graph { display: flex; gap: 6px; height: 100%; padding: 8px; background: white; border: 4px solid #a9d8f5; border-radius: 22px; }
+.column-wrap { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+
+.column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    background: #f6fbff;
+    border: 3px solid #d9eaf5;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.column.focus { background: #fff3cc; border-color: #f59e0b; }
+
+.plot {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    min-height: 0;
+    background: repeating-linear-gradient(to top, transparent 0 calc(100% / var(--rows) - 1px), #c5dbe8 calc(100% / var(--rows) - 1px) calc(100% / var(--rows)));
+}
+
+.cell { position: relative; flex: 0 0 calc(100% / var(--rows)); min-height: 0; padding: 2px; }
+.picture .cell .weather-icon { height: 100%; }
+.bar .cell { padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.8); }
+.bar [data-kind="sun"] .cell { background: #ffb02e; }
+.bar [data-kind="cloud"] .cell { background: #97a5ba; }
+.bar [data-kind="rain"] .cell { background: #4a90e8; }
+.bar [data-kind="snow"] .cell { background: #7fcfe8; }
+.bar [data-kind="wind"] .cell { background: #5fbf9d; }
+.cell i { position: absolute; right: 3%; top: 50%; font-size: 1.35rem; font-style: normal; line-height: 1; transform: translateY(-50%); }
+.bar .cell i { right: 50%; transform: translate(50%, -50%); }
+.cell.matched .weather-icon { width: 72%; }
+.cell.lonely, .cell.extra { outline: 3px dashed #d9480f; outline-offset: -3px; border-radius: 8px; animation: blink 0.9s infinite; }
+
+@keyframes blink { 50% { opacity: 0.55; } }
+
+.foot { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 2px; line-height: 1.2; background: white; border-top: 3px solid #5b4636; }
+.foot .weather-icon { flex: none; width: 24px; height: 24px; }
+.foot b { font-size: 0.95rem; white-space: nowrap; }
+.number { font-size: 1.4rem; font-weight: 800; line-height: 1.25; text-align: center; color: #b3261e; background: white; border-top: 2px solid #d9eaf5; }
+
+.minus {
+    flex: none;
+    height: 40px;
+    font-size: 1.4rem;
+    line-height: 1;
+    background: #f3eefc;
+    border: 2px solid #ded3f5;
+    border-radius: 12px;
+}
+
+main .minus:disabled { color: #b9b0cc; cursor: default; }
+
+.axis { display: flex; flex: none; flex-direction: column-reverse; width: 20px; margin: 3px 0 34px; }
+.axis span { position: relative; top: -0.65em; flex: 0 0 calc(100% / var(--rows)); min-height: 0; font-size: 0.95rem; font-weight: 800; line-height: 1.3; text-align: right; }
+.graph:has(.minus) .axis { margin-bottom: 78px; }
+.graph:has(.number) .axis { margin-bottom: 64px; }
+
+/* ひょう */
+.table { width: 100%; font-weight: 800; background: white; border-collapse: collapse; }
+.table caption { padding-bottom: 6px; font-size: 1.1rem; }
+.table th, .table td { padding: 8px 2px; text-align: center; border: 3px solid #a9d8f5; }
+.table th { font-size: 0.9rem; background: #eef8ff; }
+.table .weather-icon { width: 38px; height: 38px; margin: 0 auto; }
+.table b { display: block; }
+.table td { font-size: 1.8rem; line-height: 1.4; }
+
+/* こたえる ところ */
+#panel { display: grid; gap: 8px; justify-items: center; align-content: center; min-height: 62px; }
+.left { font-size: 1.15rem; font-weight: 800; }
+.stepper { display: grid; grid-template-columns: 60px minmax(0, 1fr) 60px; align-items: center; gap: 8px; width: 100%; }
+.step { height: 60px; font-size: 1.9rem; line-height: 1; background: white; border: 3px solid #6d4bd1; border-radius: 50%; }
+main .step:disabled { color: #b9b0cc; border-color: #ded3f5; cursor: default; }
+
+.bag {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-content: center;
+    justify-items: center;
+    min-height: 80px;
+    padding: 4px;
+    font-size: clamp(1.35rem, 6.4vw, 1.6rem);
+    line-height: 1.35;
+    background: #f7e3cc;
+    border: 3px dashed #a8713e;
+    border-radius: 18px;
+}
+
+.bag em { grid-column: 1 / 7; font-size: 1rem; font-style: normal; font-weight: 700; text-align: center; color: #5b3a1c; }
+.answers { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 8px; width: 100%; }
+
+.answer {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 124px;
+    padding: 6px 2px;
+    line-height: 1.3;
+    background: white;
+    border: 4px solid #ded3f5;
+    border-radius: 20px;
+}
+
+.answer span { font-size: 2.4rem; line-height: 1.2; }
+.answer span .weather-icon { width: 52px; height: 52px; }
+.answer b { font-size: 1rem; }
+.answer small { display: flex; align-items: center; font-size: 0.85rem; }
+.answer small .weather-icon { width: 22px; height: 22px; }
+.answer.right { background: #fff3cc; border-color: #f59e0b; }
+.answer:disabled { cursor: default; }
+
+/* たび */
+#tripText { min-height: 3em; font-size: 1.1rem; font-weight: 800; line-height: 1.5; text-align: center; white-space: pre-line; word-break: keep-all; }
+#scene { position: relative; width: 100%; min-height: 0; border-radius: 26px; overflow: hidden; }
+#sky { position: absolute; inset: 0; }
+#sky svg { display: block; width: 100%; height: 100%; }
+#traveler { position: absolute; bottom: 4%; left: 50%; width: 38%; height: 52%; translate: -50% 0; }
+#traveler svg { display: block; width: 100%; height: 100%; }
+#traveler.hop { animation: hop-a 0.5s; }
+#traveler.again { animation-name: hop-b; }
+#ride { position: absolute; bottom: 6%; left: 5%; font-size: 3.6rem; line-height: 1; }
+#used { position: absolute; bottom: 38%; left: 24%; font-size: 2.2rem; line-height: 1; }
+#met { position: absolute; right: 4%; bottom: 8%; display: grid; justify-items: center; line-height: 1.1; }
+#met span { font-size: 3.6rem; animation: pop 0.5s; }
+#met b { order: -1; padding: 2px 10px; font-size: 0.95rem; background: #fff3cc; border: 3px solid #f59e0b; border-radius: 999px; }
+#flash { position: absolute; inset: 0; background: white; opacity: 0; pointer-events: none; }
+#flash.on { animation: flash 0.7s 0.5s; }
+
+@keyframes hop-a { 50% { transform: translateY(-7%); } }
+@keyframes hop-b { 50% { transform: translateY(-7%); } }
+@keyframes pop { 0% { transform: scale(0.2); } 70% { transform: scale(1.2); } }
+@keyframes flash { 20% { opacity: 0.85; } }
+
+.fall { animation: fall 2.4s linear infinite; }
+.fall.fast { animation-duration: 0.7s; }
+.blow { animation: blow 1.4s ease-in-out infinite alternate; }
+.drift { animation: drift 2.5s ease-in-out infinite alternate; }
+
+@keyframes fall { 0% { transform: translateY(-20px); } 100% { transform: translateY(24px); } }
+@keyframes blow { 0% { transform: translateX(-26px); } 100% { transform: translateX(26px); } }
+@keyframes drift { 100% { transform: translateX(6px); } }
+
+.burst {
+    position: absolute;
+    width: 38%;
+    aspect-ratio: 1;
+    background: repeating-conic-gradient(hsl(var(--hue) 95% 70%) 0 7deg, transparent 7deg 24deg);
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(transparent 14%, black 15% 40%, transparent 41% 47%, black 48% 66%, transparent 68%);
+    mask: radial-gradient(transparent 14%, black 15% 40%, transparent 41% 47%, black 48% 66%, transparent 68%);
+    translate: -50% -20%;
+    animation: burst 0.7s ease-out;
+}
+
+@keyframes burst { 0% { transform: scale(0.05); opacity: 0.3; } }
+
+#strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+#strip span { width: 28px; height: 28px; padding: 2px; border: 2px solid transparent; border-radius: 9px; }
+#strip .past { opacity: 0.35; }
+#strip .now { background: white; border-color: #f59e0b; }
+
+/* まいにちの きろく */
+#diary { width: min(460px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 16px 14px; color: inherit; text-align: center; background: #fff8e7; border: 5px solid #a9d8f5; border-radius: 28px; }
+#diary::backdrop { background: rgba(59, 48, 84, 0.45); }
+#diary p { margin: 6px 0 10px; font-weight: 700; word-break: keep-all; }
+#diary-graph { height: 270px; }
+#diary-graph .foot { flex-direction: column; }
+#diary-graph .axis { margin-bottom: 88px; }
+#diary-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 10px 0 14px; }
+#diary-days small { font-size: 0.7rem; }
+#diary-days .weather-icon { width: 28px; height: 28px; margin: 0 auto; }
+
+/* せまい画面では、4つ ならんでも なまえが 切れないように する */
+@media (max-width: 480px) {
+    .graph { gap: 4px; padding: 6px; }
+    #levels .choice { font-size: 0.85rem; }
+    #levels small { font-size: 0.7rem; }
+    .foot { gap: 1px; padding: 2px 0; }
+    .foot .weather-icon { width: 19px; }
+    .foot b { font-size: 0.8rem; }
+}
+
+/* 小さい スマホ */
+@media (orientation: portrait) and (max-height: 660px) {
+    #friend, #bubble { height: 74px; min-height: 74px; }
+    #speech { font-size: 0.95rem; line-height: 1.35; }
+    .place { min-height: 74px; }
+    .place-icon { font-size: 1.7rem; }
+    .day .weather-icon { width: 26px; height: 26px; }
+    .minus { height: 34px; }
+    .graph:has(.minus) .axis { margin-bottom: 72px; }
+    .answer { min-height: 104px; }
+    [data-screen="home"] #home, [data-screen="play"] #play { gap: 5px; }
+}
+
+/* タブレットでは、ぜんたいを 大きく */
+@media (min-width: 700px) and (min-height: 700px) {
+    :root { font-size: 21px; }
+    main { max-width: 720px; height: calc(100dvh - 76px - env(safe-area-inset-top)); }
+    #front { grid-template-columns: 120px 1fr; }
+    #friend, #bubble { height: 130px; }
+    .today-kind .weather-icon, .day .weather-icon { width: 54px; height: 54px; }
+    .foot .weather-icon { width: 34px; height: 34px; }
+    .axis { width: 28px; margin-bottom: 44px; }
+    .minus { height: 54px; }
+    .graph:has(.minus) .axis { margin-bottom: 102px; }
+    .graph:has(.number) .axis { margin-bottom: 84px; }
+    .cell i { font-size: 2.2rem; }
+    .stepper { grid-template-columns: 84px minmax(0, 1fr) 84px; }
+    .step { height: 84px; }
+    .answer { min-height: 190px; }
+    .answer span { font-size: 3.6rem; }
+    .answer span .weather-icon { width: 90px; height: 90px; }
+    .answer small .weather-icon { width: 34px; height: 34px; }
+    #strip span { width: 42px; height: 42px; }
+    #ride, #met span { font-size: 6rem; }
+    #used { font-size: 3.6rem; }
+}
+
+/* よこ長の画面では、左に よほうと ことば、右に グラフ */
+@media (orientation: landscape) {
+    main { max-width: 1100px; min-height: 290px; }
+    [data-screen="home"] #home { grid-template: auto auto auto 1fr / 1fr 1.3fr; column-gap: 14px; }
+    #home h2 { grid-column: 2; grid-row: 1; }
+    #today { grid-column: 1; grid-row: 1 / 4; }
+    #places { grid-column: 2; grid-row: 2 / 5; grid-template-columns: repeat(2, 1fr); }
+    #levels { grid-column: 1; grid-row: 4; align-self: start; }
+    [data-screen="play"] #play, [data-screen="play"] [data-phase="quiz"]#play { grid-template: auto auto 1fr / 1fr 1fr; column-gap: 14px; }
+    #front { grid-column: 1; grid-row: 1; }
+    #calendar { grid-column: 1; grid-row: 2; }
+    #panel { grid-column: 1; grid-row: 3; }
+    #board { grid-column: 2; grid-row: 1 / 4; }
+    #tripText { min-height: 0; }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .place { min-height: 0; padding: 2px 8px; }
+    .place-icon { font-size: 1.4rem; }
+    .place b { font-size: 0.95rem; }
+    .place small { font-size: 0.7rem; }
+    .found { font-size: 0.8rem; }
+    #friend, #bubble { height: 78px; min-height: 78px; }
+    #speech { font-size: 0.95rem; line-height: 1.35; }
+    .day .weather-icon { width: 26px; height: 26px; }
+    .minus { height: 34px; }
+    .graph:has(.minus) .axis { margin-bottom: 72px; }
+    .bag { min-height: 60px; font-size: 1.2rem; }
+    .answer { min-height: 100px; }
+    [data-screen="trip"] #trip { grid-template: auto auto auto 1fr / 1fr 1.6fr; column-gap: 14px; }
+    #scene { grid-column: 2; grid-row: 1 / 5; height: 100%; }
+    #tripText, #strip, #skipButton { grid-column: 1; }
+    #ride, #met span { font-size: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .day, .cell, .fall, .blow, .drift, #traveler, #met span, #flash.on, .burst { animation: none !important; }
+}

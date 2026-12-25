@@ -264,6 +264,10 @@
       "title": "My Little Shop",
       "description": "Count the coins and grow your shop!"
     },
+    "weather": {
+      "title": "Weather Trip",
+      "description": "Make a graph and set off on a trip!"
+    },
     "dressUp": {
       "title": "Dress-Up Game",
       "description": "Read the wish and dress up!"
