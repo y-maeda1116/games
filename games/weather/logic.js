@@ -5,6 +5,7 @@
  * どの おてんきも 1日は ある。日付は 'YYYY-MM-DD' の文字列で受け取る。
  */
 const WeatherLogic = (() => {
+  const { pick, shuffle } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   // item は その おてんきの日に 1つずつ使うもの（絵・なまえ・どうする・どうした）、ride は その おてんきに ぴったりの のりもの
   const KINDS = [
     { id: 'sun', name: 'はれ', item: ['🍦', 'アイス', 'たべる', 'たべた'], ride: ['🚗', 'くるま'] },
@@ -63,11 +64,6 @@ const WeatherLogic = (() => {
   const kindOf = (id) => KINDS.find((kind) => kind.id === id);
   const placeOf = (id) => PLACES.find((place) => place.id === id);
   const levelOf = (id) => LEVELS.find((level) => level.id === id);
-  const pick = (list, random) => list.at(Math.floor(random() * list.length));
-  function shuffle(list, random) {
-    const rest = [...list];
-    return list.map(() => rest.splice(Math.floor(random() * rest.length), 1)[0]);
-  }
   const countOf = (days, kind) => days.filter((day) => day === kind).length;
 
   /** 日数の わけ方を ぜんぶ ならべる。いちばん多いものは いつも1つ、かんたん のほかは いちばん少ないものも1つ */

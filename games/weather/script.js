@@ -3,47 +3,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.WeatherLogic;
   const Art = window.WeatherArt;
   const Dress = window.DressArt;
+  const { pick } = window.Dice;
+  const { make, makeButton, showScreen, setupSpeakButton } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const SAVE_KEY = 'weatherSave';
   const MAX_THINGS = 12;
   const NOTES = new Map([['easy', '1にちずつ'], ['medium', 'かぞえて つくる'], ['hard', 'ぼうグラフ']]);
 
   const $ = (id) => document.getElementById(id);
-  const pick = (list) => list.at(Math.floor(Math.random() * list.length));
   const nameOf = (kind) => Logic.kindOf(kind).name;
 
-  function load() {
-    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
-  }
-  function save() {
-    try { window.Players.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
-  }
+  const save = () => window.Players.save(SAVE_KEY, JSON.stringify(state));
 
-  const state = Logic.restore(load());
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
   let trip = null; // Logic.createTrip に、friend（ともだち）と clean（1回でできたか）を足したもの
   let build = null; // グラフづくり { counts, next, misses, checked, look, done }
   let quiz = null; // もんだい { index, value, misses, view, solved, wrong }
   let timers = [];
   let said = '';
 
-  const show = (name) => {
-    window.speechSynthesis?.cancel();
-    document.body.dataset.screen = name;
-    window.scrollTo(0, 0);
-  };
-  function make(tag, className, html = '') {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.innerHTML = html;
-    return element;
-  }
-  function button(className, html, label, onTap) {
-    const element = make('button', className, html);
-    element.type = 'button';
-    if (label) element.setAttribute('aria-label', label);
-    element.addEventListener('click', onTap);
-    return element;
-  }
   function say(text) {
     said = text;
     $('speech').textContent = text;
@@ -74,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (from.has(kind)) cell.classList.toggle('extra', i >= from.get(kind));
         return cell;
       });
-      const column = onAdd ? button('column', '', `${nameOf(kind)} ${count}にち`, () => onAdd(kind)) : make('div', 'column');
+      const column = onAdd ? makeButton('column', '', `${nameOf(kind)} ${count}にち`, () => onAdd(kind)) : make('div', 'column');
       if (!onAdd) {
         column.setAttribute('role', 'img');
         column.setAttribute('aria-label', `${nameOf(kind)} ${count}にち`);
@@ -88,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const wrap = make('div', 'column-wrap');
       wrap.append(column);
       if (onRemove) {
-        const minus = button('minus', '−', `${nameOf(kind)}を 1つ へらす`, () => onRemove(kind));
+        const minus = makeButton('minus', '−', `${nameOf(kind)}を 1つ へらす`, () => onRemove(kind));
         minus.disabled = count === 0;
         wrap.append(minus);
       }
@@ -111,14 +89,14 @@ document.addEventListener('DOMContentLoaded', () => {
     timers.forEach(clearTimeout);
     timers = [];
     drawHome();
-    show('home');
+    showScreen('home');
   }
 
   function drawHome() {
     const now = state.diary[today()];
     $('todayText').textContent = now ? `きょうの そとは ${nameOf(now)}！ きろく したよ` : 'まどの そとを みてね。きょうの おてんきは？';
     $('todayButtons').replaceChildren(...Logic.KINDS.map(({ id, name }) => {
-      const element = button('today-kind', `${Art.icon(id)}<b>${name}</b>`, '', () => {
+      const element = makeButton('today-kind', `${Art.icon(id)}<b>${name}</b>`, '', () => {
         Logic.writeDiary(state, today(), id);
         save();
         tune(659, 880);
@@ -128,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return element;
     }));
     $('levels').replaceChildren(...Logic.LEVELS.map(({ id, icon, name }) => {
-      const element = button('choice', `${icon} ${name}<small>${NOTES.get(id)}</small>`, '', () => {
+      const element = makeButton('choice', `${icon} ${name}<small>${NOTES.get(id)}</small>`, '', () => {
         if (state.level !== id) state.clean = 0;
         state.level = id;
         save();
@@ -141,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('places').replaceChildren(...Logic.PLACES.map((place) => {
       const left = Logic.tripsToOpen(state, place);
       const found = place.finds.map((find) => (state.finds.includes(find.id) ? `<i title="${find.name}">${find.emoji}</i>` : '<i class="hidden">？</i>')).join('');
-      const card = button('place', left > 0
+      const card = makeButton('place', left > 0
         ? `<span class="place-icon">🔒</span><b>？？？</b><small>あと ${left}かい たびを すると いけるよ</small>`
         : `<span class="place-icon">${place.icon}</span><b>${place.name}</b><span class="found">${found}</span>`, '', () => startTrip(place.id));
       card.disabled = left > 0;
@@ -175,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `${trip.place.name}の よほうだよ。1にちめの おてんきは どれ？ グラフを タッチしてね`
       : 'よほうを かぞえて、グラフを つくってね。グラフを タッチすると ふえるよ');
     drawBuild();
-    show('play');
+    showScreen('play');
   }
 
   function drawBuild() {
@@ -190,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return cell;
       }
       // かぞえた しるしを つけられる
-      const cell = button('day', html, `${i + 1}にち ${nameOf(kind)}`, () => {
+      const cell = makeButton('day', html, `${i + 1}にち ${nameOf(kind)}`, () => {
         if (build.checked.has(i)) build.checked.delete(i);
         else build.checked.add(i);
         sound(700, 760, 0.05);
@@ -205,9 +183,9 @@ document.addEventListener('DOMContentLoaded', () => {
       kinds: trip.kinds, counts: build.counts, rows: trip.level.rows, look: trip.level.look, numbers: isStep, focus: build.look,
       onAdd: build.done ? undefined : (isStep ? putDay : addOne), onRemove: build.done || isStep ? undefined : removeOne,
     }));
-    if (build.done) $('panel').replaceChildren(button('kids-button', '🎒 たびの じゅんび', '', () => startQuiz(0)));
+    if (build.done) $('panel').replaceChildren(makeButton('kids-button', '🎒 たびの じゅんび', '', () => startQuiz(0)));
     else if (isStep) $('panel').replaceChildren(make('p', 'left', `あと ${trip.days.length - build.next}にち`));
-    else $('panel').replaceChildren(button('kids-button', 'グラフが できた！', '', checkGraph));
+    else $('panel').replaceChildren(makeButton('kids-button', 'グラフが できた！', '', checkGraph));
   }
 
   /** かんたん: 光っている日の おてんきを、グラフの おなじ所に のせる */
@@ -310,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const cards = trip.kinds.map((kind) => {
         const { name, ride: [emoji, rideName] } = Logic.kindOf(kind);
         const isRide = task.type === 'most';
-        const card = button('answer', isRide ? `<span>${emoji}</span><b>${rideName}</b><small>${Art.icon(kind)}${name}</small>` : `<span>${Art.icon(kind)}</span><b>${name}</b>`,
+        const card = makeButton('answer', isRide ? `<span>${emoji}</span><b>${rideName}</b><small>${Art.icon(kind)}${name}</small>` : `<span>${Art.icon(kind)}</span><b>${name}</b>`,
           isRide ? `${name}の ${rideName}` : name, () => check(kind));
         card.dataset.kind = kind;
         card.disabled = solved;
@@ -329,8 +307,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sound(step > 0 ? 780 : 620, step > 0 ? 940 : 500, 0.07);
       drawQuiz();
     };
-    const less = button('step', '−', `${thing}を へらす`, change(-1));
-    const more = button('step', '＋', `${thing}を ふやす`, change(1));
+    const less = makeButton('step', '−', `${thing}を へらす`, change(-1));
+    const more = makeButton('step', '＋', `${thing}を ふやす`, change(1));
     less.disabled = solved || value === 0;
     more.disabled = solved || value >= MAX_THINGS;
     const bag = make('div', 'bag', value ? `<span>${emoji}</span>`.repeat(value) : `<em>＋で ${thing}を いれてね</em>`);
@@ -338,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
     bag.setAttribute('aria-label', `${thing} ${value}`);
     const row = make('div', 'stepper');
     row.append(less, bag, more);
-    const done = button('kids-button', solved ? 'ぴったり！' : 'これで いいよ！', '', () => check(quiz.value));
+    const done = makeButton('kids-button', solved ? 'ぴったり！' : 'これで いいよ！', '', () => check(quiz.value));
     done.disabled = solved || value === 0;
     $('panel').replaceChildren(row, done);
   }
@@ -390,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('ride').textContent = most ? Logic.kindOf(most).ride.at(0) : '🎒';
     $('strip').replaceChildren(...trip.days.map((kind) => make('span', '', Art.icon(kind))));
-    show('trip');
+    showScreen('trip');
 
     function outfitOf(kind) {
       const wear = { sun: ['hat', 'cap', 'yellow'], cloud: ['hat', 'cap', 'green'], rain: ['hand', 'umbrella', 'red'], snow: ['hat', 'knit', 'red'], wind: ['back', 'cape', 'orange'] }[kind];
@@ -483,20 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('diaryButton').addEventListener('click', showDiary);
   $('closeDiary').addEventListener('click', () => $('diary').close());
 
-  // 読み上げ（ブラウザについている機能だけを使う。日本語の声がない端末ではボタンを出さない）
-  const speech = window.speechSynthesis;
-  const japanese = () => speech?.getVoices().find((v) => v.lang.replace('_', '-').startsWith('ja'));
-  const updateSpeak = () => { $('speakButton').hidden = !japanese(); };
-  updateSpeak();
-  speech?.addEventListener?.('voiceschanged', updateSpeak);
-  $('speakButton').addEventListener('click', () => {
-    speech.cancel();
-    const words = new SpeechSynthesisUtterance(said);
-    words.lang = 'ja-JP';
-    words.voice = japanese();
-    words.rate = 0.85;
-    speech.speak(words);
-  });
+  setupSpeakButton($('speakButton'), () => said);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && document.body.dataset.screen === 'home') drawHome(); // つぎの日に なったとき
   });

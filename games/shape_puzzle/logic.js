@@ -5,6 +5,7 @@
  * だから、見本と ちがう ならべ方でも、ぴったり うまれば 正解と わかる。
  */
 const ShapeLogic = (() => {
+  const { pick } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   const STRIDE = 32; // 1れつの ますの数。どの えも これより小さい
 
   // 形の なまえと かど。1 = ますの 1ぺん
@@ -229,8 +230,6 @@ const ShapeLogic = (() => {
   };
 
   /* ---------- おまかせ ---------- */
-
-  const pick = (list, rng) => list.at(Math.floor(rng() * list.length));
 
   /** 長さ 1ぺん分より たくさん くっついているか（かどだけで つながる形を ふせぐ） */
   function touching(cells, other) {

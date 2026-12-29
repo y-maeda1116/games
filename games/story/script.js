@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const Scenes = window.StoryScenes;
   const Art = window.StoryArt;
   const { NOUNS, VERBS, wordOf } = window.StoryWords;
+  const { makeText, speakUnlessMuted } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const SAVE_KEY = 'storySave';
   const CHECK_WAIT = 1500; // 動いたあと、つぎの ことばを 言うまで
@@ -11,14 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const $ = (id) => document.getElementById(id);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const load = () => {
-    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
-  };
-  const save = () => {
-    try { window.Players.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても続ける */ }
-  };
+  const save = () => window.Players.save(SAVE_KEY, Logic.serialize(state));
 
-  const state = Logic.restore(load());
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
   let match = null; // 「おなじ えを つくろう」の とちゅう: { number, question, sentence }
   let slot = { kind: 'noun', index: 0 }; // いま えらんでいる 文の ばしょ
   let timers = [];
@@ -26,26 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const sentence = () => (match ? match.sentence : state.sentence);
   const tell = (text) => { $('message').textContent = text; };
-
-  function make(tag, className, content = '') {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.textContent = content;
-    return element;
-  }
-
-  /** つくった文を 声で読む（日本語の声がある端末だけ。音を消しているときは読まない） */
-  function say(text) {
-    const speech = window.speechSynthesis;
-    const voice = speech?.getVoices().find((v) => v.lang.startsWith('ja'));
-    if (!voice || $('soundButton').getAttribute('aria-pressed') !== 'true') return;
-    speech.cancel();
-    const words = new SpeechSynthesisUtterance(text);
-    words.lang = 'ja-JP';
-    words.voice = voice;
-    words.rate = 0.85;
-    speech.speak(words);
-  }
 
   // ---- ぶたい ----
 
@@ -144,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---- 文と カード ----
 
   function slotButton(kind, index, content) {
-    const button = make('button', `slot ${kind}`, content || '？');
+    const button = makeText('button', `slot ${kind}`, content || '？');
     const selected = slot.kind === kind && slot.index === index;
     button.classList.toggle('blank', !content);
     button.setAttribute('aria-pressed', String(selected));
@@ -177,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return button;
     };
     const unit = (...parts) => {
-      const element = make('div', 'unit');
+      const element = makeText('div', 'unit');
       element.append(...parts);
       return element;
     };
@@ -196,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let hinting = false;
 
   function card(kind, id, label, picture) {
-    const button = make('button', `card ${kind}`);
+    const button = makeText('button', `card ${kind}`);
     if (picture) button.append(picture);
     button.append(label);
     button.dataset.id = id;
@@ -209,10 +185,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const now = sentence();
     const open = Logic.openWords(state);
     const { kind, index } = slot;
-    const emoji = (id) => make('span', 'emoji', wordOf(id).emoji);
+    const emoji = (id) => makeText('span', 'emoji', wordOf(id).emoji);
     const lists = {
       noun: () => (match ? match.question.choices.nouns : open.nouns).map((id) => {
-        const picture = make('span', 'picture');
+        const picture = makeText('span', 'picture');
         picture.innerHTML = Art.icon(id);
         return card('noun', id, wordOf(id).name, picture.firstChild);
       }),
@@ -221,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mark: () => (now.verb ? Logic.marksOf(now.verb) : []).map((kana) => {
         const note = { が: 'する ほう', は: 'する ほう\n（わ と よむ）' }[kana]
           || wordOf(now.verb).marks.find(([k]) => k === kana)[2] + (kana === 'を' ? '\n（お と よむ）' : '');
-        return card('mark', kana, make('span', '', note), make('b', '', kana));
+        return card('mark', kana, makeText('span', '', note), makeText('b', '', kana));
       }),
     };
     const chosen = { noun: now.nouns.at(index), mark: now.marks.at(index), verb: now.verb, place: now.place }[kind];
@@ -273,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const scene = Scenes.build(event, now.nouns);
     setStage(scene, now.place, match ? 'きみの おはなし' : '');
     tell(Logic.textOf(now));
-    say(Logic.textOf(now, 'yomi'));
+    speakUnlessMuted(Logic.textOf(now, 'yomi'));
     run(scene, { onEnd: () => (match ? checkAnswer(event) : finishStory(event)) });
   }
 
@@ -424,10 +400,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const open = Logic.openWords(state);
     $('book-note').textContent = `${Logic.pageCount(state)} / ${Logic.PAGES}まい。 えを おすと もういちど みられるよ！`;
     $('book-pages').replaceChildren(...open.verbs.flatMap((verb) => {
-      const pages = make('div', 'pages');
+      const pages = makeText('div', 'pages');
       pages.append(...NOUNS.map(({ id, name }) => {
         const event = Logic.storyBy(state, verb, id);
-        const page = make('button', 'page', event ? '' : '？');
+        const page = makeText('button', 'page', event ? '' : '？');
         page.disabled = !event;
         page.setAttribute('aria-label', event ? `${name}が ${wordOf(verb).name}` : 'まだ みていない おはなし');
         if (event) {
@@ -443,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return page;
       }));
-      return [make('h3', '', `${wordOf(verb).emoji} だれが ${wordOf(verb).name}？`), pages];
+      return [makeText('h3', '', `${wordOf(verb).emoji} だれが ${wordOf(verb).name}？`), pages];
     }));
     $('book').showModal();
     $('book').scrollTop = 0;

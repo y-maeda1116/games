@@ -118,6 +118,16 @@ const Players = (() => {
   const getItem = (key) => localStorage.getItem(keyFor(playing, key));
   const setItem = (key, value) => localStorage.setItem(keyFor(playing, key), value);
 
+  // 保存できない設定（プライベートモードなど）でも そのまま遊べるように、ゲームでは この2つを使う
+  /** 記録の文字列。なければ（読めなくても）null */
+  function load(key) {
+    try { return getItem(key); } catch { return null; }
+  }
+  /** 記録を残す。残せなくても続ける */
+  function save(key, text) {
+    try { setItem(key, text); } catch { /* 保存できなくても遊べる */ }
+  }
+
   /** ページに もどってきたとき。ほかのページで子供が替わっていたら、その子の記録で開き直す */
   function onReturn() {
     const state = read();
@@ -133,7 +143,7 @@ const Players = (() => {
   document.addEventListener('visibilitychange', () => (document.hidden ? onLeave() : onReturn()));
 
   return {
-    ANIMALS, MAX, NAME_LENGTH, isEnglish, animalOf, nameOf, labelOf, keyFor, all, active, current, needsChoice, choose, add, edit, rest, getItem, setItem,
+    ANIMALS, MAX, NAME_LENGTH, isEnglish, animalOf, nameOf, labelOf, keyFor, all, active, current, needsChoice, choose, add, edit, rest, getItem, setItem, load, save,
   };
 })();
 

@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.ShopLogic;
   const Art = window.ShopArt;
   const Dress = window.DressArt;
+  const { pick } = window.Dice;
+  const { make, makeButton, showScreen, replay, setupSpeakButton } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const SAVE_KEY = 'shopSave';
   const TRAY_MAX = 24;
@@ -13,46 +15,21 @@ document.addEventListener('DOMContentLoaded', () => {
   ]);
 
   const $ = (id) => document.getElementById(id);
-  const pick = (list) => list.at(Math.floor(Math.random() * list.length));
   const yen = (n) => `${n}えん`;
 
-  function load() {
-    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
-  }
-  function save() {
-    try { window.Players.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
-  }
+  const save = () => window.Players.save(SAVE_KEY, JSON.stringify(state));
 
-  const state = Logic.restore(load());
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
   let day = null; // { shelf, orders, index, clean }
   let turn = null; // { order, phase, taken: Map(なまえ → こ), tray, misses, lookedFor }
   let said = '';
-
-  const show = (name) => {
-    window.speechSynthesis?.cancel();
-    document.body.dataset.screen = name;
-    window.scrollTo(0, 0);
-  };
-
-  function make(tag, className, html = '') {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.innerHTML = html;
-    return element;
-  }
-  function button(className, html, label, onTap) {
-    const element = make('button', className, html);
-    if (label) element.setAttribute('aria-label', label);
-    element.addEventListener('click', onTap);
-    return element;
-  }
 
   // ---- はじめ・お店・プレゼント ----
 
   function showStart() {
     const now = state.level && Logic.rangeOf(state.level).id;
     $('levels').replaceChildren(...[...LEVEL_CARDS].map(([id, [icon, name, note]]) => {
-      const card = button('level-card', `<span>${icon}</span><b>${name}</b><small>${note}</small>`, '', () => {
+      const card = makeButton('level-card', `<span>${icon}</span><b>${name}</b><small>${note}</small>`, '', () => {
         Logic.choose(state, id);
         save();
         sound(520, 780, 0.12);
@@ -61,14 +38,14 @@ document.addEventListener('DOMContentLoaded', () => {
       card.setAttribute('aria-pressed', String(id === now));
       return card;
     }));
-    show('start');
+    showScreen('start');
   }
 
   function showShop() {
     if (state.level === null) return showStart();
     if (state.gifts.length) return showGifts();
     drawShop();
-    show('shop');
+    showScreen('shop');
     const grown = Logic.grow(state);
     if (!grown) return undefined;
     save();
@@ -103,29 +80,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showGifts() {
-    $('gifts').replaceChildren(...state.gifts.map((gift) => button('gift-card', gift, 'これに する', () => {
+    $('gifts').replaceChildren(...state.gifts.map((gift) => makeButton('gift-card', gift, 'これに する', () => {
       if (!state.gifts.length) return;
       Logic.takeGift(state, gift);
       save();
       tune(659, 784, 988);
       showShop();
     })));
-    show('gift');
+    showScreen('gift');
   }
 
   // ---- お客さん ----
 
-  function randomOutfit() {
-    const slots = [['top', 1], ['bottom', 0.5], ['hat', 0.6], ['face', 0.3]];
-    return new Map(slots.filter(([, chance]) => Math.random() < chance).map(([slot]) => [slot, {
-      item: pick(Dress.ITEMS.filter((i) => i.slot === slot)).id, color: pick(Dress.COLORS).id,
-    }]));
-  }
-
   function openShop() {
     day = { ...Logic.createDay(state), index: 0, clean: 0, friend: null };
     tune(784, 659);
-    show('play');
+    showScreen('play');
     nextCustomer();
   }
 
@@ -133,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (day.index >= Logic.CUSTOMERS) return closeShop();
     turn = { order: day.orders.at(day.index), phase: 'pick', taken: new Map(), tray: [], misses: 0, lookedFor: null };
     day.friend = pick(Dress.FRIENDS.filter((f) => f.id !== day.friend)).id;
-    $('customer').innerHTML = Dress.drawFriend(day.friend, randomOutfit());
+    $('customer').innerHTML = Dress.drawFriend(day.friend, Dress.randomOutfit());
     $('customer').className = 'walk-in';
     say(Logic.orderText(turn.order));
     draw();
@@ -160,8 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function hop(className = 'hop') {
     $('customer').className = '';
-    void $('customer').offsetWidth; // アニメーションを はじめから やりなおす
-    $('customer').className = className;
+    replay($('customer'), className);
   }
 
   // ---- 1: しなものを とる ----
@@ -250,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (phase === 'pick' && !taken.size) $('bag').append(make('span', 'empty', 'ここに しなものを おくよ'));
     $('receipt').innerHTML = phase === 'pick' ? '' : receiptHtml(order, phase, misses);
 
-    $('tray').replaceChildren(...tray.map((c, i) => button('money', Art.money(c.value), `${yen(c.value)} もどす`, () => takeBack(i))));
+    $('tray').replaceChildren(...tray.map((c, i) => makeButton('money', Art.money(c.value), `${yen(c.value)} もどす`, () => takeBack(i))));
     if (phase === 'pay' && !tray.length) $('tray').append(make('span', 'empty', order.kind === 'change' ? 'ここに おつりを おくよ' : 'ここに おかねを おくよ'));
 
     drawChoices();
@@ -289,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('choices').className = phase === 'pick' ? 'shelf' : 'coins';
     if (phase === 'pick') {
       $('choices').replaceChildren(...day.shelf.map((good) => {
-        const card = button('shelf-good', `<span>${good.emoji}</span><em>${good.name}</em><b>${yen(good.price)}</b>`, '', () => takeGood(good));
+        const card = makeButton('shelf-good', `<span>${good.emoji}</span><em>${good.name}</em><b>${yen(good.price)}</b>`, '', () => takeGood(good));
         card.classList.toggle('look', good.name === lookedFor);
         return card;
       }));
@@ -297,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const used = new Set(tray.map((c) => c.index));
     $('choices').replaceChildren(...order.coins.map((value, i) => {
-      const coin = button('money', Art.money(value), yen(value), () => putMoney(value, order.kind === 'change' ? null : i));
+      const coin = makeButton('money', Art.money(value), yen(value), () => putMoney(value, order.kind === 'change' ? null : i));
       coin.disabled = phase === 'thanks' || used.has(i);
       return coin;
     }));
@@ -307,20 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('levelButton').addEventListener('click', showStart);
   $('doneButton').addEventListener('click', finish);
 
-  // 読み上げ（ブラウザについている機能だけを使う。日本語の声がない端末ではボタンを出さない）
-  const speech = window.speechSynthesis;
-  const japanese = () => speech?.getVoices().find((v) => v.lang.replace('_', '-').startsWith('ja'));
-  const updateSpeak = () => { $('speakButton').hidden = !japanese(); };
-  updateSpeak();
-  speech?.addEventListener?.('voiceschanged', updateSpeak);
-  $('speakButton').addEventListener('click', () => {
-    speech.cancel();
-    const words = new SpeechSynthesisUtterance(said);
-    words.lang = 'ja-JP';
-    words.voice = japanese();
-    words.rate = 0.85;
-    speech.speak(words);
-  });
+  setupSpeakButton($('speakButton'), () => said);
 
   showShop();
 });

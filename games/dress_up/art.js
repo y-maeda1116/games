@@ -3,6 +3,7 @@
  * 体の目安（240×340）: 頭は (120,105) 半径62、体は y155〜275、足は y270〜322。
  */
 const DressArt = (() => {
+  const { pick } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   const FRIENDS = [
     { id: 'kuma', name: 'くま', fur: '#c98d5a', inner: '#f3d3ae' },
     { id: 'usagi', name: 'うさぎ', fur: '#fbf3f0', inner: '#ffb9cc' },
@@ -128,7 +129,15 @@ const DressArt = (() => {
     return `<svg viewBox="${view}" aria-hidden="true">${item.draw(colorOf(colorId).code)}</svg>`;
   }
 
-  return { FRIENDS, ITEMS, COLORS, SLOTS, itemOf, colorOf, drawFriend, drawItem };
+  /** お店に来る おきゃくさんの服。上着は かならず着て、ほかは 着たり着なかったり */
+  function randomOutfit() {
+    const slots = [['top', 1], ['bottom', 0.5], ['hat', 0.6], ['face', 0.3]];
+    return new Map(slots.filter(([, chance]) => Math.random() < chance).map(([slot]) => [slot, {
+      item: pick(ITEMS.filter((i) => i.slot === slot)).id, color: pick(COLORS).id,
+    }]));
+  }
+
+  return { FRIENDS, ITEMS, COLORS, SLOTS, itemOf, colorOf, drawFriend, drawItem, randomOutfit };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DressArt;

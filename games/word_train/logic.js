@@ -7,6 +7,7 @@
  */
 const TrainLogic = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
+  const { shuffle } = isNode ? require('../../assets/js/dice') : window.Dice;
   const { WORDS, END_WORDS, wordOf } = isNode ? require('./words') : window.TrainWords;
 
   const LEVELS = {
@@ -24,16 +25,6 @@ const TrainLogic = (() => {
   /** 濁点・半濁点をとった文字。「が」と「か」を おなじと みる */
   const plain = (kana) => kana.normalize('NFD').at(0);
   const looksLinked = (tail, name) => plain(tail) === plain(headOf(name));
-
-  function shuffle(list, rng) {
-    const result = [...list];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      const [taken] = result.splice(i, 1, result.at(j));
-      result.splice(j, 1, taken);
-    }
-    return result;
-  }
 
   /** 走るたびに 1りょうずつ 長くなる */
   const goalOf = (trips) => Math.min(5 + trips, MAX_GOAL);

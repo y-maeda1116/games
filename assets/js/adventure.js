@@ -114,8 +114,8 @@ const Adventure = (() => {
     }));
   }
 
-  const read = (key) => { try { return window.Players.getItem(key); } catch { return null; } };
-  const write = (key, value) => { try { window.Players.setItem(key, JSON.stringify(value)); } catch { /* 保存できなくても遊べる */ } };
+  const read = (key) => window.Players.load(key);
+  const write = (key, value) => window.Players.save(key, JSON.stringify(value));
 
   const load = () => restore(read(SAVE_KEY), dayOf(new Date()));
   const save = (state) => write(SAVE_KEY, state);

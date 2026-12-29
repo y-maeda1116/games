@@ -76,9 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function flash(lane, name) {
-    lane.classList.remove(name);
-    void lane.offsetWidth; // アニメーションを はじめから やりなおす
-    lane.classList.add(name);
+    window.Kids.replay(lane, name);
     setTimeout(() => lane.classList.remove(name), 300);
   }
 

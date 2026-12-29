@@ -128,6 +128,17 @@ test('ほかのタブで子供が替わっても、開いているページの�
   expect(other.getItem('snakeBest')).toBeNull();
 });
 
+test('load と save は、保存できない設定でも 止まらない', () => {
+  const Players = open();
+  Players.save('snakeBest', '70');
+  expect(Players.load('snakeBest')).toBe('70');
+  expect(Players.load('まだない')).toBeNull();
+  jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+  jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+  expect(Players.load('snakeBest')).toBeNull();
+  expect(() => Players.save('snakeBest', '80')).not.toThrow();
+});
+
 describe('どのゲームも', () => {
   const games = fs.readdirSync(path.join(ROOT, 'games'));
   test.each(games)('%s は players.js を先に読み込み、localStorage を直接使わない', (game) => {

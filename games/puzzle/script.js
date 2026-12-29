@@ -4,7 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageArea = document.getElementById('message-area');
     const resetButton = document.getElementById('reset-button');
     const sample = document.getElementById('sample');
-    // 単体テストでは script.js だけを読み込むので、なくても動くようにする
+    const { shuffle } = window.Dice;
+    // 単体テストでは kids.js を読み込まないので、なくても動くようにする
     const kids = window.Kids ? window.Kids.setup() : null;
     const t = (key, params) => window.i18n.t(`games.puzzle.${key}`, params);
 
@@ -133,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slot.addEventListener('drop', handleDrop);
         }
 
-        shuffleArray(pieces).forEach(piece => {
+        shuffle(pieces).forEach(piece => {
             piecesArea.appendChild(piece);
             piece.addEventListener('dragstart', handleDragStart);
             piece.addEventListener('dragend', handleDragEnd);
@@ -141,14 +142,6 @@ document.addEventListener('DOMContentLoaded', () => {
             piece.addEventListener('touchmove', handleTouchMove, { passive: false });
             piece.addEventListener('touchend', handleTouchEnd, { passive: false });
         });
-    }
-
-    function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
     }
 
     // --- Drag and Drop Handlers ---
@@ -294,19 +287,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Shuffle pieces function
     function shufflePieces() {
-        // Get all pieces currently in the pieces area
-        const pieces = Array.from(piecesArea.querySelectorAll('.puzzle-piece'));
-        
-        // Remove all pieces from pieces area 
-        pieces.forEach(piece => piece.remove());
-        
-        // Shuffle the pieces array
-        shuffleArray(pieces);
-        
-        // Add shuffled pieces back to pieces area
-        pieces.forEach(piece => {
-            piecesArea.appendChild(piece);
-        });
+        // 置き場に のこっているピースだけを、まぜた順に入れなおす（append すると今の場所から動く）
+        piecesArea.append(...shuffle([...piecesArea.querySelectorAll('.puzzle-piece')]));
     }
 
     // Button event listeners

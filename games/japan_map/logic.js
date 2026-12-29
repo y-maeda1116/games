@@ -4,6 +4,7 @@
  */
 const MapLogic = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
+  const { shuffle } = isNode ? require('../../assets/js/dice') : window.Dice;
   const Shapes = isNode ? require('./shapes') : window.MapShapes;
   const { LIST, REGIONS } = isNode ? require('./prefectures') : window.MapPrefectures;
 
@@ -106,13 +107,6 @@ const MapLogic = (() => {
     const dy = center[1] - point[1];
     if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'みぎ' : 'ひだり';
     return dy > 0 ? 'した' : 'うえ';
-  }
-
-  function shuffle(items, rng = Math.random) {
-    const rest = [...items];
-    const result = [];
-    while (rest.length > 0) result.push(...rest.splice(Math.floor(rng() * rest.length), 1));
-    return result;
   }
 
   /**

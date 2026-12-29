@@ -4,6 +4,7 @@
  * ちがう もぐらを たたいても 点は へらない。
  */
 const MoleLogic = (() => {
+  const { pick } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   const HOLES = 9;
   const SECONDS = 45;
   const HIRAGANA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふほまみむめもやゆよらりるれろわをん';
@@ -18,7 +19,6 @@ const MoleLogic = (() => {
   const READ = 1.7; // 読んで考える あそびでは、出ている時間を のばす
 
   const int = (rng, min, max) => min + Math.floor(rng() * (max - min + 1));
-  const pick = (list, rng) => list.at(Math.floor(rng() * list.length));
 
   /** もんだいを1つ。{ text: 画面に出す もんだい, answer: 正しい ふだ } */
   function createQuestion(mode, level, rng) {

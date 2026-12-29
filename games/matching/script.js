@@ -2,7 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const gameBoard = document.getElementById('game-board');
     const messageArea = document.getElementById('message-area');
     const resetButton = document.getElementById('reset-button');
-    // 単体テストでは script.js だけを読み込むので、なくても動くようにする
+    const { shuffle } = window.Dice;
+    // 単体テストでは kids.js を読み込まないので、なくても動くようにする
     const kids = window.Kids ? window.Kids.setup() : null;
     const t = (key, params) => window.i18n.t(`games.matching.${key}`, params);
 
@@ -32,15 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let totalPairs = 0;
     let turns = 0;
     let boardId = 0; // 盤を作り直すたびに増える
-
-    // Function to shuffle an array (Fisher-Yates shuffle)
-    function shuffle(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
 
     /** 画面の向きに合わせて、カードが大きく見える ならべかたにする */
     function layout() {
@@ -148,13 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
     /** めくった回数の いちばん少ない記録を、種類と枚数ごとに残す */
     function saveRecord() {
         const key = `matchingTurns-${currentDeck}-${currentDifficulty}`;
-        try {
-            const best = Number(window.Players.getItem(key)) || Infinity;
-            if (turns < best) window.Players.setItem(key, String(turns));
-            return best !== Infinity && turns < best;
-        } catch {
-            return false; // 保存できなくても続ける
-        }
+        const best = Number(window.Players.load(key)) || Infinity;
+        if (turns < best) window.Players.save(key, String(turns));
+        return best !== Infinity && turns < best;
     }
 
     function celebrate() {
