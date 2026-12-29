@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const Art = window.MeasureArt;
   const Cards = window.MeasureCards;
   const Dress = window.DressArt;
+  const { pick } = window.Dice;
+  const { make, makeButton, showScreen, replay, setupSpeakButton } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const SAVE_KEY = 'measureSave';
   const THANKS_TIME = 2400;
@@ -15,17 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
   ]);
 
   const $ = (id) => document.getElementById(id);
-  const pick = (list) => list.at(Math.floor(Math.random() * list.length));
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function load() {
-    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
-  }
-  function save() {
-    try { window.Players.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
-  }
+  const save = () => window.Players.save(SAVE_KEY, JSON.stringify(state));
 
-  const state = Logic.restore(load());
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
   let day = null; // { orders, index, clean, friend }
   /**
    * いまの たのみごと。phase は touch（さわって はかる）→ answer（こたえる）→ thanks。
@@ -36,31 +32,16 @@ document.addEventListener('DOMContentLoaded', () => {
   let said = '';
 
   const show = (name) => {
-    window.speechSynthesis?.cancel();
     stopPouring();
-    document.body.dataset.screen = name;
-    window.scrollTo(0, 0);
+    showScreen(name);
   };
-
-  function make(tag, className, html = '') {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.innerHTML = html;
-    return element;
-  }
-  function button(className, html, label, onTap) {
-    const element = make('button', className, html);
-    if (label) element.setAttribute('aria-label', label);
-    if (onTap) element.addEventListener('click', onTap);
-    return element;
-  }
 
   // ---- はじめ・ずかん ----
 
   function showStart() {
     const now = state.level && Logic.rangeOf(state.level).id;
     $('levels').replaceChildren(...[...LEVEL_CARDS].map(([id, [icon, name, note]]) => {
-      const card = button('level-card', `<span>${icon}</span><b>${name}</b><small>${note}</small>`, '', () => {
+      const card = makeButton('level-card', `<span>${icon}</span><b>${name}</b><small>${note}</small>`, '', () => {
         Logic.choose(state, id);
         save();
         sound(520, 780, 0.12);
@@ -83,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('book').replaceChildren(...Cards.map((card, i) => {
       const owned = ownedOf(i);
       if (!owned) return make('span', 'card unknown', '？');
-      const face = button('card', `<span>${card.emoji}</span><small>${card.name}</small>`, '', () => readCard(card));
+      const face = makeButton('card', `<span>${card.emoji}</span><small>${card.name}</small>`, '', () => readCard(card));
       face.classList.toggle('shiny', owned > 1);
       return face;
     }));
@@ -94,20 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function readCard(card) {
     sound(660, 880, 0.1);
     const dialog = make('dialog', 'celebrate', `<div class="celebrate-emoji">${card.emoji}</div><h2>${card.name}</h2><p><b class="card-size">${card.size}</b>\n${card.text}</p>`);
-    dialog.append(button('kids-button', 'とじる', '', () => dialog.close()));
+    dialog.append(makeButton('kids-button', 'とじる', '', () => dialog.close()));
     dialog.addEventListener('close', () => dialog.remove());
     document.body.append(dialog);
     dialog.showModal();
   }
 
   // ---- お客さん ----
-
-  function randomOutfit() {
-    const slots = [['top', 1], ['bottom', 0.5], ['hat', 0.6], ['face', 0.3]];
-    return new Map(slots.filter(([, chance]) => Math.random() < chance).map(([slot]) => [slot, {
-      item: pick(Dress.ITEMS.filter((i) => i.slot === slot)).id, color: pick(Dress.COLORS).id,
-    }]));
-  }
 
   function openShop() {
     day = { orders: Logic.createDay(state), index: 0, clean: 0, friend: null };
@@ -123,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     turn = { order, phase: answering ? 'answer' : 'touch', on: [null, null], last: 1, weighed: new Set(), pieces: [], zero: order.zero, amount: 0, misses: 0, wrong: new Set() };
     if (!bonus) {
       day.friend = pick(Dress.FRIENDS.filter((f) => f.id !== day.friend)).id;
-      $('customer').innerHTML = Dress.drawFriend(day.friend, randomOutfit());
+      $('customer').innerHTML = Dress.drawFriend(day.friend, Dress.randomOutfit());
     }
     $('customer').className = 'walk-in';
     say(bonus ? 'いちばん おもい はこに、おれいの プレゼントが あるよ！' : Logic.askText(order));
@@ -139,8 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function hop(className = 'hop') {
     $('customer').className = '';
-    void $('customer').offsetWidth; // アニメーションを はじめから やりなおす
-    $('customer').className = className;
+    replay($('customer'), className);
   }
 
   // ---- てんびんと はりの うごき ----
@@ -256,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('scene').classList.remove('pouring');
   }
   function pourButton(className, html, direction) {
-    const element = button(className, html);
+    const element = makeButton(className, html);
     element.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
       stopPouring();
@@ -451,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (order.kind === 'compare') {
       const many = order.things.length > 2;
       choices.replaceChildren(...order.things.map((item, i) => {
-        const card = button('thing', `${Art.icon(item)}<em>${item.name}</em>`, '', () => (turn.phase === 'touch' ? placeThing(i) : reply(i)));
+        const card = makeButton('thing', `${Art.icon(item)}<em>${item.name}</em>`, '', () => (turn.phase === 'touch' ? placeThing(i) : reply(i)));
         card.classList.toggle('on', phase === 'touch' && turn.on.includes(i));
         card.classList.toggle('empty', turn.wrong.has(i));
         card.disabled = phase === 'answer' && turn.wrong.has(i);
@@ -472,17 +445,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (phase === 'touch') {
-      const back = button('tool back', '➖<em>とる</em>', '', () => takePiece());
+      const back = makeButton('tool back', '➖<em>とる</em>', '', () => takePiece());
       back.disabled = !turn.pieces.length;
       const adds = order.kind === 'weights'
-        ? order.coins.map((value) => button('tool coin', Art.weightIcon(value), `${value}グラムの おもり`, () => addPiece(value)))
-        : [button('tool add', '➕<em>つみき</em>', '', () => addPiece(1))];
+        ? order.coins.map((value) => makeButton('tool coin', Art.weightIcon(value), `${value}グラムの おもり`, () => addPiece(value)))
+        : [makeButton('tool add', '➕<em>つみき</em>', '', () => addPiece(1))];
       if (order.kind === 'weights') adds.forEach((add) => { add.disabled = Logic.sum(turn.pieces) > order.target; });
       choices.replaceChildren(back, ...adds);
       return;
     }
     choices.replaceChildren(...order.choices.map((value) => {
-      const card = button('answer', Logic.valueText(order, value), '', () => reply(value));
+      const card = makeButton('answer', Logic.valueText(order, value), '', () => reply(value));
       card.disabled = turn.wrong.has(value);
       return card;
     }));
@@ -499,20 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('openButton').addEventListener('click', openShop);
   $('levelButton').addEventListener('click', showStart);
 
-  // 読み上げ（ブラウザについている機能だけを使う。日本語の声がない端末ではボタンを出さない）
-  const speech = window.speechSynthesis;
-  const japanese = () => speech?.getVoices().find((v) => v.lang.replace('_', '-').startsWith('ja'));
-  const updateSpeak = () => { $('speakButton').hidden = !japanese(); };
-  updateSpeak();
-  speech?.addEventListener?.('voiceschanged', updateSpeak);
-  $('speakButton').addEventListener('click', () => {
-    speech.cancel();
-    const words = new SpeechSynthesisUtterance(said);
-    words.lang = 'ja-JP';
-    words.voice = japanese();
-    words.rate = 0.85;
-    speech.speak(words);
-  });
+  setupSpeakButton($('speakButton'), () => said);
 
   showRoom();
 });

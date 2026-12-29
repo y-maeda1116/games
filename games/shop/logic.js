@@ -6,6 +6,7 @@
  * まちがえても へるものは ない。1日ごとに、できぐあいで つぎの日の むずかしさが 少しだけ かわる。
  */
 const ShopLogic = (() => {
+  const { pick, sample } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   const CUSTOMERS = 5;               // 1日の お客さん
   const STAGES = [                   // sales は、その大きさになるのに いる 💰
     { name: 'やたい', sales: 0 }, { name: 'ちいさな おみせ', sales: 5 }, { name: 'まちの おみせ', sales: 15 },
@@ -45,11 +46,6 @@ const ShopLogic = (() => {
   ];
   const STARTS = [{ id: 'easy', from: 1, to: 3 }, { id: 'medium', from: 4, to: 5 }, { id: 'hard', from: 6, to: 8 }];
 
-  const pick = (list, rng) => list.at(Math.floor(rng() * list.length));
-  function sample(list, count, rng) {
-    const rest = [...list];
-    return Array.from({ length: Math.min(count, rest.length) }, () => rest.splice(Math.floor(rng() * rest.length), 1)[0]);
-  }
   const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 
   // ---- 進みぐあい ----

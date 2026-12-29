@@ -24,26 +24,15 @@ document.addEventListener('DOMContentLoaded', () => {
     [0.9, 0.12], [0.3, 0.92], [0.12, 0.08], [0.7, 0.93], [0.05, 0.7], [0.4, 0.08], [0.95, 0.9], [0.55, 0.06],
   ];
 
+  const { pick } = window.Dice;
+  const { make, showScreen, replay, setupSpeakButton } = window.Kids;
   const $ = (id) => document.getElementById(id);
-  const pick = (list) => list.at(Math.floor(Math.random() * list.length));
-  const make = (tag, className, html = '') => {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.innerHTML = html;
-    return element;
-  };
   const sound = window.Arena.createSound($('soundButton'));
   const tune = (...notes) => notes.forEach((n, i) => setTimeout(() => sound(n, n, 0.16), i * 110));
 
-  /** 保存できない設定（プライベートモードなど）でも、そのまま遊べるようにする */
-  function load() {
-    try { return Logic.restore(window.Players.getItem(SAVE_KEY)); } catch { return Logic.createState(); }
-  }
-  function save() {
-    try { window.Players.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* 保存できなくても続ける */ }
-  }
+  const save = () => window.Players.save(SAVE_KEY, JSON.stringify(state));
 
-  let state = load();
+  let state = Logic.restore(window.Players.load(SAVE_KEY));
   let round = null;      // { items, index, missed, stars, levelUps, area }
   let timer = null;      // つぎの問題へ すすむまでの待ち
   let hatching = null;   // { id, taps, born }
@@ -53,9 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function show(name) {
     clearTimeout(timer);
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    document.body.dataset.screen = name;
-    window.scrollTo(0, 0);
+    showScreen(name);
   }
 
   /** いま見せる画面を、進みぐあいから決める */
@@ -114,11 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return thing;
   }
 
-  function hop(element) {
-    element.classList.remove('hop');
-    void element.offsetWidth; // アニメーションを はじめから やりなおす
-    element.classList.add('hop');
-  }
+  const hop = (element) => replay(element, 'hop');
 
   function tapFriend(friend, thing) {
     const { ate, grew } = Logic.feed(state, friend.id);
@@ -284,9 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.disabled = true;
       button.classList.add('wrong');
     } else {
-      button.classList.remove('shake');
-      void button.offsetWidth;
-      button.classList.add('shake');
+      replay(button, 'shake');
     }
     feedback(`${pick(CHEER)} ${question.hint}`, 'cheer');
     if (question.hintShow && !$('question-show').querySelector('.hint-show')) {
@@ -437,20 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.href = '../../index.html';
   });
 
-  // 読み上げ（ブラウザについている機能だけを使う。日本語の声がない端末ではボタンを出さない）
-  const speech = window.speechSynthesis;
-  const japanese = () => speech?.getVoices().find((v) => v.lang.replace('_', '-').startsWith('ja'));
-  const updateSpeak = () => { $('speak-button').hidden = !japanese(); };
-  updateSpeak();
-  speech?.addEventListener?.('voiceschanged', updateSpeak);
-  $('speak-button').addEventListener('click', () => {
-    speech.cancel();
-    const words = new SpeechSynthesisUtterance(round.items.at(Math.min(round.index, round.items.length - 1)).question.say);
-    words.lang = 'ja-JP';
-    words.voice = japanese();
-    words.rate = 0.85;
-    speech.speak(words);
-  });
+  setupSpeakButton($('speak-button'), () => round.items.at(Math.min(round.index, round.items.length - 1)).question.say);
 
   // 開いたまま日がかわったら、もどってきたときに たまごが うまれるようにする
   let shownDay = today();

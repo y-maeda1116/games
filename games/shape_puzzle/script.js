@@ -2,6 +2,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.ShapeLogic;
   const { BOXES, face } = window.ShapePictures;
+  const { make, showScreen } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const { KINDS, turnOf, turns, covered } = Logic;
 
@@ -21,13 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const read = (key) => {
     try {
-      const value = JSON.parse(window.Players.getItem(key));
+      const value = JSON.parse(window.Players.load(key));
       return Array.isArray(value) ? value : [];
     } catch { return []; }
   };
-  const write = (key, values) => {
-    try { window.Players.setItem(key, JSON.stringify(values)); } catch { /* 保存できなくても遊べる */ }
-  };
+  const write = (key, values) => window.Players.save(key, JSON.stringify(values));
   const cleared = new Set(read('shapePuzzleCleared')); // 'heart:easy' のような文字
   const recipes = new Set(read('shapePuzzleRecipes')); // 'small+small+square' のような文字
   let creatures = read('shapePuzzleCreatures'); // { name, model }
@@ -79,17 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return face(x + 0.5, y + 0.42, 0.2);
   }
 
-  function element(tag, className, html = '') {
-    const node = document.createElement(tag);
-    node.className = className;
-    node.innerHTML = html; // 中身は すべて このゲームの中で作った文字
-    return node;
-  }
-
-  function show(screen) {
-    document.body.dataset.screen = screen;
-    window.scrollTo(0, 0);
-  }
   const say = (text) => { $('message').textContent = text; };
 
   /* ---------- えらぶ画面 ---------- */
@@ -103,13 +91,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function pictureCard(picture, isNext) {
     const done = isDone(picture);
-    const card = element('button', `picture${done ? ' done' : ''}${isNext ? ' next' : ''}`);
+    const card = make('button', `picture${done ? ' done' : ''}${isNext ? ' next' : ''}`);
     card.dataset.picture = picture.id;
     card.innerHTML = done
       ? modelSvg(colorOf.get(picture.id), picture.art)
       : svg(Logic.boxOf(picture.cells), 0.4, `<path class="shadow" d="${Logic.outline(picture.cells)}"/>`);
-    card.append(element('span', '', picture.name));
-    if (done) card.append(element('span', 'mark', cleared.has(`${picture.id}:hard`) ? '👑' : '⭐'));
+    card.append(make('span', '', picture.name));
+    if (done) card.append(make('span', 'mark', cleared.has(`${picture.id}:hard`) ? '👑' : '⭐'));
     card.addEventListener('click', () => start(picture));
     return card;
   }
@@ -117,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function openMenu() {
     endDrag();
     game = null;
-    show('menu');
+    showScreen('menu');
     const next = nextPicture();
     const count = pictures.filter(isDone).length;
     $('continueButton').textContent = count > 0 ? 'つづき ▶' : 'スタート ▶';
@@ -133,9 +121,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return placedPath({ kind, turn: 0, color, x: width - w - 0.3, y: 2 - h });
       }).join('');
       const icons = svg({ x: 0, y: 0, w: width - 0.3, h: 2 }, 0.05, row);
-      const grid = element('div', 'pictures');
+      const grid = make('div', 'pictures');
       grid.append(...pictures.filter((p) => p.box === box).map((p) => pictureCard(p, p === next)));
-      return [element('h2', '', icons), grid];
+      return [make('h2', '', icons), grid];
     }));
   }
   const sizeOf = (kind) => ({ w: turnOf(kind, 0).w, h: turnOf(kind, 0).h });
@@ -143,15 +131,15 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- ずかん ---------- */
 
   function openBook() {
-    show('book');
+    showScreen('book');
     $('recipes').replaceChildren(...allRecipes.map((recipe) => (recipes.has(recipe.id)
-      ? element('div', 'recipe', `${recipeSvg(recipe)}<span>${recipe.a === recipe.b ? `${name(recipe.a)} 2まい` : `${name(recipe.a)}と ${name(recipe.b)}`}</span><b>${name(recipe.result)}</b>`)
-      : element('div', 'recipe unknown', '？'))));
+      ? make('div', 'recipe', `${recipeSvg(recipe)}<span>${recipe.a === recipe.b ? `${name(recipe.a)} 2まい` : `${name(recipe.a)}と ${name(recipe.b)}`}</span><b>${name(recipe.result)}</b>`)
+      : make('div', 'recipe unknown', '？'))));
     $('creatureNote').textContent = creatures.length > 0
       ? 'さいきん うまれた いきものたち' : '「なぞの いきもの」で あそぶと、ここに あつまるよ。';
     $('creatures').replaceChildren(...creatures.map((c) => {
-      const card = element('div', 'picture done', modelSvg(c.model, creatureFace(c.model)));
-      card.append(element('span', '', c.name));
+      const card = make('div', 'picture done', modelSvg(c.model, creatureFace(c.model)));
+      card.append(make('span', '', c.name));
       return card;
     }));
   }
@@ -169,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pieces = picture.kinds.map((kind, color) => (
       { kind, turn: Math.floor(Math.random() * turns(kind).length), x: 0, y: 0, on: false, color: color % COLORS }));
     game = { picture, pieces, misses: 0, won: false, found: [], target: new Set(picture.cells) };
-    show('play');
+    showScreen('play');
     board.classList.remove('won');
     $('win').hidden = true;
     $('tray').hidden = false;
@@ -205,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('tray').style.setProperty('--columns', count > 4 ? 4 : count);
     const largest = Math.max(...game.pieces.flatMap(({ kind }) => [sizeOf(kind).w, sizeOf(kind).h]));
     $('tray').replaceChildren(...game.pieces.map((piece) => {
-      piece.slot = element('button', 'slot', svg({ x: 0, y: 0, w: largest, h: largest }, 0.12, ''));
+      piece.slot = make('button', 'slot', svg({ x: 0, y: 0, w: largest, h: largest }, 0.12, ''));
       piece.slot.setAttribute('aria-label', name(piece.kind));
       piece.largest = largest;
       listen(piece.slot, piece);
@@ -345,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('tray').hidden = true;
     $('hintButton').hidden = true;
     $('win').hidden = false;
-    $('winRecipes').replaceChildren(...game.found.slice(-2).map((r) => element('span', '', `${r.isNew ? '📖 ' : ''}${recipeText(r)}`)));
+    $('winRecipes').replaceChildren(...game.found.slice(-2).map((r) => make('span', '', `${r.isNew ? '📖 ' : ''}${recipeText(r)}`)));
 
     let boxDone = false;
     if (picture.random) {

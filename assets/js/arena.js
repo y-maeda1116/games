@@ -12,17 +12,15 @@ const Arena = (() => {
     ['ArrowRight', [1, 0]], ['KeyD', [1, 0]],
   ]);
 
-  /** 保存はプライベートモードなどで例外になることがあるので、失敗しても遊べるようにする */
-  const storeIn = (open) => ({
+  /** 音の設定。子供ごとではなく、端末のもの。保存できなくても遊べるようにする */
+  const device = {
     get(key) {
-      try { return open().getItem(key); } catch { return null; }
+      try { return localStorage.getItem(key); } catch { return null; }
     },
     set(key, value) {
-      try { open().setItem(key, value); } catch { /* 保存できなくても続ける */ }
+      try { localStorage.setItem(key, value); } catch { /* 保存できなくても続ける */ }
     },
-  });
-  const device = storeIn(() => localStorage); // 音の設定など、端末のもの
-  const records = storeIn(() => window.Players); // 子供ごとの記録
+  };
 
   /** 画面いっぱいの canvas。返り値の size は CSS ピクセル */
   function fitCanvas(canvas) {
@@ -202,10 +200,10 @@ const Arena = (() => {
   /** 記録を更新したら true */
   function saveBest(key, value) {
     if (value <= readBest(key)) return false;
-    records.set(key, String(value));
+    window.Players.save(key, String(value));
     return true;
   }
-  const readBest = (key) => Number(records.get(key)) || 0;
+  const readBest = (key) => Number(window.Players.load(key)) || 0;
 
   /** 順位表。上位 max 件と、圏外なら自分の行を出す */
   function showRanking(list, entries, max) {

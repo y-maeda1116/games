@@ -4,6 +4,7 @@
  * 絵は毎回くみあわせがかわる。
  */
 const SpotLogic = (() => {
+  const { shuffle } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   const COLS = 4;
   const ROWS = 3;
   const LEVELS = new Map([['easy', 3], ['medium', 5], ['hard', 7]]);
@@ -48,15 +49,6 @@ const SpotLogic = (() => {
         ['🌽', 'とうもろこし'], ['🥕', 'にんじん'], ['🎃', 'かぼちゃ'], ['🚜', 'トラクター', true], ['🥚', 'たまご'], ['🍓', 'いちご']],
     },
   ];
-
-  function shuffle(list, rng) {
-    const result = [...list];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
-  }
 
   const toThing = ([emoji, name, turns = false]) => ({ emoji, name, turns });
 

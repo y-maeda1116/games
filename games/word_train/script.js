@@ -2,6 +2,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.TrainLogic;
   const { WORDS } = window.TrainWords;
+  const { makeText, speakUnlessMuted } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const SAVE_KEY = 'wordTrainSave';
 
@@ -16,42 +17,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const $ = (id) => document.getElementById(id);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const load = () => {
-    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
-  };
-  const save = () => {
-    try { window.Players.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても続ける */ }
-  };
+  const save = () => window.Players.save(SAVE_KEY, Logic.serialize(state));
 
-  const state = Logic.restore(load());
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
   let missed = false; // いまの ことばの つぎを、まちがえたか
   let running = false; // えきに ついて 走っている とちゅう
 
-  function make(tag, className, content = '') {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.textContent = content;
-    return element;
-  }
-
   function picture(name) {
-    const element = make('span', 'picture');
+    const element = makeText('span', 'picture');
     element.innerHTML = Logic.wordOf(name).picture;
     element.setAttribute('aria-hidden', 'true');
     return element;
-  }
-
-  /** つながった ことばを 声で読む（日本語の声がある端末だけ。音を消しているときは読まない） */
-  function say(name) {
-    const speech = window.speechSynthesis;
-    const voice = speech?.getVoices().find((v) => v.lang.startsWith('ja'));
-    if (!voice || $('soundButton').getAttribute('aria-pressed') !== 'true') return;
-    speech.cancel();
-    const words = new SpeechSynthesisUtterance(name);
-    words.lang = 'ja-JP';
-    words.voice = voice;
-    words.rate = 0.85;
-    speech.speak(words);
   }
 
   const place = () => PLACES.at(state.trips % PLACES.length);
@@ -59,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /** 文の中の 「」を、目立つ文字にして出す */
   function tell(text, hint = false) {
     $('ask').replaceChildren(...text.split(/(「.」)/).map((part) => (
-      /^「.」$/.test(part) ? make('b', '', part.at(1)) : part)));
+      /^「.」$/.test(part) ? makeText('b', '', part.at(1)) : part)));
     $('ask').classList.toggle('hint', hint);
   }
 
@@ -70,18 +46,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function car(name, index) {
-    const element = make('div', 'car');
+    const element = makeText('div', 'car');
     element.style.setProperty('--color', CAR_COLORS.at(index % CAR_COLORS.length));
-    const label = make('span', 'word', name.slice(0, -1));
-    label.append(make('b', '', Logic.tailOf(name)));
+    const label = makeText('span', 'word', name.slice(0, -1));
+    label.append(makeText('b', '', Logic.tailOf(name)));
     element.append(picture(name), label);
     return element;
   }
 
   function engine() {
-    const element = make('button', 'engine');
+    const element = makeText('button', 'engine');
     element.setAttribute('aria-label', 'うんてんしゅを かえる');
-    element.append(make('span', 'smoke', '💨'), make('span', 'driver', Logic.DRIVERS.at(state.driver)));
+    element.append(makeText('span', 'smoke', '💨'), makeText('span', 'driver', Logic.DRIVERS.at(state.driver)));
     element.addEventListener('click', () => {
       if (running) return;
       state.driver = (state.driver + 1) % Logic.driversOf(state).length;
@@ -106,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { sky, land, things } = place();
     $('scene').style.setProperty('--sky', sky);
     $('scene').style.setProperty('--land', land);
-    $('scenery').replaceChildren(make('span', 'station', '🚉'), ...things.map((t) => make('span', '', t)));
+    $('scenery').replaceChildren(makeText('span', 'station', '🚉'), ...things.map((t) => makeText('span', '', t)));
   }
 
   function showProgress() {
@@ -119,8 +95,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function showCards() {
     $('cards').className = state.level;
     $('cards').replaceChildren(...state.cards.map((name) => {
-      const element = make('button', 'card');
-      element.append(picture(name), make('span', 'word', name));
+      const element = makeText('button', 'card');
+      element.append(picture(name), makeText('span', 'word', name));
       element.setAttribute('aria-label', name);
       element.addEventListener('click', () => tap(name, element));
       return element;
@@ -141,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (running) return;
     const last = state.train.at(-1);
     const result = Logic.choose(state, name);
-    say(name);
+    speakUnlessMuted(name);
     if (result === 'ok') {
       window.PlayLog?.answer('train.link', !missed);
       missed = false;
@@ -203,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 走っている とちゅうで とじても、きろくは のこる
     const next = { ...state };
     const friend = Logic.arrive(next);
-    try { window.Players.setItem(SAVE_KEY, Logic.serialize(next)); } catch { /* 保存できなくても続ける */ }
+    window.Players.save(SAVE_KEY, Logic.serialize(next));
     await parading;
     Object.assign(state, next);
     tune(523, 659, 784, 1047);
@@ -234,8 +210,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('book-words').replaceChildren(...[...WORDS].sort((a, b) => isKnown(b) - isKnown(a)).map((word) => {
       const { name } = word;
       const known = isKnown(word);
-      const element = make('div', known ? 'entry' : 'entry unknown');
-      element.append(known ? picture(name) : make('span', 'picture', '？'), make('span', 'word', known ? name : ''));
+      const element = makeText('div', known ? 'entry' : 'entry unknown');
+      element.append(known ? picture(name) : makeText('span', 'picture', '？'), makeText('span', 'word', known ? name : ''));
       return element;
     }));
     $('book').showModal();

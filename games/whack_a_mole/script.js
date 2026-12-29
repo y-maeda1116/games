@@ -66,9 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (kind === 'other') {
       sound(330, 300, 0.1);
       $('message').textContent = `それは「${label}」だよ。${game.question.text}`;
-      hole.classList.remove('other');
-      void hole.offsetWidth; // アニメーションを はじめから やりなおす
-      hole.classList.add('other');
+      window.Kids.replay(hole, 'other');
       return;
     }
     tune(660, points > 1 ? 1320 : 880);

@@ -5,6 +5,7 @@
  */
 const ExplorerLogic = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
+  const { shuffle } = isNode ? require('../../assets/js/dice') : window.Dice;
   const { ANIMALS, PRINT_NAMES, animalOf, animalsIn } = isNode ? require('./animals') : window.ExplorerAnimals;
 
   const WIDTH = 400;
@@ -20,15 +21,6 @@ const ExplorerLogic = (() => {
     { need: 60, icon: '👑', name: 'いきもの だいはかせ' },
   ];
 
-  function shuffle(list, rng) {
-    const result = [...list];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      const [taken] = result.splice(i, 1, result.at(j));
-      result.splice(j, 1, taken);
-    }
-    return result;
-  }
   const between = (rng, from, to) => from + rng() * (to - from);
 
   // ---- きろく ----

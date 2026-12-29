@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.RobotLogic;
   const Art = window.RobotArt;
   const { WORLDS } = window.RobotStages;
+  const { make, replay } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const $ = (id) => document.getElementById(id);
 
@@ -26,26 +27,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const count = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
   function load() {
     let data = null;
-    try { data = JSON.parse(window.Players.getItem(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
+    try { data = JSON.parse(window.Players.load(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
     const cleared = new Map(Object.entries(data?.cleared ?? {}).filter(([, n]) => count(n)));
     return { cleared, random: count(data?.random), look: count(data?.look) };
   }
   const save = load();
   function store() {
     const data = { ...save, cleared: Object.fromEntries(save.cleared) };
-    try { window.Players.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* 保存できなくても遊べる */ }
+    window.Players.save(SAVE_KEY, JSON.stringify(data));
   }
   const points = () => STAGES.filter((s) => save.cleared.has(s.id)).length + save.random;
   const look = () => {
     const chosen = Art.LOOKS.at(save.look);
     return chosen && chosen.need <= points() ? chosen : Art.LOOKS[0];
-  };
-
-  const element = (tag, className, html = '') => {
-    const e = document.createElement(tag);
-    e.className = className;
-    e.innerHTML = html;
-    return e;
   };
 
   // ---- えらぶ画面 ----
@@ -61,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('looks').replaceChildren(...Art.LOOKS.map((item, i) => {
       const open = item.need <= points();
-      const button = element('button', 'look', open ? Art.robot(item) : '❔');
+      const button = make('button', 'look', open ? Art.robot(item) : '❔');
       button.disabled = !open;
       button.setAttribute('aria-label', open ? item.name : 'まだ ひみつ');
       button.setAttribute('aria-pressed', String(item === look()));
@@ -79,12 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const next = nextStage();
     $('worlds').replaceChildren(...WORLDS.map((world) => {
-      const section = element('section', 'world', `<h2>${world.icon} ${world.name}</h2>`);
-      const row = element('div', 'stages');
+      const section = make('section', 'world', `<h2>${world.icon} ${world.name}</h2>`);
+      const row = make('div', 'stages');
       row.append(...STAGES.filter((s) => s.world === world).map((item) => {
         const used = save.cleared.get(item.id);
         const mark = used ? (used <= Logic.createStage(item.source).best ? '👑' : '⭐') : '';
-        const button = element('button', 'stage', `${item.number}<span class="mark">${mark}</span>`);
+        const button = make('button', 'stage', `${item.number}<span class="mark">${mark}</span>`);
         button.dataset.stage = item.id;
         button.classList.toggle('next', item === next);
         button.classList.toggle('cleared', Boolean(used));
@@ -159,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function cardButton(card) {
     const { label, icon } = Art.CARDS.get(card);
-    const button = element('button', `card ${card}`, `${icon}<b>${label}</b>`);
+    const button = make('button', `card ${card}`, `${icon}<b>${label}</b>`);
     button.dataset.card = card;
     return button;
   }
@@ -170,13 +164,13 @@ document.addEventListener('DOMContentLoaded', () => {
     board.style.setProperty('--rows', stage.rows);
     board.setAttribute('aria-label', 'ロボットと おうちの ちず');
     board.replaceChildren(...stage.tiles.flatMap((row, y) => row.map((tile, x) => {
-      const cell = element('div', 'cell', TILES.get(tile) ?? '');
+      const cell = make('div', 'cell', TILES.get(tile) ?? '');
       cell.classList.toggle('water', tile === '~');
       cell.classList.toggle('home', tile === 'G');
       cell.dataset.at = `${x},${y}`;
       return cell;
     })));
-    robot = element('div', 'robot', `<div class="body"><i class="beam"></i>${Art.robot(look())}</div>`);
+    robot = make('div', 'robot', `<div class="body"><i class="beam"></i>${Art.robot(look())}</div>`);
     board.append(robot);
     angle = stage.start.dir * 90;
     place(stage.start);
@@ -204,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function drawSlots(stuck = -1) {
-    const flag = element('button', 'flag', '🚩');
+    const flag = make('button', 'flag', '🚩');
     flag.setAttribute('aria-label', 'はじめ');
     flag.classList.toggle('picked', cursor === 0);
     flag.addEventListener('click', () => pick(0));
@@ -215,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.addEventListener('click', () => pick(i + 1));
       return button;
     });
-    const empty = Array.from({ length: stage.slots - cards.length }, () => element('span', 'empty'));
+    const empty = Array.from({ length: stage.slots - cards.length }, () => make('span', 'empty'));
     $('slots').replaceChildren(flag, ...placed, ...empty);
     $('eraseButton').disabled = cursor === 0;
     $('goButton').disabled = cards.length === 0;
@@ -289,10 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     robot.classList.remove('hop');
     if (card === 'go' || card === 'jump') {
-      if (card === 'jump') {
-        void robot.offsetWidth; // つづけて とんでも、もういちど動かす
-        robot.classList.add('hop');
-      }
+      if (card === 'jump') replay(robot, 'hop'); // つづけて とんでも、もういちど動かす
       const cell = cellAt(state);
       cell.classList.add('step');
       later(() => {
@@ -352,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dialog = document.querySelector('.celebrate');
       if (friend) dialog.querySelector('.celebrate-emoji').innerHTML = `<span class="friend">${Art.robot(friend)}</span>`;
       if (!crown) {
-        const button = element('button', 'choice again', '👑 もういちど');
+        const button = make('button', 'choice again', '👑 もういちど');
         button.addEventListener('click', () => {
           again = true;
           dialog.close();

@@ -15,14 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   const $ = (id) => document.getElementById(id);
-  const load = () => {
-    try { return window.Players.getItem(SAVE_KEY); } catch { return null; }
-  };
-  const save = () => {
-    try { window.Players.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても続ける */ }
-  };
+  const save = () => window.Players.save(SAVE_KEY, Logic.serialize(state));
 
-  const state = Logic.restore(load());
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
   let slot = 'hat';
   let color = 'red';
   let party = false; // おいわいの とちゅう
@@ -89,11 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showCloset();
   }
 
-  function hop() {
-    $('friend').classList.remove('jump');
-    void $('friend').offsetWidth; // アニメーションを はじめから やりなおす
-    $('friend').classList.add('jump');
-  }
+  const hop = () => window.Kids.replay($('friend'), 'jump');
 
   function wear(id) {
     if (party) return;

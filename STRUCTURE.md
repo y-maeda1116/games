@@ -1,6 +1,6 @@
 # ファイル構成
 
-## 新しいフォルダ構造
+## フォルダ構造
 
 ```
 games/
@@ -12,8 +12,13 @@ games/
 ├── assets/                       # 共通リソース
 │   ├── css/
 │   │   ├── common.css           # 共通スタイル（ホームボタンなど）
-│   │   └── kids.css             # ひらがなのゲームの共通スタイル（kids.js と組）
+│   │   ├── kids.css             # ひらがなのゲームの共通スタイル（kids.js と組）
+│   │   └── arena.css            # hole と snake の共通スタイル
 │   ├── js/
+│   │   ├── kids.js              # 画面の部品・読み上げ・お祝い（ゲームの script.js から使う）
+│   │   ├── dice.js              # くじ引き（えらぶ・まぜる。ゲームの logic.js から使う。DOM に依存しない）
+│   │   ├── arena.js             # 音と、上から見下ろすゲーム（hole・snake）の部品
+│   │   ├── i18n.js              # 日本語と英語の切りかえ（文は assets/lang/）
 │   │   ├── adventure.js         # きょうの ぼうけん（3つの えらび方・たから・保存。DOM に依存しない）
 │   │   ├── play-log.js          # ゲームで「あそんだ」を見つけて、スタンプと ぼうけんに しるしをつける
 │   │   ├── play-history.js      # 遊んだ時間と、問題が1回でできたかの記録（書くのは play-log.js）
@@ -47,6 +52,7 @@ games/
     ├── shogi/                   # 将棋ゲーム
     │   ├── index.html
     │   ├── style.css
+    │   ├── logic.js             # 駒の動き・反則・コンピューターの手の選び方（DOM に依存しない）
     │   └── script.js
     ├── spot_the_difference/     # 間違い探しゲーム
     │   ├── index.html
@@ -107,49 +113,21 @@ games/
         └── script.js            # 画面
 ```
 
-## 利点
+## 共通の部品
 
-### 🗂️ **管理しやすさ**
-- ゲームごとにフォルダ分け
-- 統一されたファイル名（index.html, style.css, script.js）
-- 共通リソースの一元管理
+同じ処理をゲームごとに書かず、次のものを使う。
 
-### 🔧 **保守性**
-- 共通スタイルの一元化
-- 画像ファイルの整理
-- 相対パスの統一
+| したいこと | 使うもの |
+| --- | --- |
+| 記録を読む・残す（失敗しても止まらない） | `Players.load(key)` / `Players.save(key, text)` |
+| 1つ選ぶ・いくつか選ぶ・まぜる | `Dice.pick` / `Dice.sample` / `Dice.shuffle` |
+| 要素やボタンを作る | `Kids.make` / `Kids.makeText` / `Kids.makeButton` |
+| 画面を切りかえる（`data-screen`） | `Kids.showScreen` |
+| アニメーションをはじめからやり直す | `Kids.replay` |
+| 声で読む | `Kids.setupSpeakButton`（ボタン）/ `Kids.speakUnlessMuted`（自動） |
+| できたときのお祝い | `Kids.celebrate` |
+| お店に来るお客さんの服 | `DressArt.randomOutfit` |
 
-### 📈 **拡張性**
-- 新しいゲームの追加が簡単
-- 共通機能の追加が容易
-- バージョン管理が明確
+`learning_quiz/questions.js` だけは `Dice` を使わない。種からその日の問題を決めているので、まぜ方を変えると問題も変わる。
 
-## 移行状況
-
-✅ **完了**
-- 全10ゲームの移行完了
-- 共通CSS作成とスタイル統一
-- 画像フォルダ移動
-- パス修正完了
-- HTMLファイルの一括更新
-- JavaScriptファイルの一括更新
-- CSSファイルの一括更新
-
-✅ **全て完了**
-- 旧ファイルの削除完了
-- 動作確認完了
-- 新ファイル構成への移行完了
-
-## 🎉 **移行完了！**
-
-新しいファイル構成が正常に動作しています：
-- 全ゲームが新フォルダに移行
-- 共通スタイルが適用
-- 相対パスが正しく設定
-- 画像ファイルが正常に参照
-
-## 注意事項
-
-- 旧ファイルは移行完了後に削除予定
-- GitHub Pagesの設定確認が必要
-- 相対パスの修正が必要
+おうちのひとページ（`parents/index.html`）は、いくつかのゲームの `logic.js` を読み込む。それらが使う共通ファイルを増やしたら、`parents/index.html` にも足す。

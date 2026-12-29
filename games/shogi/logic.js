@@ -230,14 +230,25 @@ const ShogiLogic = (() => {
     return player === PLAYER_SENTE ? PLAYER_GOTE : PLAYER_SENTE;
   }
 
+  /** 打ったあとの盤。もとの盤は変えない */
+  function boardAfterDrop(key, toR, toC, player, cB) {
+    const tB = deepCopyBoard(cB);
+    tB[toR][toC] = { type: key, player, promoted: false };
+    return tB;
+  }
+
+  /** 打ったあとに自玉が取られない手か */
+  function isSafeDrop(key, toR, toC, player, cB) {
+    return !isInCheck(player, boardAfterDrop(key, toR, toC, player, cB));
+  }
+
   /**
    * 打ち歩詰め: 歩を打って相手玉を詰ませる手。将棋の禁じ手。
    * (突き歩詰め = 盤上の歩を動かして詰ませる手は反則ではない)
    */
   function isUchifuzume(key, toR, toC, player, cB, senteCaptured, goteCaptured) {
     if (key !== 'PAWN') return false;
-    const tB = deepCopyBoard(cB);
-    tB[toR][toC] = { type: 'PAWN', player, promoted: false };
+    const tB = boardAfterDrop('PAWN', toR, toC, player, cB);
     const opp = opponentOf(player);
     if (!isInCheck(opp, tB)) return false;
     return isCheckmate(opp, tB, senteCaptured, goteCaptured);
@@ -250,11 +261,81 @@ const ShogiLogic = (() => {
    * 持ち駒の配列はそのまま渡してよい。
    */
   function isLegalDrop(key, toR, toC, player, cB, senteCaptured, goteCaptured) {
-    if (!isValidDrop(key, toR, toC, player, cB)) return false;
-    const tB = deepCopyBoard(cB);
-    tB[toR][toC] = { type: key, player, promoted: false };
-    if (isInCheck(player, tB)) return false;
+    if (!isValidDrop(key, toR, toC, player, cB) || !isSafeDrop(key, toR, toC, player, cB)) return false;
     return !isUchifuzume(key, toR, toC, player, cB, senteCaptured, goteCaptured);
+  }
+
+  const START_ROWS = [
+    'LANCE KNIGHT SILVER GOLD KING GOLD SILVER KNIGHT LANCE',
+    '. ROOK . . . . . BISHOP .',
+    'PAWN PAWN PAWN PAWN PAWN PAWN PAWN PAWN PAWN',
+  ].map((row) => row.split(' '));
+
+  /** 対局を始めるときの盤。後手の並びを 180 度回すと先手の並びになる */
+  function createBoard() {
+    const rowOf = (types, player) => types.map((type) => (type === '.' ? null : { type, player, promoted: false }));
+    const empty = () => Array(9).fill(null);
+    return [
+      ...START_ROWS.map((types) => rowOf(types, PLAYER_GOTE)),
+      empty(), empty(), empty(),
+      ...[...START_ROWS].reverse().map((types) => rowOf([...types].reverse(), PLAYER_SENTE)),
+    ];
+  }
+
+  /** 動かしたあとの盤。もとの盤は変えない */
+  function boardAfterMove(cB, fromR, fromC, toR, toC, promote = false) {
+    const tB = deepCopyBoard(cB);
+    const piece = tB[fromR][fromC];
+    tB[toR][toC] = { ...piece, promoted: piece.promoted || promote };
+    tB[fromR][fromC] = null;
+    return tB;
+  }
+
+  /** 動かしたあとに自玉が取られない手か */
+  function isSafeMove(cB, fromR, fromC, toR, toC) {
+    return !isInCheck(cB[fromR][fromC].player, boardAfterMove(cB, fromR, fromC, toR, toC));
+  }
+
+  /**
+   * コンピューターが指せる手と、その点数。王手をいちばん高く、つぎに価値の高い駒を取る手を選ぶ。
+   * 成れるときは必ず成る。
+   */
+  function scoredActions(player, cB, senteCaptured, goteCaptured) {
+    const opponent = opponentOf(player);
+    const checkScore = (tB) => (isInCheck(opponent, tB) ? 50 : 0);
+    const actions = [];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const piece = cB[r][c];
+        if (!piece || piece.player !== player) continue;
+        for (const [toR, toC] of getValidMoves(piece, r, c, cB)) {
+          if (!isSafeMove(cB, r, c, toR, toC)) continue;
+          const target = cB[toR][toC];
+          const promote = canPromote(piece, toR, r, player);
+          const score = (target ? (PIECE_VALUES[target.type] || 1) * 10 : 0) + (promote ? 2 : 0)
+            + checkScore(boardAfterMove(cB, r, c, toR, toC, promote));
+          actions.push({ action: 'move', fromR: r, fromC: c, toR, toC, promote, score });
+        }
+      }
+    }
+    for (const { type } of player === PLAYER_SENTE ? senteCaptured : goteCaptured) {
+      for (let toR = 0; toR < 9; toR++) {
+        for (let toC = 0; toC < 9; toC++) {
+          if (!isLegalDrop(type, toR, toC, player, cB, senteCaptured, goteCaptured)) continue;
+          actions.push({ action: 'drop', type, toR, toC, score: 1 + checkScore(boardAfterDrop(type, toR, toC, player, cB)) });
+        }
+      }
+    }
+    return actions;
+  }
+
+  /** コンピューターの手。いちばん点数の高い手から 1 つ選ぶ。指せる手がなければ null */
+  function chooseAction(player, cB, senteCaptured, goteCaptured, rng = Math.random) {
+    const actions = scoredActions(player, cB, senteCaptured, goteCaptured);
+    if (actions.length === 0) return null;
+    const best = Math.max(...actions.map((a) => a.score));
+    const bestActions = actions.filter((a) => a.score === best);
+    return bestActions[Math.floor(rng() * bestActions.length)];
   }
 
   /** 千日手の判定に使う局面のキー (盤面・両者の持ち駒・手番)。 */
@@ -299,7 +380,7 @@ const ShogiLogic = (() => {
     PLAYER_SENTE, PLAYER_GOTE, SENTE_PROMOTION_ZONE, GOTE_PROMOTION_ZONE,
     deepCopyBoard, getKingPosition, getValidMoves, isInCheck, isCheckmate,
     isPromotionZone, canPromote, mustPromote, isValidDrop,
-    isUchifuzume, isLegalDrop, positionKey, judgeRepetition,
+    isUchifuzume, isLegalDrop, createBoard, isSafeMove, isSafeDrop, chooseAction, positionKey, judgeRepetition,
   };
 })();
 

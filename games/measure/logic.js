@@ -8,6 +8,7 @@
  * 長さは ミリ（mm）、重さは はかり（DIALS）の単位の数で もつ。
  */
 const MeasureLogic = (() => {
+  const { pick, sample } = typeof module !== 'undefined' && module.exports ? require('../../assets/js/dice') : window.Dice;
   const CUSTOMERS = 5; // 1日の お客さん
   const SCENE_WIDTH = 360; // 長さの絵の はば。scale は 1センチの 大きさ
   const SNAP = 3; // ものさしの 0 が、ものの はしに これだけ 近ければ ぴったり合う（mm）
@@ -61,11 +62,6 @@ const MeasureLogic = (() => {
   const STARTS = [{ id: 'easy', from: 1, to: 2 }, { id: 'medium', from: 3, to: 4 }, { id: 'hard', from: 5, to: 6 }];
   const MAX_WEIGHTS = 7; // 1つの たのみごとで つかう おもりの数
 
-  const pick = (list, rng) => list.at(Math.floor(rng() * list.length));
-  function sample(list, count, rng) {
-    const rest = [...list];
-    return Array.from({ length: Math.min(count, rest.length) }, () => rest.splice(Math.floor(rng() * rest.length), 1)[0]);
-  }
   const range = (from, to, step = 1) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
   const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 

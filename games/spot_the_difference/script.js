@@ -57,11 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (found.has(index)) return;
     const { difference } = picture.cells.at(index);
     if (!difference) {
-      cellsAt(index).forEach((cell) => {
-        cell.classList.remove('same');
-        void cell.offsetWidth; // アニメーションを はじめから やりなおす
-        cell.classList.add('same');
-      });
+      cellsAt(index).forEach((cell) => window.Kids.replay(cell, 'same'));
       sound(330, 300, 0.1);
       say('ここは おなじだね。ほかも みてみよう！');
       return;
@@ -102,11 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const index = picture.cells.findIndex((cell, i) => cell.difference && !found.has(i));
     if (index < 0) return;
     say('ひかった ところを よく みてね！');
-    cellsAt(index).forEach((cell) => {
-      cell.classList.remove('hint');
-      void cell.offsetWidth;
-      cell.classList.add('hint');
-    });
+    cellsAt(index).forEach((cell) => window.Kids.replay(cell, 'hint'));
   });
 
   choices.forEach((choice) => choice.addEventListener('click', () => {

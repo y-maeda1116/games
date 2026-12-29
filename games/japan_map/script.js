@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.MapLogic;
   const { picture } = window.MapArt;
   const { LAKE, INSET } = window.MapShapes;
+  const { makeText } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const { prefectures, prefecture, REGIONS } = Logic;
 
@@ -23,14 +24,14 @@ document.addEventListener('DOMContentLoaded', () => {
   /** この端末の中だけに残す記録（例: はめた県、できた ちほう） */
   function savedSet(key) {
     let values = [];
-    try { values = JSON.parse(window.Players.getItem(key)) || []; } catch { /* 読めなくても遊べる */ }
+    try { values = JSON.parse(window.Players.load(key)) || []; } catch { /* 読めなくても遊べる */ }
     const set = new Set(values);
     return {
       has: (value) => set.has(value),
       size: () => set.size,
       add(value) {
         set.add(value);
-        try { window.Players.setItem(key, JSON.stringify([...set])); } catch { /* 保存できなくても遊べる */ }
+        window.Players.save(key, JSON.stringify([...set]));
       },
     };
   }
@@ -47,22 +48,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo(0, 0);
   }
 
-  function element(tag, className, text = '') {
-    const node = document.createElement(tag);
-    node.className = className;
-    node.textContent = text;
-    return node;
-  }
-
   function button(className, text, onClick) {
-    const node = element('button', className, text);
+    const node = makeText('button', className, text);
     node.addEventListener('click', onClick);
     return node;
   }
 
   /** もじと、あれば 絵を出す */
   function say(text, code = null) {
-    $('message').replaceChildren(element('span', '', text));
+    $('message').replaceChildren(makeText('span', '', text));
     if (code) $('message').insertAdjacentHTML('afterbegin', picture(code));
   }
 
@@ -131,8 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const stamps = [...LEVELS].filter(([id]) => cleared.has(`${region.id}:${id}`)).map(([, emoji]) => emoji).join('');
       const node = button('region', '', () => startPuzzle(region));
       node.dataset.region = region.id;
-      node.append(element('span', 'region-emoji', region.emoji), element('span', 'region-name', region.name),
-        element('span', 'region-info', stamps || `${region.codes.length}ピース`));
+      node.append(makeText('span', 'region-emoji', region.emoji), makeText('span', 'region-name', region.name),
+        makeText('span', 'region-info', stamps || `${region.codes.length}ピース`));
       return node;
     }));
     // えらぶものが 3つ そろったら クイズが できる
@@ -177,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { x, y, w, h } = p.box;
     const svg = svgNode('svg', { viewBox: `${x - 8} ${y - 8} ${w + 16} ${h + 16}`, 'aria-hidden': 'true' }, card);
     svgNode('path', { d: p.path, class: `placed color${p.color}` }, svg);
-    card.append(element('span', '', p.name));
+    card.append(makeText('span', '', p.name));
     card.addEventListener('pointerdown', (e) => pickUp(e, code));
     // はらうように はなすと、ブラウザが スクロールの いきおいだと思って つぎの タッチを 1回 のみこむ。それを ふせぐ
     card.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -379,16 +373,16 @@ document.addEventListener('DOMContentLoaded', () => {
   $('bookButton').addEventListener('click', () => {
     show($('book'));
     $('pages').replaceChildren(...REGIONS.flatMap((region) => [
-      element('h2', '', region.name),
+      makeText('h2', '', region.name),
       ...region.codes.map((code) => {
         const p = prefecture(code);
-        const card = element('div', 'entry');
+        const card = makeText('div', 'entry');
         if (found.has(code)) {
           card.insertAdjacentHTML('beforeend', picture(code));
-          card.append(element('strong', '', p.famous), element('span', '', p.name), element('small', '', p.kanji));
+          card.append(makeText('strong', '', p.famous), makeText('span', '', p.name), makeText('small', '', p.kanji));
         } else {
           card.classList.add('unknown');
-          card.append(element('b', '', '？'), element('span', '', p.name));
+          card.append(makeText('b', '', '？'), makeText('span', '', p.name));
         }
         return card;
       }),

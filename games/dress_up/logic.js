@@ -5,9 +5,8 @@
  */
 const DressLogic = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
+  const { pick } = isNode ? require('../../assets/js/dice') : window.Dice;
   const { ITEMS, COLORS, FRIENDS, SLOTS, itemOf, colorOf } = isNode ? require('./art') : window.DressArt;
-
-  const pick = (list, rng) => list.at(Math.floor(rng() * list.length));
 
   function createState(rng = Math.random) {
     const state = { friend: FRIENDS[0].id, place: 0, stars: 0, gifts: [], outfit: new Map(), wish: [] };

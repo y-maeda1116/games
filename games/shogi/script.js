@@ -18,10 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
     PIECES,
     PROMOTION_MAP,
     UNPROMOTED_MAP,
-    PIECE_VALUES,
     PLAYER_SENTE,
     PLAYER_GOTE,
-    deepCopyBoard,
     getValidMoves,
     isInCheck,
     isCheckmate,
@@ -30,6 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
     isValidDrop,
     isUchifuzume,
     isLegalDrop,
+    createBoard,
+    isSafeMove,
+    isSafeDrop,
+    chooseAction,
     positionKey,
     judgeRepetition,
   } = window.ShogiLogic;
@@ -85,14 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
     pieceInfoElement.textContent = `「${name}」 ${howTo}`;
   }
 
-  /** 動かしたあとに 自分の王が とられる手は、光らせない */
-  function isSafeMove(piece, fromRow, fromCol, toRow, toCol) {
-    const tempBoard = deepCopyBoard(board);
-    tempBoard[toRow][toCol] = {...piece};
-    tempBoard[fromRow][fromCol] = null;
-    return !isInCheck(piece.player, tempBoard);
-  }
-
   function showValidMoveHighlights(piece, fromRow, fromCol) {
     clearAllValidMoveHighlights();
     if (!piece) return;
@@ -101,7 +95,8 @@ document.addEventListener('DOMContentLoaded', () => {
     showPieceInfo(piece.promoted ? PROMOTION_MAP[piece.type] : piece.type);
     getSquareElement(fromRow, fromCol).classList.add('selected-piece-square');
     getValidMoves(piece, fromRow, fromCol, board)
-      .filter(([r, c]) => isSafeMove(piece, fromRow, fromCol, r, c))
+      // 動かしたあとに 自分の王が とられる手は、光らせない
+      .filter(([r, c]) => isSafeMove(board, fromRow, fromCol, r, c))
       .forEach(([r, c]) => getSquareElement(r, c).classList.add('valid-move-highlight'));
   }
 
@@ -120,42 +115,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Game Initialization & Rendering ---
   function initializeBoard() {
-    board = Array(9)
-      .fill(null)
-      .map(() => Array(9).fill(null));
+    board = createBoard();
     senteCapturedPieces = [];
     goteCapturedPieces = [];
     isGameOver = false;
     gameStatusMessage = '';
     isAiThinking = false;
     clearTimeout(aiTimer); // 前の対局の コンピューターの手を止める
-    const place = (k, p, r, c) => {
-      board[r][c] = {type: k, player: p, promoted: false};
-    };
-    place('LANCE', PLAYER_GOTE, 0, 0);
-    place('KNIGHT', PLAYER_GOTE, 0, 1);
-    place('SILVER', PLAYER_GOTE, 0, 2);
-    place('GOLD', PLAYER_GOTE, 0, 3);
-    place('KING', PLAYER_GOTE, 0, 4);
-    place('GOLD', PLAYER_GOTE, 0, 5);
-    place('SILVER', PLAYER_GOTE, 0, 6);
-    place('KNIGHT', PLAYER_GOTE, 0, 7);
-    place('LANCE', PLAYER_GOTE, 0, 8);
-    place('ROOK', PLAYER_GOTE, 1, 1);
-    place('BISHOP', PLAYER_GOTE, 1, 7);
-    for (let i = 0; i < 9; i++) place('PAWN', PLAYER_GOTE, 2, i);
-    for (let i = 0; i < 9; i++) place('PAWN', PLAYER_SENTE, 6, i);
-    place('BISHOP', PLAYER_SENTE, 7, 1);
-    place('ROOK', PLAYER_SENTE, 7, 7);
-    place('LANCE', PLAYER_SENTE, 8, 0);
-    place('KNIGHT', PLAYER_SENTE, 8, 1);
-    place('SILVER', PLAYER_SENTE, 8, 2);
-    place('GOLD', PLAYER_SENTE, 8, 3);
-    place('KING', PLAYER_SENTE, 8, 4);
-    place('GOLD', PLAYER_SENTE, 8, 5);
-    place('SILVER', PLAYER_SENTE, 8, 6);
-    place('KNIGHT', PLAYER_SENTE, 8, 7);
-    place('LANCE', PLAYER_SENTE, 8, 8);
     selectedPiece = null;
     selectedPieceForDrop = null;
     currentPlayer = PLAYER_SENTE;
@@ -249,125 +215,46 @@ document.addEventListener('DOMContentLoaded', () => {
     playerTurnElement.textContent = turnText;
   }
 
-  // --- AI Logic --- (Same as before)
+  // --- 盤を かえる ---
+  const handOf = (player) => (player === PLAYER_SENTE ? senteCapturedPieces : goteCapturedPieces);
+
+  /** currentPlayer の こまを動かす。相手の こまが あれば、もちごまにする */
+  function movePiece(fromRow, fromCol, toRow, toCol, promote) {
+    const piece = board[fromRow][fromCol];
+    const target = board[toRow][toCol];
+    if (target) {
+      handOf(currentPlayer).push({
+        type: UNPROMOTED_MAP[target.type] || target.type,
+        originalPlayer: target.player,
+      });
+    }
+    board[fromRow][fromCol] = null;
+    // すでに成っている こまは、動いても成ったまま
+    board[toRow][toCol] = {...piece, promoted: piece.promoted || promote};
+  }
+
+  /** currentPlayer の もちごまを打つ */
+  function dropPiece(type, row, col) {
+    board[row][col] = {type, player: currentPlayer, promoted: false};
+    const hand = handOf(currentPlayer);
+    const index = hand.findIndex((p) => p.type === type);
+    if (index > -1) hand.splice(index, 1);
+  }
+
+  // --- コンピューターの ばん（手の えらび方は logic.js の chooseAction） ---
   let aiTimer = null;
   function makeAiMove() {
     isAiThinking = true;
     updatePlayerTurnDisplay();
     aiTimer = setTimeout(() => {
-      let allLegalActions = [];
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          const piece = board[r][c];
-          if (piece && piece.player === PLAYER_GOTE) {
-            const moves = getValidMoves(piece, r, c, board);
-            for (const [mr, mc] of moves) {
-              const tempBoard = deepCopyBoard(board);
-              const pieceCopy = {...piece};
-              const capturedPieceOnTarget = tempBoard[mr][mc];
-              tempBoard[mr][mc] = pieceCopy;
-              tempBoard[r][c] = null;
-              let isPromotion = false;
-              if (
-                canPromote(pieceCopy, mr, r, PLAYER_GOTE) &&
-                !pieceCopy.promoted
-              ) {
-                isPromotion = true;
-              }
-              const pieceForCheckTest = {...pieceCopy};
-              if (isPromotion) pieceForCheckTest.promoted = true;
-              tempBoard[mr][mc] = pieceForCheckTest;
-              if (!isInCheck(PLAYER_GOTE, tempBoard)) {
-                let score = 0;
-                if (capturedPieceOnTarget)
-                  score += (PIECE_VALUES[capturedPieceOnTarget.type] || 1) * 10;
-                if (isPromotion) score += 2;
-                if (isInCheck(PLAYER_SENTE, tempBoard)) score += 50;
-                allLegalActions.push({
-                  action: 'move',
-                  piece,
-                  fromR: r,
-                  fromC: c,
-                  toR: mr,
-                  toC: mc,
-                  promotion: isPromotion,
-                  score,
-                });
-              }
-            }
-          }
-        }
-      }
-      for (const capPiece of goteCapturedPieces) {
-        for (let dr = 0; dr < 9; dr++) {
-          for (let dc = 0; dc < 9; dc++) {
-            if (
-              isLegalDrop(
-                capPiece.type,
-                dr,
-                dc,
-                PLAYER_GOTE,
-                board,
-                senteCapturedPieces,
-                goteCapturedPieces,
-              )
-            ) {
-              const tempBoard = deepCopyBoard(board);
-              tempBoard[dr][dc] = {
-                type: capPiece.type,
-                player: PLAYER_GOTE,
-                promoted: false,
-              };
-              let score = 1;
-              if (isInCheck(PLAYER_SENTE, tempBoard)) score += 50;
-              allLegalActions.push({
-                action: 'drop',
-                pieceTypeKey: capPiece.type,
-                toR: dr,
-                toC: dc,
-                score,
-              });
-            }
-          }
-        }
-      }
-      if (allLegalActions.length === 0) {
-        isAiThinking = false;
+      const chosen = chooseAction(PLAYER_GOTE, board, senteCapturedPieces, goteCapturedPieces);
+      isAiThinking = false;
+      if (!chosen) {
         updatePlayerTurnDisplay();
         return;
       }
-      allLegalActions.sort((a, b) => b.score - a.score);
-      const bestScore = allLegalActions[0].score;
-      const bestMoves = allLegalActions.filter((m) => m.score === bestScore);
-      const chosenAction =
-        bestMoves[Math.floor(Math.random() * bestMoves.length)];
-      if (chosenAction.action === 'move') {
-        const pieceToMove = board[chosenAction.fromR][chosenAction.fromC];
-        const targetPiece = board[chosenAction.toR][chosenAction.toC];
-        if (targetPiece) {
-          let unpromotedTypeKey =
-            UNPROMOTED_MAP[targetPiece.type] || targetPiece.type;
-          goteCapturedPieces.push({
-            type: unpromotedTypeKey,
-            originalPlayer: targetPiece.player,
-          });
-        }
-        board[chosenAction.fromR][chosenAction.fromC] = null;
-        // すでに成っている こまは、動いても成ったまま
-        pieceToMove.promoted = pieceToMove.promoted || chosenAction.promotion;
-        board[chosenAction.toR][chosenAction.toC] = pieceToMove;
-      } else if (chosenAction.action === 'drop') {
-        board[chosenAction.toR][chosenAction.toC] = {
-          type: chosenAction.pieceTypeKey,
-          player: PLAYER_GOTE,
-          promoted: false,
-        };
-        const dropIdx = goteCapturedPieces.findIndex(
-          (p) => p.type === chosenAction.pieceTypeKey,
-        );
-        if (dropIdx > -1) goteCapturedPieces.splice(dropIdx, 1);
-      }
-      isAiThinking = false;
+      if (chosen.action === 'move') movePiece(chosen.fromR, chosen.fromC, chosen.toR, chosen.toC, chosen.promote);
+      else dropPiece(chosen.type, chosen.toR, chosen.toC);
       switchPlayerAndCheckGameEnd();
     }, 500);
   }
@@ -445,37 +332,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       if (isValidDrop(pieceToDropKey, toR, toC, currentPlayer, board)) {
-        const tempBoard = deepCopyBoard(board);
-        tempBoard[toR][toC] = {
-          type: pieceToDropKey,
-          player: currentPlayer,
-          promoted: false,
-        };
-        if (isInCheck(currentPlayer, tempBoard)) {
+        if (!isSafeDrop(pieceToDropKey, toR, toC, currentPlayer, board)) {
           warn('そこだと おうさまが とられちゃうよ！');
           return;
         }
-        if (
-          isUchifuzume(
-            pieceToDropKey,
-            toR,
-            toC,
-            currentPlayer,
-            board,
-            senteCapturedPieces,
-            goteCapturedPieces,
-          )
-        ) {
+        if (isUchifuzume(pieceToDropKey, toR, toC, currentPlayer, board, senteCapturedPieces, goteCapturedPieces)) {
           warn('もちごまの 「ふ」で とどめは させない きまりだよ！');
           return;
         }
-        board[toR][toC] = tempBoard[toR][toC];
-        const hand =
-          currentPlayer === PLAYER_SENTE
-            ? senteCapturedPieces
-            : goteCapturedPieces;
-        const idx = hand.findIndex((p) => p.type === pieceToDropKey);
-        if (idx > -1) hand.splice(idx, 1);
+        dropPiece(pieceToDropKey, toR, toC);
         selectedPieceForDrop = null;
         clearAllValidMoveHighlights();
         switchPlayerAndCheckGameEnd();
@@ -501,39 +366,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const validMoves = getValidMoves(piece, fromRow, fromCol, board);
       if (validMoves.some(([r, c]) => r === toR && c === toC)) {
-        let pieceToMoveCopy = {...piece};
-        if (!isSafeMove(piece, fromRow, fromCol, toR, toC)) {
+        if (!isSafeMove(board, fromRow, fromCol, toR, toC)) {
           warn('そこだと おうさまが とられちゃうよ！');
           return;
         }
-        if (canPromote(pieceToMoveCopy, toR, fromRow, currentPlayer)) {
-          if (
-            mustPromote(pieceToMoveCopy, toR, currentPlayer) ||
-            (await askPromotion(pieceToMoveCopy.type))
-          ) {
-            pieceToMoveCopy.promoted = true;
-          }
-        }
-        let actualMovedPiece = {...piece};
-        if (targetPiece && targetPiece.player !== currentPlayer) {
-          const captured = targetPiece;
-          let unpromotedTypeKey =
-            UNPROMOTED_MAP[captured.type] || captured.type;
-          (currentPlayer === PLAYER_SENTE
-            ? senteCapturedPieces
-            : goteCapturedPieces
-          ).push({type: unpromotedTypeKey, originalPlayer: captured.player});
-        }
-        board[fromRow][fromCol] = null;
-        if (canPromote(actualMovedPiece, toR, fromRow, currentPlayer)) {
-          if (
-            mustPromote(actualMovedPiece, toR, currentPlayer) ||
-            pieceToMoveCopy.promoted
-          ) {
-            actualMovedPiece.promoted = true;
-          }
-        }
-        board[toR][toC] = actualMovedPiece;
+        const promote = canPromote(piece, toR, fromRow, currentPlayer)
+          && (mustPromote(piece, toR, currentPlayer) || (await askPromotion(piece.type)));
+        movePiece(fromRow, fromCol, toR, toC, promote);
         selectedPiece = null;
         clearAllValidMoveHighlights();
         switchPlayerAndCheckGameEnd();

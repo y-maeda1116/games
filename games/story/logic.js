@@ -8,6 +8,7 @@
  */
 const StoryLogic = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
+  const { pick, shuffle } = isNode ? require('../../assets/js/dice') : window.Dice;
   const { NOUNS, VERBS, PLACES, wordOf } = isNode ? require('./words') : window.StoryWords;
 
   const ids = (words) => words.map((w) => w.id);
@@ -23,13 +24,6 @@ const StoryLogic = (() => {
   const marksOf = (verb) => ['が', 'は', ...wordOf(verb).marks.map(([kana]) => kana)];
   const countOf = (verb) => wordOf(verb).marks.length + 1;
   const put = (list, index, value) => list.map((old, i) => (i === index ? value : old));
-
-  function pick(list, rng) {
-    return list.at(Math.floor(rng() * list.length));
-  }
-  function shuffle(list, rng) {
-    return list.map((value) => ({ value, key: rng() })).sort((a, b) => a.key - b.key).map(({ value }) => value);
-  }
 
   // ---- 文を かえる ----
 

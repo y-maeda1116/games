@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const Logic = window.ExplorerLogic;
   const Art = window.ExplorerArt;
   const { PLACES, ANIMALS, PRINT_NAMES, animalOf, animalsIn } = window.ExplorerAnimals;
+  const { make, showScreen, replay } = window.Kids;
   const { sound, tune } = window.Kids.setup();
   const $ = (id) => document.getElementById(id);
 
@@ -17,18 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     cone: 'まつぼっくりを みつけたよ。', mushroom: 'きのこを みつけたよ。', leaves: 'おちばが あったよ。',
   }));
 
-  let state = Logic.createState();
-  try { state = Logic.restore(window.Players.getItem(SAVE_KEY)); } catch { /* 読めなければ はじめから */ }
-  function store() {
-    try { window.Players.setItem(SAVE_KEY, Logic.serialize(state)); } catch { /* 保存できなくても遊べる */ }
-  }
+  const state = Logic.restore(window.Players.load(SAVE_KEY));
+  const store = () => window.Players.save(SAVE_KEY, Logic.serialize(state));
 
-  const element = (tag, className, html = '') => {
-    const e = document.createElement(tag);
-    e.className = className;
-    e.innerHTML = html;
-    return e;
-  };
   let timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   function stopTimers() {
@@ -37,9 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
     hush();
   }
   function show(screen, title) {
-    document.body.dataset.screen = screen;
+    showScreen(screen);
     $('title').textContent = title;
-    window.scrollTo(0, 0);
   }
 
   /** 1ぴき・2ひき・3びき */
@@ -52,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('places').replaceChildren(...PLACES.map((place) => {
       const animals = animalsIn(place.id);
       const found = animals.filter((a) => Logic.findsOf(state, a.id));
-      const button = element('button', 'place', `<span class="view">${Art.background(Art.SCENE_OF.get(place.id))}</span>
+      const button = make('button', 'place', `<span class="view">${Art.background(Art.SCENE_OF.get(place.id))}</span>
         <span class="place-name">${place.icon} ${place.name}</span>
         <span class="who">${animals.map((a) => `<span class="${found.includes(a) ? '' : 'shadow'}">${Art.animal(a.id)}</span>`).join('')}</span>`);
       button.dataset.place = place.id;
@@ -95,14 +86,14 @@ document.addEventListener('DOMContentLoaded', () => {
     $('scene').dataset.level = round.level;
     $('background').innerHTML = Art.backgroundFor(animal);
     $('prints').replaceChildren(...round.spots.flatMap((spot) => (spot.prints ?? []).map((mark) => {
-      const e = element('span', `print ${spot.print}`, Art.print(spot.print));
+      const e = make('span', `print ${spot.print}`, Art.print(spot.print));
       e.style.rotate = `${mark.angle}deg`;
       spot.marks = [...(spot.marks ?? []), e];
       mark.element = e;
       return at(e, mark);
     })));
     $('spots').replaceChildren(...round.spots.map((spot) => {
-      const button = element('button', 'spot', picture(spot));
+      const button = make('button', 'spot', picture(spot));
       button.setAttribute('aria-label', 'ここを しらべる');
       if (spot.turn !== undefined) button.firstChild.style.transform = `scaleX(${spot.flip ? -1 : 1}) rotate(${spot.turn}deg)`;
       spot.element = button;
@@ -221,9 +212,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     misses++;
-    spot.element.classList.remove('shake');
-    void spot.element.offsetWidth; // つづけて おしても、もういちど ゆらす
-    spot.element.classList.add('shake', 'checked');
+    replay(spot.element, 'shake');
+    spot.element.classList.add('checked');
     sound(330, 300, 0.1);
     $('message').textContent = `${missText(spot)}${misses >= 2 ? '\n「ヒント」も つかえるよ' : '\nほかも みてみよう'}`;
   }
@@ -253,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hush();
     $('voice').hidden = true;
     $('scene').classList.add('open');
-    const pop = at(element('div', 'pop', Art.animal(animal.id)), { x: Math.min(Math.max(spot.x, 84), Logic.WIDTH - 84), y: Math.min(spot.y, Logic.HEIGHT - 84) });
+    const pop = at(make('div', 'pop', Art.animal(animal.id)), { x: Math.min(Math.max(spot.x, 84), Logic.WIDTH - 84), y: Math.min(spot.y, Logic.HEIGHT - 84) });
     $('spots').append(pop);
     spot.element.classList.add('gone');
     $('message').textContent = 'みつけた！';
@@ -278,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('options').hidden = false;
     $('answer').hidden = true;
     $('options').replaceChildren(...quiz.options.map((option) => {
-      const button = element('button', 'option', `<span aria-hidden="true">${option.icon}</span><b>${option.label}</b>`);
+      const button = make('button', 'option', `<span aria-hidden="true">${option.icon}</span><b>${option.label}</b>`);
       button.addEventListener('click', () => {
         if (!option.right) {
           button.disabled = true;
@@ -323,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function openBook() {
     $('pages').replaceChildren(...ANIMALS.map((a) => {
       const found = Logic.findsOf(state, a.id);
-      const button = element('button', 'tile', `<span class="${found ? '' : 'shadow'}">${Art.animal(a.id)}</span>`);
+      const button = make('button', 'tile', `<span class="${found ? '' : 'shadow'}">${Art.animal(a.id)}</span>`);
       button.setAttribute('aria-label', found ? a.name : 'まだ ひみつ');
       button.classList.toggle('complete', Logic.knownOf(state, a.id).length === a.facts.length);
       button.addEventListener('click', () => {
