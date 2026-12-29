@@ -63,6 +63,7 @@ const MapLogic = (() => {
     // 島が多い県でも、いちばん大きな所の まん中に絵が のるようにする
     const largest = rings.reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a));
     const main = boxOf(largest);
+    let center = null;
     return {
       ...entry,
       color: Shapes.COLORS.at(i),
@@ -70,7 +71,11 @@ const MapLogic = (() => {
       path: pathOf(rings),
       box: boxOf(rings.flat()),
       main,
-      center: middleOf(largest),
+      // 47県ぶんを開くときに計算すると、古いスマホで待たせる。つかう県だけ、はじめて つかうときに計算する
+      get center() {
+        center ??= middleOf(largest);
+        return center;
+      },
     };
   });
 

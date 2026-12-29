@@ -30,9 +30,8 @@ test.describe('Offline (Service Worker)', () => {
       const onResponse = (res) => {
         if (new URL(res.url()).pathname === `/games/${game}/script.js`) scriptResponses.push(res.status());
       };
-      // Google Fonts など他オリジンはオフラインで失敗して当然なので、同一オリジンだけ見る
       const onRequestFailed = (req) => {
-        if (new URL(req.url()).origin === new URL(page.url()).origin) failedRequests.push(req.url());
+        failedRequests.push(req.url());
       };
       page.on('pageerror', onPageError);
       page.on('response', onResponse);
@@ -50,7 +49,7 @@ test.describe('Offline (Service Worker)', () => {
         expect(scripts.some((src) => new URL(src).pathname.endsWith('/script.js')), `${game}: script.js`).toBe(true);
         scripts.forEach((src) => expect(src, `${game}: ビルドID`).toMatch(/\?v=[0-9a-f]{12}$/));
         expect(scriptResponses, `${game}: script.js response`).toEqual([200]);
-        expect(failedRequests, `${game}: failed same-origin requests`).toEqual([]);
+        expect(failedRequests, `${game}: failed requests`).toEqual([]);
 
         // 共通 CSS が適用されていること
         const hasStyles = await page.evaluate(() =>

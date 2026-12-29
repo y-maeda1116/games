@@ -22,11 +22,20 @@ const Arena = (() => {
     },
   };
 
-  /** 画面いっぱいの canvas。返り値の size は CSS ピクセル */
+  /** 画面いっぱいの canvas。返り値の size は CSS ピクセル。setSharpness で絵の細かさ（dpr の上限）を変えられる */
   function fitCanvas(canvas) {
-    const size = { w: 0, h: 0, dpr: 1 };
+    let sharpness = 2;
+    const size = {
+      w: 0,
+      h: 0,
+      dpr: 1,
+      setSharpness(value) {
+        sharpness = value;
+        resize();
+      },
+    };
     const resize = () => {
-      size.dpr = Math.min(2, window.devicePixelRatio || 1);
+      size.dpr = Math.min(sharpness, window.devicePixelRatio || 1);
       size.w = window.innerWidth;
       size.h = window.innerHeight;
       canvas.width = Math.round(size.w * size.dpr);
@@ -128,11 +137,51 @@ const Arena = (() => {
     };
   }
 
+  /**
+   * 絵をかくのが間に合わない端末では、絵を少し粗くして、動きを なめらかにする。
+   * 粗くしても速くならないとき（省電力で 1 秒 30 コマに決まっているなど）は、元の細かさに戻す。何度か試して だめなら、そのままにする。
+   * 返り値の関数に、毎フレームの間かく（秒）を渡す
+   */
+  function keepSmooth(size) {
+    const SECONDS = 0.7; // これだけの時間の平均で決める
+    const SLOW = 1 / 40;
+    let warmUp = 0.5; // 開いた直後は、準備で遅いので数えない
+    let count = 0;
+    let total = 0;
+    let before = null; // 粗くする前の { average, dpr }
+    let tries = 3; // 場面が変わって重くなっただけのこともあるので、1回だけでは あきらめない
+    return (seconds) => {
+      if (tries === 0 || seconds > 0.25) return; // 別タブから戻ったときの間かくは数えない
+      if (warmUp > 0) {
+        warmUp -= seconds;
+        return;
+      }
+      count += 1;
+      total += seconds;
+      if (total < SECONDS) return;
+      const average = total / count;
+      count = 0;
+      total = 0;
+      if (before && average > before.average * 0.85) {
+        size.setSharpness(before.dpr);
+        before = null;
+        tries -= 1;
+      } else if (average > SLOW && size.dpr > 1) {
+        before = { average, dpr: size.dpr };
+        size.setSharpness(Math.max(1, size.dpr - 0.5));
+      } else {
+        before = null;
+      }
+    };
+  }
+
   /** 1/60 秒刻みで step を呼び、毎フレーム draw を呼ぶ。別タブから戻ったときに時間が飛ばないよう上限をつける */
-  function startLoop(step, draw) {
+  function startLoop(step, draw, size) {
+    const watch = keepSmooth(size);
     let last = null;
     let rest = 0;
     const frame = (now) => {
+      if (last !== null) watch((now - last) / 1000);
       const elapsed = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
       last = now;
       rest += elapsed;
@@ -241,7 +290,7 @@ const Arena = (() => {
     window.i18n.init();
   }
 
-  return { fitCanvas, createInput, startLoop, drawEmoji, createSound, saveBest, readBest, showRanking, setupMenu };
+  return { fitCanvas, createInput, keepSmooth, startLoop, drawEmoji, createSound, saveBest, readBest, showRanking, setupMenu };
 })();
 
 window.Arena = Arena;

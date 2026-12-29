@@ -82,7 +82,8 @@ const PlayLog = (() => {
   const answer = (skill, firstTry) => record((history, day) => History.addAnswer(history, skill, firstTry, day));
 
   const touch = () => { lastTouch = Date.now(); };
-  ['pointerdown', 'pointermove', 'keydown'].forEach((type) => window.addEventListener(type, touch, { capture: true, passive: true }));
+  // touchstart は、iPhone の Safari で ボタンの :active（押したときの へこみ）を効かせるためにも いる
+  ['pointerdown', 'pointermove', 'keydown', 'touchstart'].forEach((type) => window.addEventListener(type, touch, { capture: true, passive: true }));
   setInterval(() => {
     if (document.hidden || Date.now() - lastTouch > THINK_SECONDS * 1000) return;
     seconds += 1;

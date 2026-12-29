@@ -1,9 +1,12 @@
 // Service Worker for Fun Games for Kids
 //
 // - HTML（ナビゲーション）: network-first。オンラインなら常に最新、オフラインならキャッシュ
-//   （ブラウザの HTTP キャッシュも使わず、毎回サーバーに更新の有無を確かめる）
-// - 翻訳 JSON: network-first。HTML だけ新しくて翻訳が古いと、キー名がそのまま表示されるため HTML にそろえる
-// - 静的アセット（JS/CSS/画像）: stale-while-revalidate
+//   （ブラウザの HTTP キャッシュも使わず、毎回サーバーに更新の有無を確かめる）。
+//   電波が悪くて DOCUMENT_WAIT のうちに返事がなければ、白い画面で待たせずに控えを出す
+// - それ以外（JS/CSS/画像/翻訳 JSON）: 同じビルドの控えがあれば、通信せずに すぐ返す。
+//   別のビルドのファイル（?v= が ちがう）は、控えより先に取りにいく
+// - 控え（キャッシュ）は install のときに全ファイルをそろえ、そのあとは書きかえない。
+//   1つの控えの中に、新旧のファイルが混ざることがない
 // - キャッシュ名は BUILD_ID を含み、内容が変わると新しいキャッシュに切り替わる
 //
 // 下の自動生成ブロックは `npm run sw:update` で更新する（scripts/sw-manifest.js）。
@@ -135,73 +138,42 @@ const offlineResponse = () => new Response('', {
   headers: { 'Content-Type': 'text/plain; charset=utf-8' },
 });
 
-// クエリ文字列を除いたキーで保存する（?v=... 違いのエントリが溜まらないようにする。
-// 取得側も ignoreSearch で照合するので動作は変わらない）
-const cacheKeyFor = (request) => {
-  const url = new URL(request.url);
-  url.search = '';
-  return new Request(url.href);
-};
+// 公開したサイトでは、ビルドID 付きの URL で登録される。開発中（npm run serve）は、直したファイルがすぐ見えるように、
+// 控えより先に取りにいく
+const IS_BUILT_SITE = new URL(self.location.href).searchParams.has('v');
+const DOCUMENT_WAIT = 3000; // HTML の返事を待つ長さ（ミリ秒）
 
-// 保存に失敗（容量超過など）しても、ネットワークから取得できた応答は呼び出し側に返したいので、
-// ここで例外を握りつぶす（失敗は resolve する）
-const putIfOk = (request, response) => {
-  if (!response || !response.ok) return Promise.resolve();
-  const copy = response.clone();
-  return caches.open(CACHE_NAME)
-    .then((cache) => cache.put(cacheKeyFor(request), copy))
-    .catch(() => undefined);
-};
+const findCached = (request) => caches.open(CACHE_NAME).then((cache) => cache.match(request, { ignoreSearch: true }));
 
 // HTTP キャッシュ（GitHub Pages は max-age=600）に残った古い応答を使わないよう、更新の有無を確かめて取得する。
 // 変わっていなければ 304 で済むので、転送量はほとんど増えない
 const fetchLatest = (request) => fetch(request, { cache: 'no-cache' });
 
-// HTML: network-first（失敗したらキャッシュ、それも無ければトップページ）
-const handleDocument = (event) => {
-  const { request } = event;
-  return fetchLatest(request)
-    .then((response) => {
-      event.waitUntil(putIfOk(request, response));
-      return response;
-    })
-    .catch(() => caches.match(request, { ignoreSearch: true })
-      .then((cached) => cached || caches.match(FALLBACK_DOCUMENT))
+// HTML: network-first（遅すぎるか失敗したら控え、それも無ければトップページ）
+const handleDocument = (request) => {
+  const latest = fetchLatest(request);
+  const cachedIfSlow = new Promise((resolve) => { setTimeout(resolve, DOCUMENT_WAIT); })
+    .then(() => findCached(request))
+    .then((cached) => cached || latest);
+  return Promise.race([latest, cachedIfSlow])
+    .catch(() => findCached(request)
+      .then((cached) => cached || findCached(FALLBACK_DOCUMENT))
       .then((cached) => cached || offlineResponse()));
 };
 
-// 翻訳 JSON: network-first（失敗したらキャッシュ）
-const isTranslation = (url) => /\/assets\/lang\/[^/]+\.json$/.test(url.pathname);
-
-const handleTranslation = (event) => {
-  const { request } = event;
-  return fetchLatest(request)
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      event.waitUntil(putIfOk(request, response));
-      return response;
-    })
-    .catch(() => caches.match(request, { ignoreSearch: true })
-      .then((cached) => cached || offlineResponse()));
-};
-
-// 静的アセット: stale-while-revalidate（キャッシュを即返し、裏で最新を取得して更新）。
-// ただし、新しい HTML が別のビルドのファイル（?v= が ちがう）を求めたときは、控えより先に取りにいく。
+// JS・CSS・画像・翻訳 JSON。新しい HTML が別のビルドのファイル（?v= が ちがう）を求めたときは、控えより先に取りにいく。
 // 新しい HTML に古い .js や .css を組み合わせないため
-const handleAsset = (event) => {
-  const { request } = event;
-  return caches.match(request, { ignoreSearch: true }).then((cached) => {
-    const version = new URL(request.url).searchParams.get('v');
-    // ?v= のない参照（JS が読む画像など）は、CDN の古い応答で控えを上書きしないよう ビルドID を付けて取る
-    const refresh = fetch(version === null ? `${cacheKeyFor(request).url}?v=${BUILD_ID}` : request)
-      .then((response) => putIfOk(request, response).then(() => response))
-      .catch(() => null);
-    event.waitUntil(refresh);
-    const isOtherBuild = version !== null && version !== BUILD_ID;
-    if (cached && !isOtherBuild) return cached;
-    return refresh.then((response) => (response && (response.ok || !cached) ? response : cached || offlineResponse()));
-  });
-};
+const handleAsset = (request) => findCached(request).then((cached) => {
+  const url = new URL(request.url);
+  const version = url.searchParams.get('v');
+  const isOtherBuild = version !== null && version !== BUILD_ID;
+  if (cached && !isOtherBuild && IS_BUILT_SITE) return cached;
+  // ?v= のない参照（JS が読む画像など）は、CDN の古い応答を受け取らないよう ビルドID を付けて取る
+  if (version === null) url.searchParams.set('v', BUILD_ID);
+  return fetch(version === null ? url.href : request)
+    .then((response) => (response.ok ? response : cached || response))
+    .catch(() => cached || offlineResponse());
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -210,7 +182,5 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isDocument = request.mode === 'navigate' || request.destination === 'document';
-  if (isDocument) event.respondWith(handleDocument(event));
-  else if (isTranslation(url)) event.respondWith(handleTranslation(event));
-  else event.respondWith(handleAsset(event));
+  event.respondWith(isDocument ? handleDocument(request) : handleAsset(request));
 });

@@ -1,7 +1,5 @@
 /* モダンデザインシステム - 全ゲーム共通 */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 :root {
     /* カラーパレット */
     --primary: #6366f1;
@@ -53,8 +51,11 @@
     box-sizing: border-box;
 }
 
+/* つづけて たたいたときに、画面が 大きくなったり 反応が おくれたり しないように */
+a, button { touch-action: manipulation; }
+
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background: linear-gradient(135deg, var(--gray-50, #f9fafb) 0%, var(--gray-100, #f3f4f6) 100%);
     color: var(--gray-800, #1f2937);
     line-height: 1.6;

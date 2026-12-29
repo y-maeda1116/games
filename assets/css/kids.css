@@ -79,6 +79,13 @@ body {
     border-color: #6d4bd1;
 }
 
+/* さわった瞬間に へこんで、押せたことが わかるように */
+.bar-button:active:not(:disabled),
+.choice:active:not(:disabled) {
+    background: #ece4ff;
+    transform: translateY(2px);
+}
+
 .bar-button:focus-visible,
 .kids-button:focus-visible,
 .choice:focus-visible {

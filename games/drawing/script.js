@@ -119,17 +119,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Canvas State Management ---
+    /** いまの絵を、べつの紙に写す。画像の文字列（toDataURL）にすると時間がかかり、かきはじめが おくれる */
+    function snapshot(paper = document.createElement('canvas')) {
+        paper.width = canvas.width; // 大きさを入れると、前の絵も消える
+        paper.height = canvas.height;
+        paper.getContext('2d').drawImage(canvas, 0, 0);
+        return paper;
+    }
+
     function saveCanvasState() {
-        if (undoStack.length >= maxUndoSteps) {
-            undoStack.shift(); // Remove oldest state
-        }
-        undoStack.push(canvas.toDataURL());
+        // いっぱいなら、いちばん古い控えの紙を使い回す
+        undoStack.push(snapshot(undoStack.length >= maxUndoSteps ? undoStack.shift() : undefined));
         updateUndoRedoButtons();
     }
 
     function undo() {
         if (undoStack.length > 0) {
-            redoStack.push(canvas.toDataURL());
+            redoStack.push(snapshot());
             const previousState = undoStack.pop();
             restoreCanvasState(previousState);
             updateUndoRedoButtons();
@@ -138,22 +144,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function redo() {
         if (redoStack.length > 0) {
-            undoStack.push(canvas.toDataURL());
+            undoStack.push(snapshot());
             const nextState = redoStack.pop();
             restoreCanvasState(nextState);
             updateUndoRedoButtons();
         }
     }
 
-    function restoreCanvasState(dataURL) {
-        const img = new Image();
-        img.onload = () => {
-            // けしゴムの後だと、戻す絵まで消してしまうので、ふつうの描き方にもどす
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0);
-        };
-        img.src = dataURL;
+    function restoreCanvasState(paper) {
+        // けしゴムの後だと、戻す絵まで消してしまうので、ふつうの描き方にもどす
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(paper, 0, 0);
     }
 
     function updateUndoRedoButtons() {
