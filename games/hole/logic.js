@@ -68,7 +68,15 @@ const HoleLogic = (() => {
       const kind = KIND_BY_ID.get(id);
       objects.push({ id: objects.length, kind: id, emoji: kind.emoji, r: kind.r, points: kind.points, x, y, alive: true, regrowIn: 0, age: 1 });
     };
-    const isFree = (x, y, r) => objects.every((o) => Math.hypot(o.x - x, o.y - y) >= o.r + r + 6);
+    /** first 番目から後に置いた物と かさならないか。区画どうしは道路の幅だけ離れているので、区画の中では その区画の物だけ見ればよい */
+    function isFree(x, y, r, first = 0) {
+      for (let i = first; i < objects.length; i++) {
+        const o = objects[i];
+        if ((o.x - x) ** 2 + (o.y - y) ** 2 < (o.r + r + 6) ** 2) return false;
+      }
+      return true;
+    }
+    let blockStart = 0;
 
     /** 区画の中の空いている所に置く。見つからなければ置かない */
     const scatter = (id, count, left, top, size) => {
@@ -77,7 +85,7 @@ const HoleLogic = (() => {
         for (let attempt = 0; attempt < 20; attempt++) {
           const x = left + r + rng() * (size - 2 * r);
           const y = top + r + rng() * (size - 2 * r);
-          if (isFree(x, y, r)) {
+          if (isFree(x, y, r, blockStart)) {
             add(id, x, y);
             break;
           }
@@ -91,6 +99,7 @@ const HoleLogic = (() => {
       for (let bx = 0; bx < BLOCKS; bx++) {
         const left = bx * PITCH + ROAD / 2;
         const top = by * PITCH + ROAD / 2;
+        blockStart = objects.length;
         if (bx === middle && by === middle) {
           add('castle', left + size / 2, top + size / 2);
         } else if ((bx + by) % 2 === 0) {

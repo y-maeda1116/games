@@ -54,7 +54,7 @@ const createCaches = () => {
 };
 
 /* ---------- sw.js を vm 上で読み込む ---------- */
-const loadSw = ({ online = true, responses = {}, statuses = {} } = {}) => {
+const loadSw = ({ online = true, responses = {}, statuses = {}, built = true, hang = false } = {}) => {
   const listeners = {};
   const caches = createCaches();
   const state = { online, fetched: [], modes: [] };
@@ -63,6 +63,7 @@ const loadSw = ({ online = true, responses = {}, statuses = {} } = {}) => {
     const url = typeof req === 'string' ? req : req.url;
     state.fetched.push(url);
     state.modes.push(init.cache);
+    if (hang) return new Promise(() => {}); // 返事が来ない
     if (!state.online) throw new TypeError('Failed to fetch');
     const key = new URL(url, `${ORIGIN}/`).pathname;
     if (key in statuses) return new Response('error', { status: statuses[key] });
@@ -72,7 +73,7 @@ const loadSw = ({ online = true, responses = {}, statuses = {} } = {}) => {
 
   const sandbox = {
     self: {
-      location: { origin: ORIGIN },
+      location: { origin: ORIGIN, href: `${ORIGIN}/sw.js${built ? '?v=abc' : ''}` },
       addEventListener: (type, fn) => { listeners[type] = fn; },
       skipWaiting: jest.fn(() => Promise.resolve()),
       clients: { claim: jest.fn(() => Promise.resolve()) },
@@ -86,6 +87,7 @@ const loadSw = ({ online = true, responses = {}, statuses = {} } = {}) => {
       }
     },
     Response,
+    setTimeout: (fn) => setTimeout(fn, hang ? 0 : 3000).unref(), // 「おそすぎる」を待たずに試す
     URL,
     Promise,
     console,
@@ -249,45 +251,28 @@ describe('fetch', () => {
     expect(cross.responded()).toBeUndefined();
   });
 
-  test('HTML は network-first: オンラインなら最新を返し、キャッシュも更新する', async () => {
+  test('HTML は network-first: オンラインなら最新を返す。控えは書きかえず、1つのビルドのままにする', async () => {
     const sw = loadSw({ responses: { '/games/puzzle/': 'NEW HTML' } });
-    const name = cacheName();
-    const cache = await sw.caches.open(name);
+    const cache = await sw.caches.open(cacheName());
     await cache.put(new Request(`${ORIGIN}/games/puzzle/`), new Response('OLD HTML'));
 
     const d = await sw.fetchEvent(`${ORIGIN}/games/puzzle/`, { mode: 'navigate', destination: 'document' });
-    const res = await d.responded();
-    expect(await res.text()).toBe('NEW HTML');
-    await d.settle();
-    expect(await (await cache.match(`${ORIGIN}/games/puzzle/`)).text()).toBe('NEW HTML');
+    expect(await (await d.responded()).text()).toBe('NEW HTML');
+    expect(await (await cache.match(`${ORIGIN}/games/puzzle/`)).text()).toBe('OLD HTML');
   });
 
-  test('HTML と翻訳 JSON は、HTTP キャッシュの古い応答を使わずに取得する', async () => {
+  test('HTML は、HTTP キャッシュの古い応答を使わずに取得する', async () => {
     const sw = loadSw();
     await (await sw.fetchEvent(`${ORIGIN}/`, { mode: 'navigate', destination: 'document' })).responded();
-    await (await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`)).responded();
-    expect(sw.state.modes).toEqual(['no-cache', 'no-cache']);
+    expect(sw.state.modes).toEqual(['no-cache']);
   });
 
-  test('翻訳 JSON は network-first: 古いキャッシュがあっても最新を返し、キャッシュも更新する', async () => {
-    const sw = loadSw({ responses: { '/assets/lang/ja.json': 'NEW JA' } });
+  test('HTML の返事が来ないときは、待ちつづけずに控えを出す', async () => {
+    const sw = loadSw({ hang: true });
     const cache = await sw.caches.open(cacheName());
-    await cache.put(new Request(`${ORIGIN}/assets/lang/ja.json`), new Response('OLD JA'));
-    const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`);
-    expect(await (await d.responded()).text()).toBe('NEW JA');
-    await d.settle();
-    expect(await (await cache.match(`${ORIGIN}/assets/lang/ja.json`)).text()).toBe('NEW JA');
-  });
-
-  test('翻訳 JSON は、オフラインやサーバーエラーならキャッシュを返す', async () => {
-    const offline = loadSw({ online: false });
-    const failing = loadSw({ statuses: { '/assets/lang/ja.json': 500 } });
-    for (const sw of [offline, failing]) {
-      const cache = await sw.caches.open(cacheName());
-      await cache.put(new Request(`${ORIGIN}/assets/lang/ja.json`), new Response('CACHED JA'));
-      const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`);
-      expect(await (await d.responded()).text()).toBe('CACHED JA');
-    }
+    await cache.put(new Request(`${ORIGIN}/games/shogi/`), new Response('CACHED SHOGI'));
+    const d = await sw.fetchEvent(`${ORIGIN}/games/shogi/`, { mode: 'navigate', destination: 'document' });
+    expect(await (await d.responded()).text()).toBe('CACHED SHOGI');
   });
 
   test('HTML はオフラインならキャッシュ、未キャッシュならトップページを返す', async () => {
@@ -303,19 +288,23 @@ describe('fetch', () => {
     expect(await (await miss.responded()).text()).toBe('TOP');
   });
 
-  test('静的アセットは stale-while-revalidate: キャッシュを即返し、裏で更新する', async () => {
-    const sw = loadSw({ responses: { '/games/drawing/script.js': 'NEW JS' } });
+  test.each(['games/drawing/script.js', 'assets/lang/ja.json'])('%s は、同じビルドの控えがあれば通信しない', async (file) => {
+    const sw = loadSw();
+    const cache = await sw.caches.open(cacheName());
+    await cache.put(new Request(`${ORIGIN}/${file}`), new Response('CACHED'));
+    for (const search of ['', `?v=${manifest.computeBuildId()}`]) {
+      const d = await sw.fetchEvent(`${ORIGIN}/${file}${search}`);
+      expect(await (await d.responded()).text()).toBe('CACHED');
+    }
+    expect(sw.state.fetched).toEqual([]);
+  });
+
+  test('開発中（ビルドID なしで登録）は、直したファイルを すぐ返す', async () => {
+    const sw = loadSw({ built: false, responses: { '/games/drawing/script.js': 'NEW JS' } });
     const cache = await sw.caches.open(cacheName());
     await cache.put(new Request(`${ORIGIN}/games/drawing/script.js`), new Response('OLD JS'));
-
-    const d = await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js`, { destination: 'script' });
-    expect(await (await d.responded()).text()).toBe('OLD JS');
-    await d.settle();
-    expect(await (await cache.match(`${ORIGIN}/games/drawing/script.js`)).text()).toBe('NEW JS');
-
-    // 次回アクセスでは更新後の内容が返る
-    const d2 = await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js`, { destination: 'script' });
-    expect(await (await d2.responded()).text()).toBe('NEW JS');
+    const d = await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js`);
+    expect(await (await d.responded()).text()).toBe('NEW JS');
   });
 
   test('別のビルドの ?v= が付いたファイルは、控えより先に 最新を返す。取れないときは控えを返す', async () => {
@@ -333,10 +322,10 @@ describe('fetch', () => {
     expect(await ask({ statuses: { '/games/shop/script.js': 500 } }, 'another')).toBe('OLD JS');
   });
 
-  test('?v= のない画像を裏で更新するときは、ビルドID 付きの URL で取る', async () => {
+  test('控えも ?v= もない画像は、ビルドID 付きの URL で取る', async () => {
     const sw = loadSw();
     const d = await sw.fetchEvent(`${ORIGIN}/assets/images/puzzle_game/sea.svg`, { destination: 'image' });
-    await d.settle();
+    await d.responded();
     expect(sw.state.fetched).toEqual([`${ORIGIN}/assets/images/puzzle_game/sea.svg?v=${manifest.computeBuildId()}`]);
   });
 
@@ -348,30 +337,13 @@ describe('fetch', () => {
     expect(await (await d.responded()).text()).toBe('<svg/>');
   });
 
-  test('クエリ違いのアセットはクエリを除いた同じキーに保存され、エントリが増えない', async () => {
-    const sw = loadSw();
+  test('別のビルドのファイルを取っても、控えに混ぜない', async () => {
+    const sw = loadSw({ responses: { '/games/drawing/script.js': 'NEW JS' } });
     const cache = await sw.caches.open(cacheName());
-    for (const v of ['1', '2']) {
-      const d = await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js?v=${v}`, { destination: 'script' });
-      await d.responded();
-      await d.settle();
-    }
-    const keys = (await cache.keys()).filter((k) => k.includes('/games/drawing/script.js'));
-    expect(keys).toEqual([`${ORIGIN}/games/drawing/script.js`]);
-  });
-
-  test('キャッシュ保存に失敗しても、取得できたネットワーク応答を返す', async () => {
-    const sw = loadSw();
-    const original = sw.caches.open;
-    sw.caches.open = async (n) => {
-      const cache = await original(n);
-      return { ...cache, put: async () => { throw new Error('QuotaExceededError'); } };
-    };
-    const d = await sw.fetchEvent(`${ORIGIN}/assets/lang/ja.json`, { destination: '' });
-    const res = await d.responded();
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe('ok:/assets/lang/ja.json');
-    await expect(d.settle()).resolves.toBeDefined();
+    await cache.put(new Request(`${ORIGIN}/games/drawing/script.js`), new Response('OLD JS'));
+    await (await sw.fetchEvent(`${ORIGIN}/games/drawing/script.js?v=another`)).responded();
+    expect(await cache.keys()).toEqual([`${ORIGIN}/games/drawing/script.js`]);
+    expect(await (await cache.match(`${ORIGIN}/games/drawing/script.js`)).text()).toBe('OLD JS');
   });
 
   test('オフラインで未キャッシュのアセットは undefined ではなく 503 を返す', async () => {

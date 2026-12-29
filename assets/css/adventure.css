@@ -1,5 +1,7 @@
 /* トップページの「きょうの ぼうけん」と「たからの ちず」 */
 
+a, button { touch-action: manipulation; } /* つづけて たたいても、画面が 大きくならないように */
+
 .adventure {
     margin-top: 10px;
     padding: 12px 10px 14px;

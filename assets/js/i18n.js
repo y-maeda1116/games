@@ -1,4 +1,8 @@
 // 多言語対応システム (i18n)
+
+// 翻訳も、このファイルと同じビルドのもの（?v= が同じ）を読む。HTML だけ新しくて翻訳が古い、ということが起きない
+const I18N_VERSION = document.currentScript?.src ? new URL(document.currentScript.src).search : '';
+
 class I18n {
     constructor() {
         this.currentLanguage = this.getStoredLanguage() || this.detectLanguage();
@@ -37,7 +41,7 @@ class I18n {
             const basePath = window.location.pathname.includes('/games/') 
                 ? '../../assets/lang/' 
                 : './assets/lang/';
-            const response = await fetch(`${basePath}${lang}.json`);
+            const response = await fetch(`${basePath}${lang}.json${I18N_VERSION}`);
             if (!response.ok) {
                 throw new Error(`Failed to load ${lang}.json`);
             }
@@ -141,11 +145,9 @@ class I18n {
     // 初期化
     async init() {
         await this.loadTranslations(this.currentLanguage);
-        
-        // フォールバック言語も読み込み
-        if (this.currentLanguage !== this.fallbackLanguage) {
-            await this.loadTranslations(this.fallbackLanguage);
-        }
+
+        // 予備の言語は待たずに読む（文がそろっていることは i18n のテストで確かめているので、ふだんは使わない）
+        if (this.currentLanguage !== this.fallbackLanguage) this.loadTranslations(this.fallbackLanguage);
 
         this.updatePageTranslations();
         this.createLanguageSwitcher();

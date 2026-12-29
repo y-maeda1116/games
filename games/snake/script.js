@@ -197,5 +197,5 @@
 
   $('best').textContent = Arena.readBest(BEST_KEY);
   Arena.setupMenu(start);
-  Arena.startLoop(step, draw);
+  Arena.startLoop(step, draw, size);
 })();

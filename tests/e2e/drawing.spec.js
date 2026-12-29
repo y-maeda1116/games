@@ -88,6 +88,8 @@ test.describe('Drawing Game', () => {
       expect((await colorAt(page, 0.3, 0.3))[3]).toBe(0);
       await page.locator('#undo').tap();
       await expect.poll(() => colorAt(page, 0.3, 0.3)).toEqual([255, 0, 0, 255]);
+      await page.locator('#redo').tap();
+      expect((await colorAt(page, 0.3, 0.3))[3]).toBe(0);
     });
 
     test('スタンプを おせる', async ({ page }) => {
